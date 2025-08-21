@@ -12,6 +12,7 @@ import Header from '../../components/Header';
 import CustomInput from '../../components/CustomInput';
 import CustomButton from '../../components/CustomButton';
 import CustomLink from '../../components/CustomLink';
+import CustomCard from '../../components/CustomCard';
 
 export default function LoginScreen() {
     return (
@@ -27,7 +28,7 @@ export default function LoginScreen() {
                 <View style={styles.headerContainer}>
                     <View style={styles.logoHeaderContainer}>
                         <Image 
-                            source={require('../../assets/logoPlaceholder.png')}
+                            source={require('../../src/assets/logoPlaceholder.png')}
                             style={styles.logo}
                         />
                         <Header 
@@ -48,8 +49,6 @@ export default function LoginScreen() {
                         <CustomLink 
                             text="Forgot Password?" 
                             style={{ alignSelf: 'flex-end' }}
-                            icon="help-circle-outline"
-                            onPress={() => console.log('Navigate to forgot password')}
                         />
                     </View>
                 </View>
@@ -116,12 +115,21 @@ const styles = StyleSheet.create({
         borderBottomWidth: 0,
     },
     forgotPasswordContainer: {
+        alignItems: 'flex-end',
         marginBottom: '8%',
+        marginRight: '5%'
+    },
+    forgotPasswordText: {
+        fontSize: 14,
+        color: '#007AFF',
     },
     buttonContainer: {
         alignItems: 'center',
     },
     loginButton:{
         width: '80%',
-    }
+        padding: '5%',
+        borderRadius: '10%',
+        shadowRadius: 5
+    },
 });
