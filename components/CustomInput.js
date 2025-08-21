@@ -41,10 +41,14 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 23,
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: "#D4D4D4",
     borderRadius: 6,
     backgroundColor: "#fff",
     width: "100%",
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
   },
 });
 
