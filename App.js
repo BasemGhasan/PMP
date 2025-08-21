@@ -7,8 +7,14 @@ import CustomButton from "./components/CustomButton";
 import CustomInput from "./components/CustomInput";
 import CustomDropdown from "./components/CustomDropdown";
 import BottomNavi from "./components/BottomNavi";
+import LoginScreen from "./screens/Authentication/LoginScreen";
+import OnboardingScreen from "./screens/Dashboard/OnboardingScreen";
 
 export default function App() {
+  return(<OnboardingScreen/>)
+
+  return(<LoginScreen/>)
+
   return(<BottomNavi/>);
 
   {/* Testing the Custom Components */}

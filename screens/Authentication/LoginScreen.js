@@ -12,7 +12,6 @@ import Header from '../../components/Header';
 import CustomInput from '../../components/CustomInput';
 import CustomButton from '../../components/CustomButton';
 import CustomLink from '../../components/CustomLink';
-import CustomCard from '../../components/CustomCard';
 
 export default function LoginScreen() {
     return (
