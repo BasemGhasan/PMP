@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { View, Text, StyleSheet, Image} from 'react-native';
 import Header from '../../components/Header';
+import CustomButton from '../../components/CustomButton';
 
 export default function OnboardingScreen() {
     return (
@@ -8,20 +9,30 @@ export default function OnboardingScreen() {
             <View style={styles.headerContainer}>
                 <View style={styles.logoHeaderContainer}>
                     <Image 
-                        source={require('../../assets/logoPlaceholder.png')}
+                        source={require('../../src/assets/logoPlaceholder.png')}
                         style={styles.logo}
                     />
                     <Header 
                         style={styles.headerBackground} 
-                        titleStyle={styles.headerTitle}
+                        titleStyle={[styles.headerTitle, styles.textShadow]}
                         title='Smart PMP'
                     />
                 </View>
             </View>
             <Image 
-                source={require('../../assets/Onboarding-img.png')}
+                source={require('../../src/assets/Onboarding-img.png')}
                 style={styles.onboardingImage}
             />
+            <Header 
+                style={styles.headerBackground}
+                title='Welcome aboard! Let’s make your journey simple, fast, and enjoyable.'
+                titleStyle={styles.wellcomingTitle}
+                subtitle='Click on the button below to get started!'
+                subtitleStyle={styles.subHeader}
+            />
+            <View style={styles.btnContainer}>
+                <CustomButton style={styles.startBtn} title='GET STARTED'/>
+            </View>
         </View>
     );
 }
@@ -49,19 +60,41 @@ const styles = StyleSheet.create({
         borderBottomWidth: 0,
         alignItems: 'flex-start',
         flex: 1,
-        paddingLeft: 0
+        padding: 0
+    },
+    textShadow: {
+        textShadowColor: 'rgba(0, 0, 0, 0.2)', 
+        textShadowOffset: {width: 0, height: 2}, 
+        textShadowRadius: 10,
     },
     headerTitle: {
         fontSize: 40,
         fontWeight: 'bold',
-        textShadowColor: 'rgba(0, 0, 0, 0.4)', 
-        textShadowOffset: {width: 0, height: 3}, 
-        textShadowRadius: 6,
     },
     onboardingImage: {
-        width: '100%',
-        height: 300,
+        alignSelf:'center',
+        width: '95%',
+        height: '35%',
         resizeMode: 'contain',
-        marginTop: 20,
+        marginTop: '8%',
     },
+    wellcomingTitle: {
+        textAlign: 'center',
+        padding: '4%',
+        paddingBottom: 0
+    },
+    subHeader: {
+        alignSelf: 'center',
+        marginTop: '7%'
+    },
+    btnContainer: {
+        alignItems: 'center'
+    },
+    startBtn: {
+        marginBottom: '25%',
+        width: '80%',
+        padding: '5%',
+        borderRadius: '10%',
+        shadowRadius: 5
+    }
 });

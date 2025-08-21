@@ -2,11 +2,11 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
 // This is a reusable header component
-const Header = ({ title, subtitle, style, titleStyle }) => {
+const Header = ({ title, subtitle, style, titleStyle, subtitleStyle }) => {
   return (
     <View style={[styles.container, style]}>
       <Text style={[styles.title, titleStyle]}>{title}</Text>
-      {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+      {subtitle && <Text style={[styles.subtitle, subtitleStyle]}>{subtitle}</Text>}
     </View>
   );
 };
