@@ -35,7 +35,7 @@ export default function ForgotPasswordScreen() {
                 >
                     <View style={styles.content}>
                         <Image
-                            source={require('../../src/assets/ForgotPassword-img.png')}
+                            source={require('../../../assets/ForgotPassword-img.png')}
                             style={styles.imgStyling}
                         />
                         <View style={styles.inputContainer}>

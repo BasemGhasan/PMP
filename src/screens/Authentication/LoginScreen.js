@@ -27,7 +27,7 @@ export default function LoginScreen() {
                 <View style={styles.headerContainer}>
                     <View style={styles.logoHeaderContainer}>
                         <Image 
-                            source={require('../../src/assets/logoPlaceholder.png')}
+                            source={require('../../../assets/logoPlaceholder.png')}
                             style={styles.logo}
                         />
                         <Header 

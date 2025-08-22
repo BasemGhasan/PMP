@@ -9,7 +9,7 @@ export default function OnboardingScreen() {
             <View style={styles.headerContainer}>
                 <View style={styles.logoHeaderContainer}>
                     <Image 
-                        source={require('../../src/assets/logoPlaceholder.png')}
+                        source={require('../../../assets/logoPlaceholder.png')}
                         style={styles.logo}
                     />
                     <Header 
@@ -20,7 +20,7 @@ export default function OnboardingScreen() {
                 </View>
             </View>
             <Image 
-                source={require('../../src/assets/Onboarding-img.png')}
+                source={require('../../../assets/Onboarding-img.png')}
                 style={styles.onboardingImage}
             />
             <Header 
