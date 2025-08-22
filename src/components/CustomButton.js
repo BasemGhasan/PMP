@@ -1,8 +1,9 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { colors } from '../theme';
 
 // This is a reusable button component
-const CustomButton = ({ title, onPress, backgroundColor = '#2C5E99', textColor = 'white', style }) => {
+const CustomButton = ({ title, onPress, backgroundColor = colors.secondary, textColor = colors.lightText, style }) => {
   return (
     <TouchableOpacity 
       style={[styles.button, { backgroundColor: backgroundColor }, style]} 
@@ -22,7 +23,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginVertical: 5,
     minWidth: 120,
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
     shadowRadius: 2,

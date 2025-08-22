@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { TextInput, Text, View, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { colors } from "../theme";
 
 const CustomInput = ({
   label,
@@ -12,7 +13,7 @@ const CustomInput = ({
   secureTextEntry,
   showPasswordToggle = false,
   eyeIconSize = 24,
-  eyeIconColor = "#1E3A5F",
+  eyeIconColor = colors.primary,
 }) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
@@ -66,17 +67,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   inputStyle: {
-    color: "#000",
+    color: colors.darkText,
     paddingHorizontal: 10,
     paddingVertical: 12,
     fontSize: 18,
     lineHeight: 23,
     borderWidth: 1,
-    borderColor: "#D4D4D4",
+    borderColor: colors.gray[300],
     borderRadius: 6,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     flex: 1,
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
     shadowRadius: 2,

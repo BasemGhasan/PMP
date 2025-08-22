@@ -1,6 +1,7 @@
 import React from "react";
 import { TouchableOpacity, Text, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { colors } from "../theme";
 
 // This is a reusable card component
 const CustomCard = ({
@@ -42,12 +43,12 @@ const CustomCard = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.white,
     padding: "5%",
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#D4D4D4",
-    shadowColor: "#000",
+    borderColor: colors.gray[300],
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
@@ -64,11 +65,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: "bold",
-    color: "#000000",
+    color: colors.darkText,
   },
   subtitle: {
     fontSize: 14,
-    color: "#737373",
+    color: colors.gray[500],
     marginTop: 4,
   },
   icon: {

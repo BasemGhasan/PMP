@@ -12,6 +12,7 @@ import Header from '../../components/Header';
 import CustomInput from '../../components/CustomInput';
 import CustomButton from '../../components/CustomButton';
 import CustomLink from '../../components/CustomLink';
+import { colors } from '../../theme';
 
 export default function LoginScreen() {
     return (
@@ -66,7 +67,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#DCE6F2',
+        backgroundColor: colors.background,
     },
     scrollContainer: {
         flexGrow: 1,
@@ -107,7 +108,7 @@ const styles = StyleSheet.create({
     loginTitle: {
         fontSize: 32,
         fontWeight: 'bold',
-        color: '#000000'
+        color: colors.darkText
     },
     loginHeaderContainer: {
         paddingTop: 40,
@@ -124,7 +125,7 @@ const styles = StyleSheet.create({
     },
     forgotPasswordText: {
         fontSize: 14,
-        color: '#007AFF',
+        color: colors.info,
     },
     buttonContainer: {
         alignItems: 'center',

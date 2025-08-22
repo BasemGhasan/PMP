@@ -14,6 +14,7 @@ import CustomInput from '../../components/CustomInput';
 import CustomButton from '../../components/CustomButton';
 import CustomLink from '../../components/CustomLink';
 import CustomAppbar from '../../components/CustomAppbar';
+import { colors } from '../../theme';
 
 import { Ionicons } from "@expo/vector-icons";
 
@@ -66,21 +67,21 @@ export default function EditProfileScreen() {
                         <View style={styles.inputContainer}>
                             <CustomInput
                                 label='Current Password'
-                                labelStyle={{color: '#ffffff'}}
+                                labelStyle={{color: colors.lightText}}
                                 placeholder='Enter Current Password'
                                 showPasswordToggle={true}
                                 style={{marginBottom: '2%'}}
                             />
                             <CustomInput
                                 label='Current Password'
-                                labelStyle={{color: '#ffffff'}}
+                                labelStyle={{color: colors.lightText}}
                                 placeholder='Enter Current Password'
                                 showPasswordToggle={true}
                                 style={{marginBottom: '2%'}}
                             />
                             <CustomInput
                                 label='Current Password'
-                                labelStyle={{color: '#ffffff'}}
+                                labelStyle={{color: colors.lightText}}
                                 placeholder='Enter Current Password'
                                 showPasswordToggle={true}
                                 style={{marginBottom: '2%'}}
@@ -104,10 +105,10 @@ export default function EditProfileScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#DCE6F2',
+        backgroundColor: colors.background,
     },
     safeAreaTop: {
-        backgroundColor: '#1E3A5F',
+        backgroundColor: colors.primary,
     },
     keyboardView: {
         flex: 1,
@@ -121,7 +122,7 @@ const styles = StyleSheet.create({
         marginTop: '3%'
     },
     changeBtn: {
-        color: '#000000'
+        color: colors.darkText
     },
     changeBtnContainer: {
         alignSelf: 'center',
@@ -137,18 +138,18 @@ const styles = StyleSheet.create({
         alignItems: 'flex-start',
     },
     passwordTitle: {
-        color: '#ffffff'
+        color: colors.lightText
     },
     passwordContainer: {
         marginTop: '5%',
         alignSelf: 'center',
-        backgroundColor: '#2C5E99',
+        backgroundColor: colors.secondary,
         width: '95%',
         height: 'auto',
         borderRadius: '5%'
     },
     saveBtn: {
-        backgroundColor: '#1E3A5F',
+        backgroundColor: colors.primary,
         width: '80%',
         padding: '5%',
         borderRadius: '10%',
@@ -163,7 +164,7 @@ const styles = StyleSheet.create({
         marginTop: 20,
     },
     logoutTxt: {
-        color: '#525252',
+        color: colors.gray[600],
         fontWeight: 'bold',
         fontSize: 18
     }

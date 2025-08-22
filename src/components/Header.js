@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { colors } from '../theme';
 
 // This is a reusable header component
 const Header = ({ title, subtitle, style, titleStyle, subtitleStyle }) => {
@@ -13,20 +14,20 @@ const Header = ({ title, subtitle, style, titleStyle, subtitleStyle }) => {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#f8f9fa',
+    backgroundColor: colors.gray[50],
     padding: 20,
     alignItems: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: '#e9ecef',
+    borderBottomColor: colors.gray[100],
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#333',
+    color: colors.gray[700],
   },
   subtitle: {
     fontSize: 16,
-    color: '#666',
+    color: colors.gray[500],
     marginTop: 5,
   },
 });

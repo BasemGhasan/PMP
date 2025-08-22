@@ -12,6 +12,7 @@ import {
 import CustomInput from '../../components/CustomInput';
 import CustomButton from '../../components/CustomButton';
 import CustomAppbar from '../../components/CustomAppbar';
+import { colors } from '../../theme';
 
 export default function ForgotPasswordScreen() {
     return (
@@ -54,10 +55,10 @@ export default function ForgotPasswordScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#DCE6F2',
+        backgroundColor: colors.background,
     },
     safeAreaTop: {
-        backgroundColor: '#1E3A5F',
+        backgroundColor: colors.primary,
     },
     keyboardView: {
         flex: 1,
@@ -67,7 +68,7 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        backgroundColor: '#DCE6F2', 
+        backgroundColor: colors.background, 
     },
     imgStyling: {
         alignSelf:'center',

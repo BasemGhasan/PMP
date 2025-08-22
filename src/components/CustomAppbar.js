@@ -1,6 +1,7 @@
 import React from "react";
 import { TouchableOpacity, Text, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { colors } from "../theme";
 
 // This is a reusable appbar component
 const CustomAppbar = ({
@@ -32,7 +33,7 @@ const CustomAppbar = ({
             <Ionicons 
                 name={backIcon} 
                 size={backIconSize || 30} 
-                color={backIconColor || '#FFFFFF'} 
+                color={backIconColor || colors.lightText} 
             />
             </TouchableOpacity>
         )}
@@ -53,7 +54,7 @@ const CustomAppbar = ({
             <Ionicons 
                 name={notificationIcon} 
                 size={notificationIconSize || 28} 
-                color={notificationIconColor || '#FFFFFF'} 
+                color={notificationIconColor || colors.lightText} 
             />
             </TouchableOpacity>
         )}
@@ -65,7 +66,7 @@ const CustomAppbar = ({
             <Ionicons 
                 name={profileIcon} 
                 size={profileIconSize || 40} 
-                color={profileIconColor || '#FFFFFF'} 
+                color={profileIconColor || colors.lightText} 
             />
             </TouchableOpacity>
         )}
@@ -76,7 +77,7 @@ const CustomAppbar = ({
 
 const styles = StyleSheet.create({
     appbar: {
-        backgroundColor: '#1E3A5F',
+        backgroundColor: colors.primary,
         width: '100%',
         height: '8%',
         flexDirection: 'row',
@@ -96,7 +97,7 @@ const styles = StyleSheet.create({
         padding: 8,
     },
     title: {
-        color: '#FFFFFF',
+        color: colors.lightText,
         fontSize: 18,
         fontWeight: 'bold',
         marginLeft: 8,

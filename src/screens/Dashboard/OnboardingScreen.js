@@ -2,6 +2,7 @@ import * as React from 'react';
 import { View, Text, StyleSheet, Image} from 'react-native';
 import Header from '../../components/Header';
 import CustomButton from '../../components/CustomButton';
+import { colors } from '../../theme';
 
 export default function OnboardingScreen() {
     return (
@@ -40,7 +41,7 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor:  '#DCE6F2',
+        backgroundColor: colors.background,
     },
     headerContainer: {
         paddingTop: 70, 

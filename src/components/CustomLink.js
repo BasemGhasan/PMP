@@ -1,6 +1,7 @@
 import React from "react";
 import { TouchableOpacity, Text, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { colors } from '../theme';
 
 const CustomLink = ({
   text,
@@ -37,7 +38,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   linkText: {
-    color: "#007AFF",
+    color: colors.info,
     fontSize: 16,
     textDecorationLine: "underline",
   },
