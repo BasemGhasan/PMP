@@ -42,7 +42,12 @@ export default function LoginScreen() {
                 </View>
                 <View style={styles.ccontainer}>
                     <CustomInput label='Email Address' placeholder='Enter Your Email Address'/>
-                    <CustomInput label='Password' placeholder='Enter Your Password' secureTextEntry/>
+                    <CustomInput 
+                        label='Password' 
+                        placeholder='Enter Your Password' 
+                        showPasswordToggle={true}
+                        eyeIconColor="#1E3A5F"
+                    />
                     
                     <View style={styles.forgotPasswordContainer}>
                         <CustomLink 

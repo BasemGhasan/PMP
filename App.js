@@ -12,9 +12,9 @@ import OnboardingScreen from "./screens/Dashboard/OnboardingScreen";
 import ForgotPasswordScreen from "./screens/Authentication/ForgotPasswordScreen";
 
 export default function App() {
-  return(<ForgotPasswordScreen/>)
+  //return(<ForgotPasswordScreen/>)
 
-  return(<OnboardingScreen/>)
+  //return(<OnboardingScreen/>)
 
   return(<LoginScreen/>)
 

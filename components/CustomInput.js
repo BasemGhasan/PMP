@@ -1,5 +1,6 @@
-import React from "react";
-import { TextInput, Text, View, StyleSheet } from "react-native";
+import React, { useState } from "react";
+import { TextInput, Text, View, StyleSheet, TouchableOpacity } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 const CustomInput = ({
   label,
@@ -7,18 +8,41 @@ const CustomInput = ({
   onChangeText,
   placeholder,
   secureTextEntry,
+  showPasswordToggle = false,
+  eyeIconSize = 24,
+  eyeIconColor = "#666",
 }) => {
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+
+  const togglePasswordVisibility = () => {
+    setIsPasswordVisible(!isPasswordVisible);
+  };
+
   return (
     <View style={styles.container}>
       <Text style={styles.labelStyle}>{label}</Text>
-      <TextInput
-        style={styles.inputStyle}
-        autoCorrect={false}
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        secureTextEntry={secureTextEntry}
-      ></TextInput>
+      <View style={styles.inputContainer}>
+        <TextInput
+          style={[styles.inputStyle, showPasswordToggle && styles.inputWithIcon]}
+          autoCorrect={false}
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          secureTextEntry={showPasswordToggle ? !isPasswordVisible : secureTextEntry}
+        />
+        {showPasswordToggle && (
+          <TouchableOpacity 
+            style={styles.eyeButton}
+            onPress={togglePasswordVisibility}
+          >
+            <Ionicons 
+              name={isPasswordVisible ? "eye-off" : "eye"} 
+              size={eyeIconSize} 
+              color={eyeIconColor} 
+            />
+          </TouchableOpacity>
+        )}
+      </View>
     </View>
   );
 };
@@ -34,6 +58,11 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     fontWeight: "500",
   },
+  inputContainer: {
+    position: 'relative',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   inputStyle: {
     color: "#000",
     paddingHorizontal: 10,
@@ -44,11 +73,19 @@ const styles = StyleSheet.create({
     borderColor: "#D4D4D4",
     borderRadius: 6,
     backgroundColor: "#fff",
-    width: "100%",
+    flex: 1,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
+  },
+  inputWithIcon: {
+    paddingRight: 50,
+  },
+  eyeButton: {
+    position: 'absolute',
+    right: 12,
+    padding: 8,
   },
 });
 
