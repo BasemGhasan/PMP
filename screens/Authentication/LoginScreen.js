@@ -46,7 +46,6 @@ export default function LoginScreen() {
                         label='Password' 
                         placeholder='Enter Your Password' 
                         showPasswordToggle={true}
-                        eyeIconColor="#1E3A5F"
                     />
                     
                     <View style={styles.forgotPasswordContainer}>

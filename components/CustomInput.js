@@ -5,12 +5,14 @@ import { Ionicons } from "@expo/vector-icons";
 const CustomInput = ({
   label,
   value,
+  style,
+  labelStyle,
   onChangeText,
   placeholder,
   secureTextEntry,
   showPasswordToggle = false,
   eyeIconSize = 24,
-  eyeIconColor = "#666",
+  eyeIconColor = "#1E3A5F",
 }) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
@@ -20,8 +22,8 @@ const CustomInput = ({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.labelStyle}>{label}</Text>
-      <View style={styles.inputContainer}>
+      <Text style={[styles.defLabelStyle, labelStyle]}>{label}</Text>
+      <View style={[styles.inputContainer, style]}>
         <TextInput
           style={[styles.inputStyle, showPasswordToggle && styles.inputWithIcon]}
           autoCorrect={false}
@@ -53,7 +55,7 @@ const styles = StyleSheet.create({
     marginVertical: 8,
     paddingHorizontal: 10,
   },
-  labelStyle: {
+  defLabelStyle: {
     fontSize: 18,
     marginBottom: 5,
     fontWeight: "500",

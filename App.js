@@ -10,11 +10,14 @@ import BottomNavi from "./components/BottomNavi";
 import LoginScreen from "./screens/Authentication/LoginScreen";
 import OnboardingScreen from "./screens/Dashboard/OnboardingScreen";
 import ForgotPasswordScreen from "./screens/Authentication/ForgotPasswordScreen";
+import EditProfileScreen from "./screens/User Management/EditProfileScreen";
 
 export default function App() {
-  //return(<ForgotPasswordScreen/>)
+  return(<EditProfileScreen/>)
 
-  //return(<OnboardingScreen/>)
+  return(<ForgotPasswordScreen/>)
+
+  return(<OnboardingScreen/>)
 
   return(<LoginScreen/>)
 

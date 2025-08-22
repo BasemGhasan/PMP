@@ -1,47 +1,45 @@
-import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import React from "react";
+import { TouchableOpacity, Text, StyleSheet, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
-const CustomLink = ({ 
-  text, 
-  onPress, 
-  style, 
+const CustomLink = ({
+  text,
+  onPress,
+  style,
   textStyle,
   icon,
-  iconSize = 16
+  iconSize = 16,
 }) => {
   return (
-    <TouchableOpacity 
-      style={[styles.container, style]} 
+    <TouchableOpacity
+      style={[styles.container, style]}
       onPress={onPress}
       activeOpacity={0.7}
     >
-      <Text style={[styles.linkText, textStyle]}>
-        {text}
-      </Text>
       {icon && (
-        <Ionicons 
+        <Ionicons
           name={icon}
-          size={iconSize} 
+          size={iconSize}
           color={textStyle?.color || styles.linkText.color}
           style={styles.icon}
         />
       )}
+      <Text style={[styles.linkText, textStyle]}>{text}</Text>
     </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
     paddingVertical: 5,
   },
   linkText: {
-    color: '#007AFF',
+    color: "#007AFF",
     fontSize: 16,
-    textDecorationLine: 'underline',
+    textDecorationLine: "underline",
   },
   icon: {
     marginLeft: 5,
