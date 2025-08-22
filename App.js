@@ -9,8 +9,11 @@ import CustomDropdown from "./components/CustomDropdown";
 import BottomNavi from "./components/BottomNavi";
 import LoginScreen from "./screens/Authentication/LoginScreen";
 import OnboardingScreen from "./screens/Dashboard/OnboardingScreen";
+import ForgotPasswordScreen from "./screens/Authentication/ForgotPasswordScreen";
 
 export default function App() {
+  return(<ForgotPasswordScreen/>)
+
   return(<OnboardingScreen/>)
 
   return(<LoginScreen/>)
