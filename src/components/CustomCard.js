@@ -1,7 +1,7 @@
 import React from "react";
 import { TouchableOpacity, Text, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors } from "../theme";
+import { colors, spacing, typography, borders, shadows, layout } from "../theme";
 
 // This is a reusable card component
 const CustomCard = ({
@@ -12,7 +12,7 @@ const CustomCard = ({
   titleStyle,
   subtitleStyle,
   icon,
-  iconSize = 20,
+  iconSize = layout.icon.sm,
   iconColor,
 }) => {
   return (
@@ -44,14 +44,14 @@ const CustomCard = ({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.white,
-    padding: "5%",
-    borderRadius: 8,
-    borderWidth: 1,
+    padding: spacing.lg_pct,
+    borderRadius: borders.radius.md,
+    borderWidth: borders.width.base,
     borderColor: colors.gray[300],
     shadowColor: colors.black,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
+    shadowOffset: shadows.offset.sm,
+    shadowOpacity: shadows.opacity.light,
+    shadowRadius: shadows.radius.sm,
   },
   content: {
     flexDirection: "row",
@@ -60,20 +60,20 @@ const styles = StyleSheet.create({
   },
   textContainer: {
     flex: 1,
-    marginRight: 10,
+    marginRight: spacing.md,
   },
   title: {
-    fontSize: 16,
+    fontSize: typography.fontSize.base,
     fontWeight: "bold",
     color: colors.darkText,
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: typography.fontSize.sm,
     color: colors.gray[500],
-    marginTop: 4,
+    marginTop: spacing.xxs,
   },
   icon: {
-    marginLeft: 10,
+    marginLeft: spacing.md,
   },
 });
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
-import { colors } from '../theme';
+import { colors, spacing, layout, typography, borders, shadows } from '../theme';
 
 // This is a reusable button component
 const CustomButton = ({ title, onPress, backgroundColor = colors.secondary, textColor = colors.lightText, style }) => {
@@ -18,18 +18,18 @@ const CustomButton = ({ title, onPress, backgroundColor = colors.secondary, text
 
 const styles = StyleSheet.create({
   button: {
-    padding: 15,
-    borderRadius: 8,
+    padding: spacing.xl,
+    borderRadius: borders.radius.md,
     alignItems: 'center',
-    marginVertical: 5,
-    minWidth: 120,
+    marginVertical: spacing.xs,
+    minWidth: layout.minWidth.button,
     shadowColor: colors.black,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
+    shadowOffset: shadows.offset.md,
+    shadowOpacity: shadows.opacity.light,
+    shadowRadius: shadows.radius.sm,
   },
   buttonText: {
-    fontSize: 16,
+    fontSize: typography.fontSize.base,
     fontWeight: 'bold',
   },
 });

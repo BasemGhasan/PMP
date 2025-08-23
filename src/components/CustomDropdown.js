@@ -8,7 +8,7 @@ import {
     Modal,
     FlatList,
 } from "react-native";
-import { colors } from '../theme';
+import { colors, spacing, typography, borders, layout } from '../theme';
 
 const CustomDropdown = ({
     label,
@@ -74,27 +74,27 @@ const CustomDropdown = ({
     const styles = StyleSheet.create({
     container: {
         flexDirection: "column",
-        marginVertical: 8,
-        paddingHorizontal: 10,
+        marginVertical: spacing.sm,
+        paddingHorizontal: spacing.md,
     },
     labelStyle: {
-        fontSize: 18,
-        marginBottom: 5,
+        fontSize: typography.fontSize.lg,
+        marginBottom: spacing.xs,
         fontWeight: "500",
     },
     dropdownStyle: {
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
-        paddingHorizontal: 10,
-        paddingVertical: 12,
-        borderWidth: 1,
+        paddingHorizontal: spacing.md,
+        paddingVertical: spacing.lg,
+        borderWidth: borders.width.base,
         borderColor: colors.gray[300],
-        borderRadius: 6,
+        borderRadius: borders.radius.sm,
         backgroundColor: colors.white,
     },
     dropdownText: {
-        fontSize: 18,
+        fontSize: typography.fontSize.lg,
         color: colors.darkText,
     },
     placeholderText: {
@@ -108,18 +108,18 @@ const CustomDropdown = ({
     },
     modal: {
         backgroundColor: colors.white,
-        borderRadius: 8,
-        margin: 20,
-        maxHeight: 300,
-        minWidth: 250,
+        borderRadius: borders.radius.md,
+        margin: spacing.xxl,
+        maxHeight: layout.height.image,
+        minWidth: layout.minWidth.dropdown,
     },
     option: {
-        padding: 15,
-        borderBottomWidth: 1,
+        padding: spacing.xl,
+        borderBottomWidth: borders.width.base,
         borderBottomColor: colors.gray[100],
     },
     optionText: {
-        fontSize: 16,
+        fontSize: typography.fontSize.base,
         color: colors.darkText,
     },
     });

@@ -12,7 +12,7 @@ import Header from '../../components/Header';
 import CustomInput from '../../components/CustomInput';
 import CustomButton from '../../components/CustomButton';
 import CustomLink from '../../components/CustomLink';
-import { colors } from '../../theme';
+import { colors, spacing, layout, typography, shadows, borders } from '../../theme';
 
 export default function LoginScreen() {
     return (
@@ -73,67 +73,67 @@ const styles = StyleSheet.create({
         flexGrow: 1,
     },
     ccontainer: {
-        marginTop: '40%',
-        paddingHorizontal: 20,
+        marginTop: spacing.xxxxl_pct,
+        paddingHorizontal: spacing.xxl,
     },
     headerContainer: {
-        paddingTop: 70, 
+        paddingTop: spacing.header, 
     },
     logoHeaderContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: 20,
+        paddingHorizontal: spacing.xxl,
     },
     logo: {
-        width: 80,
-        height: 80,
-        marginLeft: 35
+        width: layout.icon.xxxl,
+        height: layout.icon.xxxl,
+        marginLeft: spacing.xxxl
     },
     headerBackground: {
         backgroundColor: 'transparent',
-        borderBottomWidth: 0,
+        borderBottomWidth: borders.width.none,
         alignItems: 'flex-start',
         flex: 1,
-        paddingLeft: 0
+        paddingLeft: spacing.none,
     },
     textShadow: {
         textShadowColor: 'rgba(0, 0, 0, 0.2)', 
-        textShadowOffset: {width: 0, height: 2}, 
-        textShadowRadius: 10,
+        textShadowOffset: shadows.offset.sm, 
+        textShadowRadius: shadows.radius.md,
     },
     headerTitle: {
-        fontSize: 40,
+        fontSize: typography.fontSize.xxxl,
         fontWeight: 'bold',
     },
     loginTitle: {
-        fontSize: 32,
+        fontSize: typography.fontSize.xxl,
         fontWeight: 'bold',
         color: colors.darkText
     },
     loginHeaderContainer: {
-        paddingTop: 40,
-        paddingHorizontal: 20,
+        paddingTop: spacing.xxxxl,
+        paddingHorizontal: spacing.xxl,
     },
     loginHeaderBackground: {
         backgroundColor: 'transparent',
-        borderBottomWidth: 0,
+        borderBottomWidth: borders.width.none,
     },
     forgotPasswordContainer: {
         alignItems: 'flex-end',
-        marginBottom: '8%',
-        marginRight: '5%'
+        marginBottom: spacing.xxl_pct,
+        marginRight: spacing.lg_pct
     },
     forgotPasswordText: {
-        fontSize: 14,
+        fontSize: typography.fontSize.sm,
         color: colors.info,
     },
     buttonContainer: {
         alignItems: 'center',
     },
     loginButton:{
-        width: '80%',
-        padding: '5%',
-        borderRadius: '10%',
-        shadowRadius: 5
+        width: layout.width.form,
+        padding: spacing.lg_pct,
+        borderRadius: layout.borderRadius.xxl,
+        shadowRadius: shadows.radius.sm
     },
 });

@@ -1,7 +1,7 @@
 import React from "react";
 import { TouchableOpacity, Text, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors } from '../theme';
+import { colors, spacing, typography, layout } from '../theme';
 
 const CustomLink = ({
   text,
@@ -9,7 +9,7 @@ const CustomLink = ({
   style,
   textStyle,
   icon,
-  iconSize = 16,
+  iconSize = layout.icon.xs,
 }) => {
   return (
     <TouchableOpacity
@@ -35,15 +35,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
-    paddingVertical: 5,
+    paddingVertical: spacing.xs,
   },
   linkText: {
     color: colors.info,
-    fontSize: 16,
+    fontSize: typography.fontSize.base,
     textDecorationLine: "underline",
   },
   icon: {
-    marginLeft: 5,
+    marginLeft: spacing.xs,
   },
 });
 

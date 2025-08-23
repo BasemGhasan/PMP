@@ -2,7 +2,7 @@ import * as React from 'react';
 import { View, Text, StyleSheet, Image} from 'react-native';
 import Header from '../../components/Header';
 import CustomButton from '../../components/CustomButton';
-import { colors } from '../../theme';
+import { colors, spacing, layout, typography, shadows } from '../../theme';
 
 export default function OnboardingScreen() {
     return (
@@ -44,58 +44,58 @@ const styles = StyleSheet.create({
         backgroundColor: colors.background,
     },
     headerContainer: {
-        paddingTop: 70, 
+        paddingTop: spacing.header, 
     },
     logoHeaderContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: 20,
+        paddingHorizontal: spacing.xxl,
     },
     logo: {
-        width: 80,
-        height: 80,
-        marginLeft: 35
+        width: layout.icon.xxxl,
+        height: layout.icon.xxxl,
+        marginLeft: spacing.xxxl
     },
     headerBackground: {
         backgroundColor: 'transparent',
-        borderBottomWidth: 0,
+        borderBottomWidth: spacing.none,
         alignItems: 'flex-start',
         flex: 1,
-        padding: 0
+        padding: spacing.none,
     },
     textShadow: {
         textShadowColor: 'rgba(0, 0, 0, 0.2)', 
-        textShadowOffset: {width: 0, height: 2}, 
-        textShadowRadius: 10,
+        textShadowOffset: shadows.offset.sm, 
+        textShadowRadius: shadows.radius.lg,
     },
     headerTitle: {
-        fontSize: 40,
+        fontSize: typography.fontSize.xxxl,
         fontWeight: 'bold',
     },
     onboardingImage: {
         alignSelf:'center',
-        width: '95%',
-        height: '35%',
+        width: layout.width.xl,
+        height: layout.height.lg,
         resizeMode: 'contain',
-        marginTop: '8%',
+        marginTop: spacing.xxl_pct,
     },
     wellcomingTitle: {
         textAlign: 'center',
-        padding: '4%',
-        paddingBottom: 0
+        padding: spacing.md_pct,
+        paddingBottom: spacing.none,
     },
     subHeader: {
         alignSelf: 'center',
-        marginTop: '7%'
+        marginTop: spacing.xl_pct
     },
     btnContainer: {
         alignItems: 'center'
     },
     startBtn: {
-        marginBottom: '25%',
-        width: '80%',
-        padding: '5%',
-        borderRadius: '10%',
-        shadowRadius: 5
+        marginBottom: spacing.xxxl_pct,
+        width: layout.width.form,
+        padding: spacing.lg_pct,
+        borderRadius: layout.borderRadius.xxl,
+        shadowRadius: shadows.radius.md
     }
 });

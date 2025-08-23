@@ -14,7 +14,7 @@ import CustomInput from '../../components/CustomInput';
 import CustomButton from '../../components/CustomButton';
 import CustomLink from '../../components/CustomLink';
 import CustomAppbar from '../../components/CustomAppbar';
-import { colors } from '../../theme';
+import { colors, spacing, layout, typography, shadows, borders } from '../../theme';
 
 import { Ionicons } from "@expo/vector-icons";
 
@@ -41,7 +41,7 @@ export default function EditProfileScreen() {
                     <View style={styles.pfpContianer}>
                         <Ionicons
                             name={'person-circle-outline'}
-                            size={100}
+                            size={layout.icon.profile}
                             color={'black'}
                         />
                     </View>
@@ -70,21 +70,21 @@ export default function EditProfileScreen() {
                                 labelStyle={{color: colors.lightText}}
                                 placeholder='Enter Current Password'
                                 showPasswordToggle={true}
-                                style={{marginBottom: '2%'}}
+                                style={{marginBottom: spacing.xs_pct}}
                             />
                             <CustomInput
                                 label='Current Password'
                                 labelStyle={{color: colors.lightText}}
                                 placeholder='Enter Current Password'
                                 showPasswordToggle={true}
-                                style={{marginBottom: '2%'}}
+                                style={{marginBottom: spacing.xs_pct}}
                             />
                             <CustomInput
                                 label='Current Password'
                                 labelStyle={{color: colors.lightText}}
                                 placeholder='Enter Current Password'
                                 showPasswordToggle={true}
-                                style={{marginBottom: '2%'}}
+                                style={{marginBottom: spacing.xs_pct}}
                             />
                         </View>
                         <CustomButton title='Save' style={styles.saveBtn}/>
@@ -94,7 +94,7 @@ export default function EditProfileScreen() {
                     icon='log-out-outline' 
                     style={styles.logoutContainer}
                     textStyle={styles.logoutTxt}
-                    iconSize={28}
+                    iconSize={layout.icon.lg}
                     />
                 </ScrollView>
             </KeyboardAvoidingView>
@@ -115,57 +115,57 @@ const styles = StyleSheet.create({
     },
     scrollContainer: {
         flexGrow: 1,
-        paddingBottom: 20,
+        paddingBottom: spacing.xxl,
     },
     pfpContianer: {
         alignItems: 'center',
-        marginTop: '3%'
+        marginTop: spacing.sm_pct
     },
     changeBtn: {
         color: colors.darkText
     },
     changeBtnContainer: {
         alignSelf: 'center',
-        paddingTop: 0,
-        marginBottom: '3%'
+        paddingTop: spacing.none,
+        marginBottom: spacing.sm_pct
     },
     inputContainer: {
-        paddingHorizontal: 20,
+        paddingHorizontal: spacing.xxl,
     },
     passwordBackground: {
         backgroundColor: 'transparent',
-        borderBottomWidth: 0,
+        borderBottomWidth: borders.width.none,
         alignItems: 'flex-start',
     },
     passwordTitle: {
         color: colors.lightText
     },
     passwordContainer: {
-        marginTop: '5%',
+        marginTop: spacing.lg_pct,
         alignSelf: 'center',
         backgroundColor: colors.secondary,
-        width: '95%',
+        width: layout.width.xl,
         height: 'auto',
-        borderRadius: '5%'
+        borderRadius: borders.radius.lg_pct
     },
     saveBtn: {
         backgroundColor: colors.primary,
-        width: '80%',
-        padding: '5%',
-        borderRadius: '10%',
-        shadowRadius: 5,
+        width: layout.width.lg,
+        padding: spacing.lg_pct,
+        borderRadius: layout.borderRadius.xxl,
+        shadowRadius: shadows.radius.md,
         alignSelf: 'center',
-        marginBottom: '5%',
-        marginTop: '5%',
+        marginBottom: spacing.lg_pct,
+        marginTop: spacing.lg_pct,
     },
     logoutContainer: {
         justifyContent: 'center',
-        width: '100%',
-        marginTop: 20,
+        width: layout.width.full,
+        marginTop: spacing.xxl,
     },
     logoutTxt: {
         color: colors.gray[600],
         fontWeight: 'bold',
-        fontSize: 18
+        fontSize: typography.fontSize.lg
     }
 })

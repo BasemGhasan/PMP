@@ -12,7 +12,7 @@ import {
 import CustomInput from '../../components/CustomInput';
 import CustomButton from '../../components/CustomButton';
 import CustomAppbar from '../../components/CustomAppbar';
-import { colors } from '../../theme';
+import { colors, spacing, layout, shadows } from '../../theme';
 
 export default function ForgotPasswordScreen() {
     return (
@@ -72,21 +72,21 @@ const styles = StyleSheet.create({
     },
     imgStyling: {
         alignSelf:'center',
-        width: '100%',
-        height: 300,
+        width: layout.width.full,
+        height: layout.height.image,
         resizeMode: 'contain',
-        marginTop: 40,
+        marginTop: spacing.large,
     },
     inputContainer: {
-        marginTop: '5%',
-        paddingHorizontal: 20,
+        marginTop: spacing.lg_pct,
+        paddingHorizontal: spacing.xxl,
     },
     resetBtn: {
-        marginTop: '15%',
-        width: '80%',
-        padding: '5%',
-        borderRadius: '10%',
-        shadowRadius: 5
+        marginTop: spacing.xxxl_pct,
+        width: layout.width.form,
+        padding: spacing.lg_pct,
+        borderRadius: layout.borderRadius.xxl,
+        shadowRadius: shadows.radius.md
     },
     btnContainer: {
         alignItems: 'center',

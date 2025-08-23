@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { TextInput, Text, View, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors } from "../theme";
+import { colors, spacing, typography, borders, shadows, layout } from "../theme";
 
 const CustomInput = ({
   label,
@@ -12,7 +12,7 @@ const CustomInput = ({
   placeholder,
   secureTextEntry,
   showPasswordToggle = false,
-  eyeIconSize = 24,
+  eyeIconSize = layout.icon.md,
   eyeIconColor = colors.primary,
 }) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -53,12 +53,12 @@ const CustomInput = ({
 const styles = StyleSheet.create({
   container: {
     flexDirection: "column",
-    marginVertical: 8,
-    paddingHorizontal: 10,
+    marginVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
   },
   defLabelStyle: {
-    fontSize: 18,
-    marginBottom: 5,
+    fontSize: typography.fontSize.lg,
+    marginBottom: spacing.xs,
     fontWeight: "500",
   },
   inputContainer: {
@@ -68,27 +68,27 @@ const styles = StyleSheet.create({
   },
   inputStyle: {
     color: colors.darkText,
-    paddingHorizontal: 10,
-    paddingVertical: 12,
-    fontSize: 18,
-    lineHeight: 23,
-    borderWidth: 1,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.lg,
+    fontSize: typography.fontSize.lg,
+    lineHeight: typography.lineHeight.base,
+    borderWidth: borders.width.base,
     borderColor: colors.gray[300],
-    borderRadius: 6,
+    borderRadius: borders.radius.sm,
     backgroundColor: colors.white,
     flex: 1,
     shadowColor: colors.black,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
+    shadowOffset: shadows.offset.md,
+    shadowOpacity: shadows.opacity.light,
+    shadowRadius: shadows.radius.sm,
   },
   inputWithIcon: {
-    paddingRight: 50,
+    paddingRight: spacing.xxxxl,
   },
   eyeButton: {
     position: 'absolute',
-    right: 12,
-    padding: 8,
+    right: spacing.lg,
+    padding: spacing.sm,
   },
 });
 

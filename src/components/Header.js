@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors } from '../theme';
+import { colors, spacing, typography, borders } from '../theme';
 
 // This is a reusable header component
 const Header = ({ title, subtitle, style, titleStyle, subtitleStyle }) => {
@@ -15,20 +15,20 @@ const Header = ({ title, subtitle, style, titleStyle, subtitleStyle }) => {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.gray[50],
-    padding: 20,
+    padding: spacing.xxl,
     alignItems: 'center',
-    borderBottomWidth: 1,
+    borderBottomWidth: borders.width.base,
     borderBottomColor: colors.gray[100],
   },
   title: {
-    fontSize: 24,
+    fontSize: typography.fontSize.xl,
     fontWeight: 'bold',
     color: colors.gray[700],
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: typography.fontSize.base,
     color: colors.gray[500],
-    marginTop: 5,
+    marginTop: spacing.xs,
   },
 });
 

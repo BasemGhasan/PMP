@@ -1,7 +1,7 @@
 import React from "react";
 import { TouchableOpacity, Text, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors } from "../theme";
+import { colors, spacing, layout, typography } from "../theme";
 
 // This is a reusable appbar component
 const CustomAppbar = ({
@@ -32,7 +32,7 @@ const CustomAppbar = ({
             >
             <Ionicons 
                 name={backIcon} 
-                size={backIconSize || 30} 
+                size={backIconSize || layout.icon.xl} 
                 color={backIconColor || colors.lightText} 
             />
             </TouchableOpacity>
@@ -53,7 +53,7 @@ const CustomAppbar = ({
             >
             <Ionicons 
                 name={notificationIcon} 
-                size={notificationIconSize || 28} 
+                size={notificationIconSize || layout.icon.lg} 
                 color={notificationIconColor || colors.lightText} 
             />
             </TouchableOpacity>
@@ -65,7 +65,7 @@ const CustomAppbar = ({
             >
             <Ionicons 
                 name={profileIcon} 
-                size={profileIconSize || 40} 
+                size={profileIconSize || layout.icon.xxl} 
                 color={profileIconColor || colors.lightText} 
             />
             </TouchableOpacity>
@@ -78,12 +78,12 @@ const CustomAppbar = ({
 const styles = StyleSheet.create({
     appbar: {
         backgroundColor: colors.primary,
-        width: '100%',
-        height: '8%',
+        width: layout.width.full,
+        height: layout.height.header,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingHorizontal: '2%',
+        paddingHorizontal: spacing.xs_pct,
     },
     leftSection: {
         flexDirection: 'row',
@@ -94,13 +94,13 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     iconButton: {
-        padding: 8,
+        padding: spacing.sm,
     },
     title: {
         color: colors.lightText,
-        fontSize: 18,
+        fontSize: typography.fontSize.lg,
         fontWeight: 'bold',
-        marginLeft: 8,
+        marginLeft: spacing.sm,
     },
 });
 
