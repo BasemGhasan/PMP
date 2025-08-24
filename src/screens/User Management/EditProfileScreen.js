@@ -13,13 +13,13 @@ import CustomButton from '../../components/CustomButton';
 import CustomLink from '../../components/CustomLink';
 import CustomAppbar from '../../components/CustomAppbar';
 import { colors, layout, spacing } from '../../theme/index.js';
-import { globalStyles, commonStyles, screenStyles } from '../../styles/index.js';
+import { commonStyles, screenStyles, commonPatterns } from '../../styles/index.js';
 
 import { Ionicons } from "@expo/vector-icons";
 
 export default function EditProfileScreen() {
     return (
-        <View style={screenStyles.editProfileContainer}>
+        <View style={commonPatterns.screenContainer}>
             <StatusBar
                 barStyle="light-content"
             />
@@ -49,7 +49,7 @@ export default function EditProfileScreen() {
                         textStyle={screenStyles.changeBtn}
                         style={screenStyles.changeBtnContainer}
                     />
-                    <View style={screenStyles.editProfileInputContainer}>
+                    <View style={commonPatterns.horizontalPadding}>
                         <CustomInput
                             label='Full Name'
                         />
@@ -63,7 +63,7 @@ export default function EditProfileScreen() {
                         style={screenStyles.passwordBackground}
                         titleStyle={screenStyles.passwordTitle}
                         />
-                        <View style={screenStyles.editProfilePasswordInputContainer}>
+                        <View style={commonPatterns.horizontalPadding}>
                             <CustomInput
                                 label='Current Password'
                                 labelStyle={{color: colors.lightText}}

@@ -1,48 +1,71 @@
 import { StyleSheet } from 'react-native';
 import { colors, spacing, layout, typography, shadows, borders } from '../theme/index.js';
 
-export const screenStyles = StyleSheet.create({
-    // LOGIN SCREEN SPECIFIC - Using EXACT original values with tokens
-    loginContainer: {
+// COMMON REUSABLE PATTERNS
+const commonPatterns = {
+    buttonPadding: {
+        paddingVertical: spacing.lg_pct,
+        paddingHorizontal: spacing.lg_pct,
+    },
+
+    standardButton: {
+        width: layout.width.form,
+        borderRadius: layout.borderRadius.xxl,
+        shadowRadius: shadows.radius.md,
+        paddingVertical: spacing.lg_pct,
+        paddingHorizontal: spacing.lg_pct,
+    },
+
+    horizontalPadding: {
+        paddingHorizontal: spacing.xl,
+    },
+
+    logoContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: spacing.xl,
+    },
+
+    logoStyle: {
+        width: layout.icon.xxxl,
+        height: layout.icon.xxxl,
+        marginLeft: spacing.xxxl,
+    },
+
+    screenContainer: {
         flex: 1,
         backgroundColor: colors.background,
     },
+};
+
+export { commonPatterns };
+export const screenStyles = StyleSheet.create({
+
+    // LOGIN SCREEN SPECIFIC
 
     scrollContainer: {
         flexGrow: 1,
     },
 
     loginFormContainer: {
-        marginTop: spacing.mega_pct, // '40%' from original styles.ccontainer
-        paddingHorizontal: spacing.xl, // 20 from original
+        marginTop: spacing.mega_pct,
+        ...commonPatterns.horizontalPadding,
     },
 
     loginHeaderContainer: {
-        paddingTop: spacing.header, // 70 from original styles.headerContainer
-    },
-
-    loginLogoHeaderContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: spacing.xl, // 20 from original
-    },
-
-    loginLogo: {
-        width: layout.icon.xxxl, // 80 from original
-        height: layout.icon.xxxl, // 80 from original
-        marginLeft: spacing.xxxl, // 35 from original
+        paddingTop: spacing.header,
     },
 
     loginHeaderBackground: {
         backgroundColor: 'transparent',
-        borderBottomWidth: borders.width.none, // 0 from original
+        borderBottomWidth: borders.width.none,
         alignItems: 'flex-start',
         flex: 1,
-        paddingLeft: spacing.none, // 0 from original
+        paddingLeft: spacing.none,
     },
 
     loginTitlePadding: {
-        paddingLeft: spacing.xl, // 20 - additional padding for login title
+        paddingLeft: spacing.xl,
     },
 
     textShadow: {
@@ -52,7 +75,7 @@ export const screenStyles = StyleSheet.create({
     },
 
     loginHeaderTitle: {
-        fontSize: typography.size.xxxl, // 40 from original
+        fontSize: typography.size.xxxl,
         fontWeight: typography.weight.bold,
     },
 
@@ -64,118 +87,81 @@ export const screenStyles = StyleSheet.create({
     },
 
     loginTitleContainer: {
-        paddingTop: spacing.xxxl, // 40 from original
-        paddingHorizontal: spacing.xl, // 20 from original
+        paddingTop: spacing.xxxl,
+        ...commonPatterns.horizontalPadding,
     },
 
     forgotPasswordContainer: {
         alignItems: 'flex-end',
-        marginBottom: spacing.md_pct, // '8%' from original
-        marginRight: spacing.sm_pct, // '5%' from original
+        marginBottom: spacing.md_pct,
+        marginRight: spacing.sm_pct,
     },
 
     loginButtonContainer: {
         alignItems: 'center',
-        marginTop: spacing.xxl_pct, // '5%' from original
+        marginTop: spacing.xxl_pct,
     },
 
-    loginButton: {
-        width: layout.width.form, // '80%' from original
-        borderRadius: layout.borderRadius.xxl, // '10%' from original
-        shadowRadius: shadows.radius.md, // 5 from original
-        paddingVertical: spacing.lg_pct, // Test with absolute value instead of percentage
-        paddingHorizontal: spacing.lg_pct,
-    },
-
-    // FORGOT PASSWORD SCREEN SPECIFIC - Using EXACT original values with tokens
-    forgotPasswordContainer: {
-        flex: 1,
-        backgroundColor: colors.background,
-    },
-
-    forgotPasswordContent: {
-        flex: 1,
-        backgroundColor: colors.background,
-    },
+    // FORGOT PASSWORD SCREEN SPECIFIC
 
     forgotPasswordImage: {
         alignSelf: 'center',
-        width: layout.width.full, // '100%' from original
+        width: layout.width.full,
         height: layout.height.image,
         resizeMode: 'contain',
-        marginTop: spacing.xxxl, // 40 from original
+        marginTop: spacing.xxxl,
     },
 
     forgotPasswordInputContainer: {
-        marginTop: spacing.sm_pct, // '5%' from original
-        paddingHorizontal: spacing.xl, // 20 from original
+        marginTop: spacing.sm_pct,
+        ...commonPatterns.horizontalPadding,
     },
 
     forgotPasswordButton: {
-        marginTop: spacing.xl_pct, // '15%' from original
-        width: layout.width.form, // '80%' from original
-        paddingVertical: spacing.lg_pct, // Test with absolute value instead of percentage
-        paddingHorizontal: spacing.lg_pct,
-        borderRadius: layout.borderRadius.xxl, // '10%' from original
-        shadowRadius: shadows.radius.md, // 5 from original
+        marginTop: spacing.xl_pct,
+        ...commonPatterns.standardButton,
     },
 
     forgotPasswordButtonContainer: {
         alignItems: 'center',
     },
 
-    // ONBOARDING SCREEN SPECIFIC - Using EXACT original values with tokens
-    onboardingContainer: {
-        flex: 1,
-        backgroundColor: colors.background,
-    },
+    // ONBOARDING SCREEN SPECIFIC
 
     onboardingHeaderContainer: {
-        paddingTop: spacing.header, // 70 from original
-    },
-
-    onboardingLogoHeaderContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: spacing.xl, // 20 from original
-    },
-
-    onboardingLogo: {
-        width: layout.icon.xxxl, // 80 from original
-        height: layout.icon.xxxl, // 80 from original
-        marginLeft: spacing.xxxl, // 35 from original
+        paddingTop: spacing.header,
     },
 
     onboardingHeaderBackground: {
         backgroundColor: 'transparent',
-        borderBottomWidth: borders.width.none, // 0 from original
+        borderBottomWidth: borders.width.none,
         alignItems: 'flex-start',
         flex: 1,
-        padding: spacing.none, // 0 from original
+        padding: spacing.none,
     },
 
     onboardingHeaderTitle: {
-        fontSize: typography.size.xxxl, // 40 from original
+        fontSize: typography.size.xxxl,
         fontWeight: typography.weight.bold,
     },
 
     onboardingImage: {
         alignSelf: 'center',
-        width: layout.width.xl, // '95%' from original
-        height: layout.height.onboarding, // '35%' from original
+        width: layout.width.xl,
+        height: layout.height.onboarding,
         resizeMode: 'contain',
-        marginTop: spacing.md_pct, // '8%' from original
+        marginTop: spacing.md_pct,
     },
 
     welcomingTitle: {
         textAlign: 'center',
-        padding: spacing.md_pct, // '4%' from original
-        paddingBottom: spacing.none, // 0 from original
+        padding: spacing.md_pct,
+        paddingBottom: spacing.none,
     },
 
     onboardingSubHeader: {
         alignSelf: 'center',
-        marginTop: spacing.lg_pct, // '7%' from original
+        marginTop: spacing.lg_pct,
     },
 
     onboardingButtonContainer: {
@@ -183,93 +169,73 @@ export const screenStyles = StyleSheet.create({
     },
 
     onboardingStartButton: {
-        marginBottom: spacing.xxxl_pct, // '25%' from original
-        width: layout.width.form, // '80%' from original
-        paddingVertical: spacing.lg_pct, // Test with absolute value instead of percentage
-        paddingHorizontal: spacing.lg_pct,
-        borderRadius: layout.borderRadius.xxl, // '10%' from original
-        shadowRadius: shadows.radius.md, // 5 from original
+        marginBottom: spacing.xxxl_pct,
+        ...commonPatterns.standardButton,
     },
 
-    // EDIT PROFILE SCREEN SPECIFIC - Using EXACT original values with tokens
-    editProfileContainer: {
-        flex: 1,
-        backgroundColor: colors.background,
-    },
+    // EDIT PROFILE SCREEN SPECIFIC
 
     editProfileScrollContainer: {
         flexGrow: 1,
-        paddingBottom: spacing.xl, // 20 from original scrollContainer
+        paddingBottom: spacing.xl,
     },
 
     pfpContainer: {
         alignItems: 'center',
-        marginTop: spacing.sm_pct, // '3%' from original pfpContianer
+        marginTop: spacing.sm_pct,
     },
 
     changeBtn: {
-        color: colors.textPrimary, // colors.darkText from original
+        color: colors.textPrimary,
     },
 
     changeBtnContainer: {
         alignSelf: 'center',
-        paddingTop: spacing.none, // 0 from original
-        marginBottom: spacing.sm_pct, // '3%' from original
-    },
-
-    editProfileInputContainer: {
-        paddingHorizontal: spacing.xl, // 20 from original inputContainer
-    },
-
-    editProfilePasswordInputContainer: {
-        paddingHorizontal: spacing.xl, // 20 from original - separate for password section
+        paddingTop: spacing.none,
+        marginBottom: spacing.sm_pct,
     },
 
     editProfileInput: {
-        marginBottom: spacing.xs_pct, // '2%' from original - proper spacing between inputs
+        marginBottom: spacing.xs_pct,
     },
 
     passwordContainer: {
-        marginTop: spacing.sm_pct, // '5%' from original
+        marginTop: spacing.sm_pct,
         alignSelf: 'center',
         backgroundColor: colors.secondary,
-        width: layout.width.xl, // '95%' from original
+        width: layout.width.xl,
         height: 'auto',
-        borderRadius: layout.borderRadius.lg_pct, // '5%' from original - FIXED!
+        borderRadius: layout.borderRadius.lg_pct,
     },
 
     passwordBackground: {
         backgroundColor: 'transparent',
-        borderBottomWidth: borders.width.none, // 0 from original
+        borderBottomWidth: borders.width.none,
         alignItems: 'flex-start',
     },
 
     passwordTitle: {
-        color: colors.lightText, // colors.lightText from original - FIXED!
+        color: colors.lightText,
     },
 
     saveBtn: {
         backgroundColor: colors.primary,
-        width: layout.width.form, // '80%' from original
-        paddingVertical: spacing.lg_pct, // Test with absolute value instead of percentage
-        paddingHorizontal: spacing.lg_pct, // Test with absolute value instead of percentage
-        borderRadius: layout.borderRadius.xxl, // '10%' from original
-        shadowRadius: shadows.radius.md, // 5 from original
         alignSelf: 'center',
-        marginBottom: spacing.sm_pct, // '5%' from original
-        marginTop: spacing.sm_pct, // '5%' from original
+        marginBottom: spacing.sm_pct,
+        marginTop: spacing.sm_pct,
+        ...commonPatterns.standardButton,
     },
 
     logoutContainer: {
         justifyContent: 'center',
-        width: layout.width.full, // '100%' from original
-        marginTop: spacing.xl, // 20 from original
+        width: layout.width.full,
+        marginTop: spacing.xl,
     },
 
     logoutTxt: {
         color: colors.gray[600],
         fontWeight: typography.weight.bold,
-        fontSize: typography.size.lg, // 18 from original
+        fontSize: typography.size.lg,
     },
 
     // KEYBOARD AVOIDING VIEWS

@@ -10,4 +10,4 @@ export { commonStyles } from './commonStyles';
 export { componentStyles } from './componentStyles';
 
 // Screen-specific styles that are unique to each screen
-export { screenStyles } from './screenStyles';
+export { screenStyles, commonPatterns } from './screenStyles';

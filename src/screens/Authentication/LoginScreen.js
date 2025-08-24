@@ -12,11 +12,12 @@ import CustomInput from '../../components/CustomInput';
 import CustomButton from '../../components/CustomButton';
 import CustomLink from '../../components/CustomLink';
 import { commonStyles, screenStyles } from '../../styles/index.js';
+import { commonPatterns } from '../../styles/screenStyles.js';
 
 export default function LoginScreen() {
     return (
         <KeyboardAvoidingView 
-            style={screenStyles.loginContainer} 
+            style={commonPatterns.screenContainer} 
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
             <ScrollView 
@@ -25,10 +26,10 @@ export default function LoginScreen() {
                 keyboardShouldPersistTaps="handled"
             >
                 <View style={screenStyles.loginHeaderContainer}>
-                    <View style={screenStyles.loginLogoHeaderContainer}>
+                    <View style={commonPatterns.logoContainer}>
                         <Image 
                             source={require('../../../assets/logoPlaceholder.png')}
-                            style={screenStyles.loginLogo}
+                            style={commonPatterns.logoStyle}
                         />
                         <Header 
                             style={screenStyles.loginHeaderBackground} 
@@ -59,7 +60,7 @@ export default function LoginScreen() {
                     </View>
                 </View>
                 <View style={screenStyles.loginButtonContainer}>
-                    <CustomButton title='Login' style={screenStyles.loginButton}/>
+                    <CustomButton title='Login' style={commonPatterns.standardButton}/>
                 </View>
             </ScrollView>
         </KeyboardAvoidingView>
