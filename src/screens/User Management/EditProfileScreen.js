@@ -13,7 +13,7 @@ import CustomButton from '../../components/CustomButton';
 import CustomLink from '../../components/CustomLink';
 import CustomAppbar from '../../components/CustomAppbar';
 import { colors, layout, spacing } from '../../theme/index.js';
-import { commonStyles, screenStyles, commonPatterns } from '../../styles/index.js';
+import { screenStyles, commonPatterns } from '../../styles/index.js';
 
 import { Ionicons } from "@expo/vector-icons";
 

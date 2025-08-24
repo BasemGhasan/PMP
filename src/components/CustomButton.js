@@ -7,7 +7,7 @@ import { commonStyles, componentStyles } from '../styles/index.js';
 const CustomButton = ({ title, onPress, backgroundColor = colors.secondary, textColor = colors.lightText, style }) => {
   return (
     <TouchableOpacity 
-      style={[commonStyles.primaryButton, { backgroundColor: backgroundColor }, style]} 
+      style={[commonStyles.formButton, { backgroundColor: backgroundColor }, style]} 
       onPress={onPress}
     >
       <Text style={[componentStyles.buttonText, { color: textColor }]}>

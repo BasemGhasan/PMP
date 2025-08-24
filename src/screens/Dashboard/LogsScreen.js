@@ -1,10 +1,11 @@
-import * as React from 'react';
+import React from 'react';
 import { View, Text } from 'react-native';
 import { commonStyles } from '../../styles/index.js';
+import { commonPatterns } from '../../styles/screenStyles.js';
 
 export default function LogsScreen() {
     return (
-        <View style={commonStyles.centeredContainer}>
+        <View style={commonPatterns.centeredContainer}>
             <Text style={commonStyles.title}>Logs Screen</Text>
         </View>
     );

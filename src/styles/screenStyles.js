@@ -36,6 +36,40 @@ const commonPatterns = {
         flex: 1,
         backgroundColor: colors.background,
     },
+
+    // NEW PATTERNS FROM commonStyles consolidation
+    centeredContainer: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    formContainer: {
+        paddingHorizontal: spacing.xxl,
+    },
+
+    rowCenter: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+
+    centeredButtonContainer: {
+        alignItems: 'center',
+    },
+
+    transparentSection: {
+        backgroundColor: 'transparent',
+        borderBottomWidth: borders.width.none,
+        alignItems: 'flex-start',
+        padding: spacing.none,
+    },
+
+    logoHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: spacing.xxl,
+        paddingTop: spacing.header,
+    },
 };
 
 export { commonPatterns };
@@ -57,9 +91,7 @@ export const screenStyles = StyleSheet.create({
     },
 
     loginHeaderBackground: {
-        backgroundColor: 'transparent',
-        borderBottomWidth: borders.width.none,
-        alignItems: 'flex-start',
+        ...commonPatterns.transparentSection,
         flex: 1,
         paddingLeft: spacing.none,
     },
@@ -98,7 +130,7 @@ export const screenStyles = StyleSheet.create({
     },
 
     loginButtonContainer: {
-        alignItems: 'center',
+        ...commonPatterns.centeredButtonContainer,
         marginTop: spacing.xxl_pct,
     },
 
@@ -123,7 +155,7 @@ export const screenStyles = StyleSheet.create({
     },
 
     forgotPasswordButtonContainer: {
-        alignItems: 'center',
+        ...commonPatterns.centeredButtonContainer,
     },
 
     // ONBOARDING SCREEN SPECIFIC
@@ -133,11 +165,8 @@ export const screenStyles = StyleSheet.create({
     },
 
     onboardingHeaderBackground: {
-        backgroundColor: 'transparent',
-        borderBottomWidth: borders.width.none,
-        alignItems: 'flex-start',
+        ...commonPatterns.transparentSection,
         flex: 1,
-        padding: spacing.none,
     },
 
     onboardingHeaderTitle: {
@@ -165,7 +194,7 @@ export const screenStyles = StyleSheet.create({
     },
 
     onboardingButtonContainer: {
-        alignItems: 'center',
+        ...commonPatterns.centeredButtonContainer,
     },
 
     onboardingStartButton: {
@@ -181,7 +210,7 @@ export const screenStyles = StyleSheet.create({
     },
 
     pfpContainer: {
-        alignItems: 'center',
+        ...commonPatterns.centeredButtonContainer,
         marginTop: spacing.sm_pct,
     },
 
@@ -206,12 +235,11 @@ export const screenStyles = StyleSheet.create({
         width: layout.width.xl,
         height: 'auto',
         borderRadius: layout.borderRadius.lg_pct,
+        padding: spacing.lg_pct,
     },
 
     passwordBackground: {
-        backgroundColor: 'transparent',
-        borderBottomWidth: borders.width.none,
-        alignItems: 'flex-start',
+        ...commonPatterns.transparentSection,
     },
 
     passwordTitle: {
@@ -227,7 +255,9 @@ export const screenStyles = StyleSheet.create({
     },
 
     logoutContainer: {
+        flexDirection: 'row',
         justifyContent: 'center',
+        alignItems: 'center',
         width: layout.width.full,
         marginTop: spacing.xl,
     },

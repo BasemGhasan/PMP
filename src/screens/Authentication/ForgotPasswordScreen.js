@@ -11,11 +11,12 @@ import {
 import CustomInput from '../../components/CustomInput';
 import CustomButton from '../../components/CustomButton';
 import CustomAppbar from '../../components/CustomAppbar';
-import { commonStyles, screenStyles } from '../../styles/index.js';
+import { screenStyles } from '../../styles/index.js';
+import { commonPatterns } from '../../styles/screenStyles.js';
 
 export default function ForgotPasswordScreen() {
     return (
-        <View style={commonStyles.screenContainer}>
+        <View style={commonPatterns.screenContainer}>
             <StatusBar 
                 barStyle="light-content" 
             />

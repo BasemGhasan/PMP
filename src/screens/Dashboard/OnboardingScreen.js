@@ -13,7 +13,7 @@ import Header from '../../components/Header.js';
 
 export default function OnboardingScreen({ navigation }) {
     return (
-        <View style={commonStyles.screenContainer}>
+        <View style={commonPatterns.screenContainer}>
 
             <View style={commonPatterns.screenContainer}>
                 <View style={screenStyles.onboardingHeaderContainer}>

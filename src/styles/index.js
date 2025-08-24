@@ -1,8 +1,5 @@
 // Main styles index - for maximum reusability and minimal redundancy
 
-// Global reusable patterns
-export { globalStyles } from './globalStyles';
-
 // Common patterns shared across multiple components/screens
 export { commonStyles } from './commonStyles';
 

@@ -3,65 +3,14 @@ import { colors, spacing, layout, typography, shadows, borders } from '../theme/
 
 // Shared style patterns used across multiple components and screens
 export const commonStyles = StyleSheet.create({
-    // LAYOUT PATTERNS
-    centeredContainer: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center'
-    },
-
-    screenContainer: {
-        flex: 1,
-        backgroundColor: colors.background,
-    },
-
-    formContainer: {
-        paddingHorizontal: spacing.xxl,
-    },
-
-    flexRowCenter: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-
-    buttonContainer: {
-        alignItems: 'center',
-    },
-
-    // HEADER PATTERNS
-    transparentHeader: {
-        backgroundColor: 'transparent',
-        borderBottomWidth: borders.width.none,
-        alignItems: 'flex-start',
-        padding: spacing.none,
-    },
-
-    logoHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: spacing.xxl,
-        paddingTop: spacing.header,
-    },
-
     // BUTTON PATTERNS
-    primaryButton: {
-        backgroundColor: colors.primary,
-        paddingVertical: spacing.lg,
-        paddingHorizontal: spacing.xl,
-        borderRadius: borders.radius.md,
-        alignItems: 'center',
-        justifyContent: 'center',
-        shadowColor: colors.black,
-        shadowOffset: shadows.offset.md,
-        shadowOpacity: shadows.opacity.light,
-        shadowRadius: shadows.radius.sm,
-    },
-
     formButton: {
         width: layout.width.form,
         padding: spacing.lg_pct,
         borderRadius: layout.borderRadius.xxl,
-        shadowRadius: shadows.radius.sm
+        shadowRadius: shadows.radius.sm,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
 
     // INPUT PATTERNS

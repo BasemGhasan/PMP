@@ -11,7 +11,7 @@ import Header from '../../components/Header';
 import CustomInput from '../../components/CustomInput';
 import CustomButton from '../../components/CustomButton';
 import CustomLink from '../../components/CustomLink';
-import { commonStyles, screenStyles } from '../../styles/index.js';
+import { screenStyles } from '../../styles/index.js';
 import { commonPatterns } from '../../styles/screenStyles.js';
 
 export default function LoginScreen() {
@@ -40,7 +40,7 @@ export default function LoginScreen() {
                 </View>
                 <View style={screenStyles.loginTitleContainer}>
                     <Header 
-                    style={[screenStyles.loginHeaderBackground, screenStyles.loginTitlePadding]} 
+                    style={[screenStyles.loginHeaderBackground]} 
                     titleStyle={[screenStyles.loginTitle, screenStyles.textShadow]} 
                     title='Login' />
                 </View>
