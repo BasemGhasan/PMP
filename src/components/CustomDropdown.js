@@ -3,11 +3,14 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import {
     Text,
     View,
-    StyleSheet,
     TouchableOpacity,
     Modal,
     FlatList,
 } from "react-native";
+import { 
+    commonStyles, 
+    componentStyles 
+} from '../importing-tokens/component-tokens';
 
 const CustomDropdown = ({
     label,
@@ -27,17 +30,17 @@ const CustomDropdown = ({
     const displayText = selectedOption ? selectedOption.label : placeholder;
 
     return (
-        <View style={styles.container}>
-        <Text style={styles.labelStyle}>{label}</Text>
+        <View style={componentStyles.dropdownContainer}>
+        <Text style={commonStyles.labelStyle}>{label}</Text>
 
         <TouchableOpacity
-            style={styles.dropdownStyle}
+            style={componentStyles.dropdown}
             onPress={() => setIsVisible(true)}
         >
             <Text
             style={[
-                styles.dropdownText,
-                !selectedOption && styles.placeholderText,
+                componentStyles.dropdownText,
+                !selectedOption && componentStyles.placeholderText,
             ]}
             >
             {displayText}
@@ -47,19 +50,19 @@ const CustomDropdown = ({
 
         <Modal visible={isVisible} transparent animationType="fade">
             <TouchableOpacity
-            style={styles.overlay}
+            style={commonStyles.modalOverlay}
             onPress={() => setIsVisible(false)}
             >
-            <View style={styles.modal}>
+            <View style={commonStyles.modalContent}>
                 <FlatList
                 data={options}
                 keyExtractor={(item, index) => index.toString()}
                 renderItem={({ item }) => (
                     <TouchableOpacity
-                    style={styles.option}
+                    style={componentStyles.dropdownOption}
                     onPress={() => handleSelect(item.value)}
                     >
-                    <Text style={styles.optionText}>{item.label}</Text>
+                    <Text style={componentStyles.dropdownText}>{item.label}</Text>
                     </TouchableOpacity>
                 )}
                 />
@@ -68,59 +71,6 @@ const CustomDropdown = ({
         </Modal>
         </View>
     );
-    };
+};
 
-    const styles = StyleSheet.create({
-    container: {
-        flexDirection: "column",
-        marginVertical: 8,
-        paddingHorizontal: 10,
-    },
-    labelStyle: {
-        fontSize: 18,
-        marginBottom: 5,
-        fontWeight: "500",
-    },
-    dropdownStyle: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingHorizontal: 10,
-        paddingVertical: 12,
-        borderWidth: 1,
-        borderColor: "#ccc",
-        borderRadius: 6,
-        backgroundColor: "#fff",
-    },
-    dropdownText: {
-        fontSize: 18,
-        color: "#000",
-    },
-    placeholderText: {
-        color: "#999",
-    },
-    overlay: {
-        flex: 1,
-        backgroundColor: "rgba(0, 0, 0, 0.5)",
-        justifyContent: "center",
-        alignItems: "center",
-    },
-    modal: {
-        backgroundColor: "#fff",
-        borderRadius: 8,
-        margin: 20,
-        maxHeight: 300,
-        minWidth: 250,
-    },
-    option: {
-        padding: 15,
-        borderBottomWidth: 1,
-        borderBottomColor: "#eee",
-    },
-    optionText: {
-        fontSize: 16,
-        color: "#000",
-    },
-    });
-
-    export default CustomDropdown;
+export default CustomDropdown;

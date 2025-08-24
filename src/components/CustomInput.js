@@ -1,16 +1,24 @@
 import React, { useState } from "react";
-import { TextInput, Text, View, StyleSheet, TouchableOpacity } from "react-native";
+import { TextInput, Text, View, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { 
+    colors, 
+    layout, 
+    commonStyles, 
+    componentStyles 
+} from '../importing-tokens/component-tokens';
 
 const CustomInput = ({
   label,
   value,
+  style,
+  labelStyle,
   onChangeText,
   placeholder,
   secureTextEntry,
   showPasswordToggle = false,
-  eyeIconSize = 24,
-  eyeIconColor = "#666",
+  eyeIconSize = layout.icon.md,
+  eyeIconColor = colors.primary,
 }) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
@@ -19,11 +27,11 @@ const CustomInput = ({
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.labelStyle}>{label}</Text>
-      <View style={styles.inputContainer}>
+    <View style={commonStyles.inputContainer}>
+      <Text style={[commonStyles.labelStyle, labelStyle]}>{label}</Text>
+      <View style={[commonStyles.flexRowCenter, style]}>
         <TextInput
-          style={[styles.inputStyle, showPasswordToggle && styles.inputWithIcon]}
+          style={[commonStyles.inputField, showPasswordToggle && componentStyles.inputWithIcon]}
           autoCorrect={false}
           value={value}
           onChangeText={onChangeText}
@@ -32,7 +40,7 @@ const CustomInput = ({
         />
         {showPasswordToggle && (
           <TouchableOpacity 
-            style={styles.eyeButton}
+            style={componentStyles.passwordToggle}
             onPress={togglePasswordVisibility}
           >
             <Ionicons 
@@ -46,47 +54,5 @@ const CustomInput = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: "column",
-    marginVertical: 8,
-    paddingHorizontal: 10,
-  },
-  labelStyle: {
-    fontSize: 18,
-    marginBottom: 5,
-    fontWeight: "500",
-  },
-  inputContainer: {
-    position: 'relative',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  inputStyle: {
-    color: "#000",
-    paddingHorizontal: 10,
-    paddingVertical: 12,
-    fontSize: 18,
-    lineHeight: 23,
-    borderWidth: 1,
-    borderColor: "#D4D4D4",
-    borderRadius: 6,
-    backgroundColor: "#fff",
-    flex: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-  },
-  inputWithIcon: {
-    paddingRight: 50,
-  },
-  eyeButton: {
-    position: 'absolute',
-    right: 12,
-    padding: 8,
-  },
-});
 
 export default CustomInput;

@@ -1,0 +1,145 @@
+import { StyleSheet } from 'react-native';
+import { colors } from '../theme/colors';
+import { 
+    spacing, 
+    layout, 
+    typography, 
+    shadows, 
+    borders 
+} from '../theme/sizing';
+
+// Component-specific styles that need unique variations
+export const componentStyles = StyleSheet.create({
+    // CUSTOM BUTTON SPECIFIC
+    buttonText: {
+        color: colors.white,
+        fontSize: typography.fontSize.lg,
+        fontWeight: 'bold',
+    },
+
+    // CUSTOM INPUT SPECIFIC
+    passwordToggle: {
+        position: 'absolute',
+        right: spacing.md,
+        top: '50%',
+        transform: [{ translateY: -12 }],
+    },
+
+    inputWithIcon: {
+        paddingRight: spacing.xxl,
+    },
+
+    // CUSTOM APPBAR SPECIFIC
+    appbarContainer: {
+        backgroundColor: colors.primary,
+        height: layout.height.appbar,
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: spacing.lg,
+        paddingTop: spacing.statusBar,
+        paddingBottom: spacing.sm,
+    },
+
+    appbarBackButton: {
+        marginRight: spacing.md,
+        padding: spacing.xs,
+    },
+
+    leftSection: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        flex: 1,
+    },
+
+    rightSection: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+
+    appbarTitle: {
+        fontSize: typography.fontSize.lg,
+        fontWeight: 'bold',
+        color: colors.white,
+        marginLeft: spacing.xxs,
+    },
+
+    // CUSTOM CARD SPECIFIC
+    cardTitle: {
+        fontSize: typography.fontSize.lg,
+        fontWeight: "600",
+        color: colors.darkText,
+        marginBottom: spacing.sm,
+    },
+
+    cardDescription: {
+        fontSize: typography.fontSize.base,
+        color: colors.gray[600],
+        lineHeight: typography.lineHeight.relaxed,
+    },
+
+    textContainer: {
+        flex: 1,
+    },
+
+    // CUSTOM LINK SPECIFIC
+    linkText: {
+        color: colors.info,
+        fontSize: typography.fontSize.base,
+        textDecorationLine: "underline",
+    },
+
+    // CUSTOM DROPDOWN SPECIFIC  
+    dropdownContainer: {
+        flexDirection: "column",
+        marginVertical: spacing.sm,
+        paddingHorizontal: spacing.md,
+    },
+
+    dropdown: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        paddingHorizontal: spacing.md,
+        paddingVertical: spacing.lg,
+        borderWidth: borders.width.base,
+        borderColor: colors.gray[300],
+        borderRadius: borders.radius.sm,
+        backgroundColor: colors.white,
+    },
+
+    dropdownText: {
+        fontSize: typography.fontSize.lg,
+        color: colors.darkText,
+    },
+
+    placeholderText: {
+        color: colors.gray[400],
+    },
+
+    dropdownOption: {
+        padding: spacing.xl,
+        borderBottomWidth: borders.width.base,
+        borderBottomColor: colors.gray[100],
+    },
+
+    // HEADER SPECIFIC
+    headerContainer: {
+        backgroundColor: colors.gray[50],
+        padding: spacing.xxl,
+        alignItems: 'center',
+        borderBottomWidth: borders.width.base,
+        borderBottomColor: colors.gray[100],
+    },
+
+    headerTitle: {
+        fontSize: typography.fontSize.xl,
+        fontWeight: 'bold',
+        color: colors.textPrimary,
+    },
+
+    subtitle: {
+        fontSize: typography.fontSize.base,
+        color: colors.gray[500],
+        marginTop: spacing.xs,
+    },
+});

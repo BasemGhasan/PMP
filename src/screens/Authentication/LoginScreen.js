@@ -1,127 +1,72 @@
 import * as React from 'react';
 import { 
     View, 
-    Text, 
-    StyleSheet, 
     Image, 
     ScrollView, 
     KeyboardAvoidingView, 
     Platform 
 } from 'react-native';
-import Header from '../../components/Header';
-import CustomInput from '../../components/CustomInput';
-import CustomButton from '../../components/CustomButton';
-import CustomLink from '../../components/CustomLink';
+// Import components, styles, patterns, and assets from importing-tokens
+import { 
+    Header,
+    CustomInput,
+    CustomButton,
+    CustomLink,
+    screenStyles,
+    commonPatterns,
+    logoPlaceholder,
+    STRINGS
+} from '../../importing-tokens/screen-tokens';
 
 export default function LoginScreen() {
     return (
         <KeyboardAvoidingView 
-            style={styles.container} 
+            style={commonPatterns.screenContainer} 
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
             <ScrollView 
-                contentContainerStyle={styles.scrollContainer}
+                contentContainerStyle={screenStyles.scrollContainer}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
             >
-                <View style={styles.headerContainer}>
-                    <View style={styles.logoHeaderContainer}>
+                <View style={screenStyles.loginHeaderContainer}>
+                    <View style={commonPatterns.logoContainer}>
                         <Image 
-                            source={require('../../assets/logoPlaceholder.png')}
-                            style={styles.logo}
+                            source={logoPlaceholder}
+                            style={commonPatterns.logoStyle}
                         />
                         <Header 
-                            style={styles.headerBackground} 
-                            titleStyle={[styles.headerTitle, styles.textShadow]}
-                            title='Smart PMP'
+                            style={screenStyles.loginHeaderBackground} 
+                            titleStyle={[screenStyles.loginHeaderTitle, screenStyles.textShadow]}
+                            title={STRINGS.APP_NAME}
                         />
                     </View>
                 </View>
-                <View style={styles.loginHeaderContainer}>
-                    <Header style={styles.loginHeaderBackground} titleStyle={[styles.loginTitle, styles.textShadow]} title='Login' />
+                <View style={screenStyles.loginTitleContainer}>
+                    <Header 
+                    style={[screenStyles.loginHeaderBackground]} 
+                    titleStyle={[screenStyles.loginTitle, screenStyles.textShadow]} 
+                    title={STRINGS.LOGIN_TITLE} />
                 </View>
-                <View style={styles.ccontainer}>
-                    <CustomInput label='Email Address' placeholder='Enter Your Email Address'/>
-                    <CustomInput label='Password' placeholder='Enter Your Password' secureTextEntry/>
+                <View style={screenStyles.loginFormContainer}>
+                    <CustomInput label={STRINGS.EMAIL_LABEL} placeholder={STRINGS.EMAIL_PLACEHOLDER}/>
+                    <CustomInput 
+                        label={STRINGS.PASSWORD_LABEL} 
+                        placeholder={STRINGS.PASSWORD_PLACEHOLDER} 
+                        showPasswordToggle={true}
+                    />
                     
-                    <View style={styles.forgotPasswordContainer}>
+                    <View style={screenStyles.forgotPasswordContainer}>
                         <CustomLink 
-                            text="Forgot Password?" 
+                            text={STRINGS.FORGOT_PASSWORD_LINK} 
                             style={{ alignSelf: 'flex-end' }}
-                            icon="help-circle-outline"
-                            onPress={() => console.log('Navigate to forgot password')}
                         />
                     </View>
                 </View>
-                <View style={styles.buttonContainer}>
-                    <CustomButton title='Login' style={styles.loginButton}/>
+                <View style={screenStyles.loginButtonContainer}>
+                    <CustomButton title={STRINGS.LOGIN_BUTTON} style={commonPatterns.standardButton}/>
                 </View>
             </ScrollView>
         </KeyboardAvoidingView>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#DCE6F2',
-    },
-    scrollContainer: {
-        flexGrow: 1,
-    },
-    ccontainer: {
-        marginTop: '40%',
-        paddingHorizontal: 20,
-    },
-    headerContainer: {
-        paddingTop: 70, 
-    },
-    logoHeaderContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-    },
-    logo: {
-        width: 80,
-        height: 80,
-        marginLeft: 35
-    },
-    headerBackground: {
-        backgroundColor: 'transparent',
-        borderBottomWidth: 0,
-        alignItems: 'flex-start',
-        flex: 1,
-        paddingLeft: 0
-    },
-    textShadow: {
-        textShadowColor: 'rgba(0, 0, 0, 0.2)', 
-        textShadowOffset: {width: 0, height: 2}, 
-        textShadowRadius: 10,
-    },
-    headerTitle: {
-        fontSize: 40,
-        fontWeight: 'bold',
-    },
-    loginTitle: {
-        fontSize: 32,
-        fontWeight: 'bold',
-        color: '#000000'
-    },
-    loginHeaderContainer: {
-        paddingTop: 40,
-        paddingHorizontal: 20,
-    },
-    loginHeaderBackground: {
-        backgroundColor: 'transparent',
-        borderBottomWidth: 0,
-    },
-    forgotPasswordContainer: {
-        marginBottom: '8%',
-    },
-    buttonContainer: {
-        alignItems: 'center',
-    },
-    loginButton:{
-        width: '80%',
-    }
-});

@@ -1,11 +1,15 @@
 import * as React from 'react';
 import { View, Text } from 'react-native';
+import { 
+    commonStyles,
+    commonPatterns,
+    STRINGS
+} from '../../importing-tokens/screen-tokens';
 
 export default function UsersScreen() {
     return (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <Text
-                style={{ fontSize: 26, fontWeight: 'bold' }}>Users Screen</Text>
+        <View style={commonPatterns.centeredContainer}>
+            <Text style={commonStyles.title}>{STRINGS.USERS_SCREEN_TITLE}</Text>
         </View>
     );
 }

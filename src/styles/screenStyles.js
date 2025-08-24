@@ -1,0 +1,287 @@
+import { StyleSheet } from 'react-native';
+import { colors } from '../theme/colors';
+import { 
+    spacing, 
+    layout, 
+    typography, 
+    shadows, 
+    borders 
+} from '../theme/sizing';
+
+// COMMON REUSABLE PATTERNS
+const commonPatterns = {
+    buttonPadding: {
+        paddingVertical: spacing.lg_pct,
+        paddingHorizontal: spacing.lg_pct,
+    },
+
+    standardButton: {
+        width: layout.width.form,
+        borderRadius: layout.borderRadius.xxl,
+        shadowRadius: shadows.radius.md,
+        paddingVertical: spacing.lg_pct,
+        paddingHorizontal: spacing.lg_pct,
+    },
+
+    horizontalPadding: {
+        paddingHorizontal: spacing.xl,
+    },
+
+    logoContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: spacing.xl,
+    },
+
+    logoStyle: {
+        width: layout.icon.xxxl,
+        height: layout.icon.xxxl,
+        marginLeft: spacing.xxxl,
+    },
+
+    screenContainer: {
+        flex: 1,
+        backgroundColor: colors.background,
+    },
+
+    // NEW PATTERNS FROM commonStyles consolidation
+    centeredContainer: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    formContainer: {
+        paddingHorizontal: spacing.xxl,
+    },
+
+    rowCenter: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+
+    centeredButtonContainer: {
+        alignItems: 'center',
+    },
+
+    transparentSection: {
+        backgroundColor: 'transparent',
+        borderBottomWidth: borders.width.none,
+        alignItems: 'flex-start',
+        padding: spacing.none,
+    },
+
+    logoHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: spacing.xxl,
+        paddingTop: spacing.header,
+    },
+};
+
+export { commonPatterns };
+export const screenStyles = StyleSheet.create({
+
+    // LOGIN SCREEN SPECIFIC
+
+    scrollContainer: {
+        flexGrow: 1,
+    },
+
+    loginFormContainer: {
+        marginTop: spacing.mega_pct,
+        ...commonPatterns.horizontalPadding,
+    },
+
+    loginHeaderContainer: {
+        paddingTop: spacing.header,
+    },
+
+    loginHeaderBackground: {
+        ...commonPatterns.transparentSection,
+        flex: 1,
+        paddingLeft: spacing.none,
+    },
+
+    loginTitlePadding: {
+        paddingLeft: spacing.xl,
+    },
+
+    textShadow: {
+        textShadowColor: colors.shadow.medium,
+        textShadowOffset: shadows.offset.sm,
+        textShadowRadius: shadows.radius.lg,
+    },
+
+    loginHeaderTitle: {
+        fontSize: typography.size.xxxl,
+        fontWeight: typography.weight.bold,
+    },
+
+    loginTitle: {
+        fontSize: typography.size.xxl,
+        fontWeight: typography.weight.bold,
+        color: colors.textPrimary,
+        alignSelf: 'center',
+    },
+
+    loginTitleContainer: {
+        paddingTop: spacing.xxxl,
+        ...commonPatterns.horizontalPadding,
+    },
+
+    forgotPasswordContainer: {
+        alignItems: 'flex-end',
+        marginBottom: spacing.md_pct,
+        marginRight: spacing.sm_pct,
+    },
+
+    loginButtonContainer: {
+        ...commonPatterns.centeredButtonContainer,
+        marginTop: spacing.xxl_pct,
+    },
+
+    // FORGOT PASSWORD SCREEN SPECIFIC
+
+    forgotPasswordImage: {
+        alignSelf: 'center',
+        width: layout.width.full,
+        height: layout.height.image,
+        resizeMode: 'contain',
+        marginTop: spacing.xxxl,
+    },
+
+    forgotPasswordInputContainer: {
+        marginTop: spacing.sm_pct,
+        ...commonPatterns.horizontalPadding,
+    },
+
+    forgotPasswordButton: {
+        marginTop: spacing.xl_pct,
+        ...commonPatterns.standardButton,
+    },
+
+    forgotPasswordButtonContainer: {
+        ...commonPatterns.centeredButtonContainer,
+    },
+
+    // ONBOARDING SCREEN SPECIFIC
+
+    onboardingHeaderContainer: {
+        paddingTop: spacing.header,
+    },
+
+    onboardingHeaderBackground: {
+        ...commonPatterns.transparentSection,
+        flex: 1,
+    },
+
+    onboardingHeaderTitle: {
+        fontSize: typography.size.xxxl,
+        fontWeight: typography.weight.bold,
+    },
+
+    onboardingImage: {
+        alignSelf: 'center',
+        width: layout.width.xl,
+        height: layout.height.onboarding,
+        resizeMode: 'contain',
+        marginTop: spacing.md_pct,
+    },
+
+    welcomingTitle: {
+        textAlign: 'center',
+        padding: spacing.md_pct,
+        paddingBottom: spacing.none,
+    },
+
+    onboardingSubHeader: {
+        alignSelf: 'center',
+        marginTop: spacing.lg_pct,
+    },
+
+    onboardingButtonContainer: {
+        ...commonPatterns.centeredButtonContainer,
+    },
+
+    onboardingStartButton: {
+        marginBottom: spacing.xxxl_pct,
+        ...commonPatterns.standardButton,
+    },
+
+    // EDIT PROFILE SCREEN SPECIFIC
+
+    editProfileScrollContainer: {
+        flexGrow: 1,
+        paddingBottom: spacing.xl,
+    },
+
+    pfpContainer: {
+        ...commonPatterns.centeredButtonContainer,
+        marginTop: spacing.sm_pct,
+    },
+
+    changeBtn: {
+        color: colors.textPrimary,
+    },
+
+    changeBtnContainer: {
+        alignSelf: 'center',
+        paddingTop: spacing.none,
+        marginBottom: spacing.sm_pct,
+    },
+
+    editProfileInput: {
+        marginBottom: spacing.xs_pct,
+    },
+
+    passwordContainer: {
+        marginTop: spacing.sm_pct,
+        alignSelf: 'center',
+        backgroundColor: colors.secondary,
+        width: layout.width.xl,
+        height: 'auto',
+        borderRadius: layout.borderRadius.lg_pct,
+        padding: spacing.lg_pct,
+    },
+
+    passwordBackground: {
+        ...commonPatterns.transparentSection,
+    },
+
+    passwordTitle: {
+        color: colors.lightText,
+    },
+
+    saveBtn: {
+        backgroundColor: colors.primary,
+        alignSelf: 'center',
+        marginBottom: spacing.sm_pct,
+        marginTop: spacing.sm_pct,
+        ...commonPatterns.standardButton,
+    },
+
+    logoutContainer: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: layout.width.full,
+        marginTop: spacing.xl,
+    },
+
+    logoutTxt: {
+        color: colors.gray[600],
+        fontWeight: typography.weight.bold,
+        fontSize: typography.size.lg,
+    },
+
+    // KEYBOARD AVOIDING VIEWS
+    keyboardAvoidingView: {
+        flex: 1,
+    },
+
+    // SAFE AREA STYLES
+    safeAreaTop: {
+        backgroundColor: colors.primary,
+    },
+});

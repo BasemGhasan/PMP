@@ -1,6 +1,11 @@
 import React from "react";
-import { TouchableOpacity, Text, StyleSheet, View } from "react-native";
+import { TouchableOpacity, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { 
+    colors, 
+    layout, 
+    componentStyles 
+} from '../importing-tokens/component-tokens';
 
 // This is a reusable appbar component
 const CustomAppbar = ({
@@ -21,51 +26,51 @@ const CustomAppbar = ({
     onPressProfile,
 }) => {
     return (
-    <View style={[styles.appbar, style]}>
+    <View style={[componentStyles.appbarContainer, style]}>
         {/* Left sideof the appbar: Back icon and title */}
-        <View style={styles.leftSection}>
+        <View style={componentStyles.leftSection}>
         {backIcon && (
             <TouchableOpacity 
-            style={styles.iconButton}
+            style={componentStyles.appbarBackButton}
             onPress={onPressBack}
             >
             <Ionicons 
                 name={backIcon} 
-                size={backIconSize || 30} 
-                color={backIconColor || '#FFFFFF'} 
+                size={backIconSize || layout.icon.xl} 
+                color={backIconColor || colors.lightText} 
             />
             </TouchableOpacity>
         )}
         {title && (
-            <Text style={[styles.title, titleStyle]}>
+            <Text style={[componentStyles.appbarTitle, titleStyle]}>
             {title}
             </Text>
         )}
         </View>
 
         {/* Right side of the appbar: Notification and profile icons */}
-        <View style={styles.rightSection}>
+        <View style={componentStyles.rightSection}>
         {notificationIcon && (
             <TouchableOpacity 
-            style={styles.iconButton}
+            style={componentStyles.appbarBackButton}
             onPress={onPressNotification}
             >
             <Ionicons 
                 name={notificationIcon} 
-                size={notificationIconSize || 28} 
-                color={notificationIconColor || '#FFFFFF'} 
+                size={notificationIconSize || layout.icon.lg} 
+                color={notificationIconColor || colors.lightText} 
             />
             </TouchableOpacity>
         )}
         {profileIcon && (
             <TouchableOpacity 
-            style={styles.iconButton}
+            style={componentStyles.appbarBackButton}
             onPress={onPressProfile}
             >
             <Ionicons 
                 name={profileIcon} 
-                size={profileIconSize || 40} 
-                color={profileIconColor || '#FFFFFF'} 
+                size={profileIconSize || layout.icon.xxl} 
+                color={profileIconColor || colors.lightText} 
             />
             </TouchableOpacity>
         )}
@@ -73,34 +78,5 @@ const CustomAppbar = ({
     </View>
     );
 };
-
-const styles = StyleSheet.create({
-    appbar: {
-        backgroundColor: '#1E3A5F',
-        width: '100%',
-        height: '8%',
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: '2%',
-    },
-    leftSection: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    rightSection: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    iconButton: {
-        padding: 8,
-    },
-    title: {
-        color: '#FFFFFF',
-        fontSize: 18,
-        fontWeight: 'bold',
-        marginLeft: 8,
-    },
-});
 
 export default CustomAppbar;

@@ -3,15 +3,14 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
-//Screens Import
-import UsersScreen from '../screens/Dashboard/UsersScreen';
-import ChartsScreen from '../screens/Dashboard/ChartsScreen';
-import LogsScreen from '../screens/Dashboard/LogsScreen';
+//Screens and STRINGS from navigation-tokens (maintaining importing-tokens architecture)
+import { 
+    UsersScreen,
+    ChartsScreen,
+    LogsScreen,
+    STRINGS
+} from '../importing-tokens/navigation-tokens';
 
-//Screen names
-const usersName = 'Users';
-const chartsName = 'Charts';
-const logsName = 'Logs';
 
 const Tab = createBottomTabNavigator();
 
@@ -20,17 +19,18 @@ function BottomNavi() {
         <NavigationContainer> 
         <Tab.Navigator
             screenOptions={({ route }) => ({
+            headerShown: false,
             tabBarIcon: ({ focused, color, size }) => {
                 let iconName;
                 let rn = route.name;
 
-                if (rn === usersName) {
+                if (rn === STRINGS.USERS_TAB) {
                 iconName = focused ? 'people' : 'people-outline';
 
-                } else if (rn === chartsName) {
+                } else if (rn === STRINGS.CHARTS_TAB) {
                 iconName = focused ? 'bar-chart' : 'bar-chart-outline';
 
-                } else if (rn === logsName) {
+                } else if (rn === STRINGS.LOGS_TAB) {
                 iconName = focused ? 'list' : 'list-outline';
                 }
 
@@ -38,9 +38,9 @@ function BottomNavi() {
             },
             })}>
 
-            <Tab.Screen name={usersName} component={UsersScreen} />
-            <Tab.Screen name={chartsName} component={ChartsScreen} />
-            <Tab.Screen name={logsName} component={LogsScreen} />
+            <Tab.Screen name={STRINGS.USERS_TAB} component={UsersScreen} />
+            <Tab.Screen name={STRINGS.CHARTS_TAB} component={ChartsScreen} />
+            <Tab.Screen name={STRINGS.LOGS_TAB} component={LogsScreen} />
 
         </Tab.Navigator>
         </NavigationContainer>

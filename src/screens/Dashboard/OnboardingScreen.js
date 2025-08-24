@@ -1,67 +1,61 @@
-import * as React from 'react';
-import { View, Text, StyleSheet, Image} from 'react-native';
-import Header from '../../components/Header';
+import React from 'react';
+import {
+    View,
+    Text,
+    Image,
+    StatusBar,
+    SafeAreaView,
+} from 'react-native';
+// Import components, styles, theme tokens, and assets from importing-tokens
+import { 
+    CustomButton,
+    Header,
+    screenStyles,
+    commonPatterns,
+    logoPlaceholder,
+    onboardingImage,
+    STRINGS
+} from '../../importing-tokens/screen-tokens';
 
-export default function OnboardingScreen() {
+export default function OnboardingScreen({ navigation }) {
     return (
-        <View style={styles.container}>
-            <View style={styles.headerContainer}>
-                <View style={styles.logoHeaderContainer}>
-                    <Image 
-                        source={require('../../assets/logoPlaceholder.png')}
-                        style={styles.logo}
-                    />
-                    <Header 
-                        style={styles.headerBackground} 
-                        titleStyle={styles.headerTitle}
-                        title='Smart PMP'
+        <View style={commonPatterns.screenContainer}>
+
+            <View style={commonPatterns.screenContainer}>
+                <View style={screenStyles.onboardingHeaderContainer}>
+                    <View style={commonPatterns.logoContainer}>
+                        <Image
+                            source={logoPlaceholder}
+                            style={commonPatterns.logoStyle}
+                        />
+                        <Header
+                            style={screenStyles.onboardingHeaderBackground}
+                            titleStyle={[screenStyles.onboardingHeaderTitle, screenStyles.textShadow]}
+                            title={STRINGS.APP_NAME}
+                        />
+                    </View>
+                </View>
+
+                <Image
+                    source={onboardingImage}
+                    style={screenStyles.onboardingImage}
+                />
+
+                <Header
+                    style={screenStyles.onboardingHeaderBackground}
+                    title={STRINGS.ONBOARDING_TITLE}
+                    titleStyle={screenStyles.welcomingTitle}
+                    subtitle={STRINGS.ONBOARDING_SUBTITLE}
+                    subtitleStyle={screenStyles.onboardingSubHeader}
+                />
+
+                <View style={screenStyles.onboardingButtonContainer}>
+                    <CustomButton
+                        style={screenStyles.onboardingStartButton}
+                        title={STRINGS.GET_STARTED_BUTTON}
                     />
                 </View>
             </View>
-            <Image 
-                source={require('../../assets/Onboarding-img.png')}
-                style={styles.onboardingImage}
-            />
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor:  '#DCE6F2',
-    },
-    headerContainer: {
-        paddingTop: 70, 
-    },
-    logoHeaderContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-    },
-    logo: {
-        width: 80,
-        height: 80,
-        marginLeft: 35
-    },
-    headerBackground: {
-        backgroundColor: 'transparent',
-        borderBottomWidth: 0,
-        alignItems: 'flex-start',
-        flex: 1,
-        paddingLeft: 0
-    },
-    headerTitle: {
-        fontSize: 40,
-        fontWeight: 'bold',
-        textShadowColor: 'rgba(0, 0, 0, 0.4)', 
-        textShadowOffset: {width: 0, height: 3}, 
-        textShadowRadius: 6,
-    },
-    onboardingImage: {
-        width: '100%',
-        height: 300,
-        resizeMode: 'contain',
-        marginTop: 20,
-    },
-});
