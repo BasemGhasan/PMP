@@ -1,12 +1,12 @@
 import { StyleSheet } from 'react-native';
+import { colors } from '../theme/colors';
 import { 
-    colors, 
     spacing, 
     layout, 
     typography, 
     shadows, 
     borders 
-} from '../theme/index';
+} from '../theme/sizing';
 
 // COMMON REUSABLE PATTERNS
 const commonPatterns = {

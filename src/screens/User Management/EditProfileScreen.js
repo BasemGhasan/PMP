@@ -18,8 +18,9 @@ import {
     layout,
     spacing,
     screenStyles,
-    commonPatterns
-} from '../../importing-tokens';
+    commonPatterns,
+    STRINGS
+} from '../../importing-tokens/screen-tokens';
 import { Ionicons } from "@expo/vector-icons";
 
 export default function EditProfileScreen() {
@@ -30,7 +31,7 @@ export default function EditProfileScreen() {
             />
             <SafeAreaView style={screenStyles.safeAreaTop} />
             <CustomAppbar
-                title="Manage Profile"
+                title={STRINGS.MANAGE_PROFILE_TITLE}
                 backIcon="chevron-back-outline"
             />
             <KeyboardAvoidingView
@@ -50,51 +51,51 @@ export default function EditProfileScreen() {
                         />
                     </View>
                     <CustomLink
-                        text='Change'
+                        text={STRINGS.CHANGE_LINK}
                         textStyle={screenStyles.changeBtn}
                         style={screenStyles.changeBtnContainer}
                     />
                     <View style={commonPatterns.horizontalPadding}>
                         <CustomInput
-                            label='Full Name'
+                            label={STRINGS.FULL_NAME_LABEL}
                         />
                         <CustomInput
-                            label='Email Address'
+                            label={STRINGS.EMAIL_LABEL}
                         />
                     </View>
                     <View style={screenStyles.passwordContainer}>
                         <Header 
-                        title='Change Password' 
+                        title={STRINGS.CHANGE_PASSWORD_TITLE} 
                         style={screenStyles.passwordBackground}
                         titleStyle={screenStyles.passwordTitle}
                         />
                         <View style={commonPatterns.horizontalPadding}>
                             <CustomInput
-                                label='Current Password'
+                                label={STRINGS.CURRENT_PASSWORD_LABEL}
                                 labelStyle={{color: colors.lightText}}
-                                placeholder='Enter Current Password'
+                                placeholder={STRINGS.CURRENT_PASSWORD_PLACEHOLDER}
                                 showPasswordToggle={true}
                                 style={screenStyles.editProfileInput}
                             />
                             <CustomInput
-                                label='New Password'
+                                label={STRINGS.NEW_PASSWORD_LABEL}
                                 labelStyle={{color: colors.lightText}}
-                                placeholder='Enter New Password'
+                                placeholder={STRINGS.NEW_PASSWORD_PLACEHOLDER}
                                 showPasswordToggle={true}
                                 style={screenStyles.editProfileInput}
                             />
                             <CustomInput
-                                label='Confirm Password'
+                                label={STRINGS.CONFIRM_PASSWORD_LABEL}
                                 labelStyle={{color: colors.lightText}}
-                                placeholder='Confirm New Password'
+                                placeholder={STRINGS.CONFIRM_PASSWORD_PLACEHOLDER}
                                 showPasswordToggle={true}
                                 style={screenStyles.editProfileInput}
                             />
                         </View>
-                        <CustomButton title='Save' style={screenStyles.saveBtn}/>
+                        <CustomButton title={STRINGS.SAVE_BUTTON} style={screenStyles.saveBtn}/>
                     </View>
                     <CustomLink 
-                    text='Logout' 
+                    text={STRINGS.LOGOUT_LINK} 
                     icon='log-out-outline' 
                     style={screenStyles.logoutContainer}
                     textStyle={screenStyles.logoutTxt}

@@ -5,7 +5,7 @@ import {
     colors, 
     layout, 
     componentStyles 
-} from '../importing-tokens';
+} from '../importing-tokens/component-tokens';
 
 // This is a reusable appbar component
 const CustomAppbar = ({

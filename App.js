@@ -1,18 +1,14 @@
 import { StatusBar } from "expo-status-bar";
 import { StyleSheet, View, Alert } from "react-native";
 import { useState } from "react";
-// Import custom components and screens from importing-tokens
+// Import screens from navigation-tokens (maintaining importing-tokens architecture)
 import { 
-    Header,
-    CustomButton,
-    CustomInput,
-    CustomDropdown,
-    BottomNavi,
     LoginScreen,
     OnboardingScreen,
     ForgotPasswordScreen,
     EditProfileScreen
-} from "./src/importing-tokens";
+} from "./src/importing-tokens/navigation-tokens";
+import BottomNavi from "./src/components/BottomNavi";
 
 export default function App() {
   return(<EditProfileScreen/>)

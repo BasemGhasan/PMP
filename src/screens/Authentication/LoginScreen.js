@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { 
     View, 
-    Text, 
     Image, 
     ScrollView, 
     KeyboardAvoidingView, 
@@ -15,8 +14,9 @@ import {
     CustomLink,
     screenStyles,
     commonPatterns,
-    logoPlaceholder
-} from '../../importing-tokens';
+    logoPlaceholder,
+    STRINGS
+} from '../../importing-tokens/screen-tokens';
 
 export default function LoginScreen() {
     return (
@@ -38,7 +38,7 @@ export default function LoginScreen() {
                         <Header 
                             style={screenStyles.loginHeaderBackground} 
                             titleStyle={[screenStyles.loginHeaderTitle, screenStyles.textShadow]}
-                            title='Smart PMP'
+                            title={STRINGS.APP_NAME}
                         />
                     </View>
                 </View>
@@ -46,25 +46,25 @@ export default function LoginScreen() {
                     <Header 
                     style={[screenStyles.loginHeaderBackground]} 
                     titleStyle={[screenStyles.loginTitle, screenStyles.textShadow]} 
-                    title='Login' />
+                    title={STRINGS.LOGIN_TITLE} />
                 </View>
                 <View style={screenStyles.loginFormContainer}>
-                    <CustomInput label='Email Address' placeholder='Enter Your Email Address'/>
+                    <CustomInput label={STRINGS.EMAIL_LABEL} placeholder={STRINGS.EMAIL_PLACEHOLDER}/>
                     <CustomInput 
-                        label='Password' 
-                        placeholder='Enter Your Password' 
+                        label={STRINGS.PASSWORD_LABEL} 
+                        placeholder={STRINGS.PASSWORD_PLACEHOLDER} 
                         showPasswordToggle={true}
                     />
                     
                     <View style={screenStyles.forgotPasswordContainer}>
                         <CustomLink 
-                            text="Forgot Password?" 
+                            text={STRINGS.FORGOT_PASSWORD_LINK} 
                             style={{ alignSelf: 'flex-end' }}
                         />
                     </View>
                 </View>
                 <View style={screenStyles.loginButtonContainer}>
-                    <CustomButton title='Login' style={commonPatterns.standardButton}/>
+                    <CustomButton title={STRINGS.LOGIN_BUTTON} style={commonPatterns.standardButton}/>
                 </View>
             </ScrollView>
         </KeyboardAvoidingView>

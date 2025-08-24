@@ -15,8 +15,9 @@ import {
     CustomAppbar,
     screenStyles,
     commonPatterns,
-    forgotPasswordImage
-} from '../../importing-tokens';
+    forgotPasswordImage,
+    STRINGS
+} from '../../importing-tokens/screen-tokens';
 
 export default function ForgotPasswordScreen() {
     return (
@@ -26,7 +27,7 @@ export default function ForgotPasswordScreen() {
             />
             <SafeAreaView style={screenStyles.safeAreaTop} />
             <CustomAppbar
-                title="Verify Your Email"
+                title={STRINGS.FORGOT_PASSWORD_TITLE}
                 backIcon="chevron-back-outline"
             />
             <KeyboardAvoidingView 
@@ -44,10 +45,10 @@ export default function ForgotPasswordScreen() {
                             style={screenStyles.forgotPasswordImage}
                         />
                         <View style={screenStyles.forgotPasswordInputContainer}>
-                            <CustomInput label='Email Address' placeholder='Enter Your Current Email Address'/>
+                            <CustomInput label={STRINGS.EMAIL_LABEL} placeholder={STRINGS.FORGOT_PASSWORD_EMAIL_PLACEHOLDER}/>
                         </View>
                         <View style={screenStyles.forgotPasswordButtonContainer}>
-                            <CustomButton title='Send Link' style={screenStyles.forgotPasswordButton}/>
+                            <CustomButton title={STRINGS.SEND_LINK_BUTTON} style={screenStyles.forgotPasswordButton}/>
                         </View>
                     </View>
                 </ScrollView>

@@ -10,16 +10,12 @@ import {
 import { 
     CustomButton,
     Header,
-    colors,
-    spacing,
-    layout,
-    typography,
-    commonStyles,
     screenStyles,
     commonPatterns,
     logoPlaceholder,
-    onboardingImage
-} from '../../importing-tokens';
+    onboardingImage,
+    STRINGS
+} from '../../importing-tokens/screen-tokens';
 
 export default function OnboardingScreen({ navigation }) {
     return (
@@ -35,7 +31,7 @@ export default function OnboardingScreen({ navigation }) {
                         <Header
                             style={screenStyles.onboardingHeaderBackground}
                             titleStyle={[screenStyles.onboardingHeaderTitle, screenStyles.textShadow]}
-                            title='Smart PMP'
+                            title={STRINGS.APP_NAME}
                         />
                     </View>
                 </View>
@@ -47,16 +43,16 @@ export default function OnboardingScreen({ navigation }) {
 
                 <Header
                     style={screenStyles.onboardingHeaderBackground}
-                    title="Welcome aboard! Let's make your journey simple, fast, and enjoyable."
+                    title={STRINGS.ONBOARDING_TITLE}
                     titleStyle={screenStyles.welcomingTitle}
-                    subtitle="Click on the button below to get started!"
+                    subtitle={STRINGS.ONBOARDING_SUBTITLE}
                     subtitleStyle={screenStyles.onboardingSubHeader}
                 />
 
                 <View style={screenStyles.onboardingButtonContainer}>
                     <CustomButton
                         style={screenStyles.onboardingStartButton}
-                        title='GET STARTED'
+                        title={STRINGS.GET_STARTED_BUTTON}
                     />
                 </View>
             </View>

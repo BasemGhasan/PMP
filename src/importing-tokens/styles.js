@@ -7,11 +7,5 @@ export { componentStyles } from '../styles/componentStyles';
 export { screenStyles, commonPatterns } from '../styles/screenStyles';
 
 // THEME TOKENS
-export { 
-    colors, 
-    spacing, 
-    layout, 
-    typography, 
-    shadows, 
-    borders 
-} from '../theme/index.js';
+export { colors, primaryColors, backgroundColors, textColors } from '../theme/colors';
+export { spacing, layout, typography, borders, shadows } from '../theme/sizing';

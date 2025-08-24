@@ -1,25 +1,11 @@
 // Main import tokens index - centralized access to all import tokens
 // Import from here instead of scattered relative imports throughout the codebase
 
-// RE-EXPORT ALL TOKEN CATEGORIES
-export * from './assets';
-export * from './components';
+// EXPORT ALL DESIGN TOKENS FIRST (safe, no circular dependencies)
 export * from './styles';
 
-// GROUPED EXPORTS FOR CONVENIENCE
-export { ASSETS } from './assets';
+// EXPORT ASSETS
+export * from './assets';
 
-// COMMON STYLE COMBINATIONS - frequently used together
-export { 
-    commonStyles, 
-    componentStyles, 
-    screenStyles, 
-    commonPatterns 
-} from './styles';
-
-export { 
-    colors, 
-    spacing, 
-    layout, 
-    typography 
-} from './styles';
+// EXPORT TEXT STRINGS
+export { STRINGS } from '../text/strings';
