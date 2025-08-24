@@ -7,12 +7,16 @@ import {
     KeyboardAvoidingView, 
     Platform 
 } from 'react-native';
-import Header from '../../components/Header';
-import CustomInput from '../../components/CustomInput';
-import CustomButton from '../../components/CustomButton';
-import CustomLink from '../../components/CustomLink';
-import { screenStyles } from '../../styles/index.js';
-import { commonPatterns } from '../../styles/screenStyles.js';
+// Import components, styles, patterns, and assets from importing-tokens
+import { 
+    Header,
+    CustomInput,
+    CustomButton,
+    CustomLink,
+    screenStyles,
+    commonPatterns,
+    logoPlaceholder
+} from '../../importing-tokens';
 
 export default function LoginScreen() {
     return (
@@ -28,7 +32,7 @@ export default function LoginScreen() {
                 <View style={screenStyles.loginHeaderContainer}>
                     <View style={commonPatterns.logoContainer}>
                         <Image 
-                            source={require('../../../assets/logoPlaceholder.png')}
+                            source={logoPlaceholder}
                             style={commonPatterns.logoStyle}
                         />
                         <Header 

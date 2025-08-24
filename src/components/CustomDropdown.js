@@ -7,7 +7,10 @@ import {
     Modal,
     FlatList,
 } from "react-native";
-import { commonStyles, componentStyles } from '../styles/index.js';
+import { 
+    commonStyles, 
+    componentStyles 
+} from '../importing-tokens';
 
 const CustomDropdown = ({
     label,

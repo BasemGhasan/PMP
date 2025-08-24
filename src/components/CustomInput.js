@@ -1,8 +1,12 @@
 import React, { useState } from "react";
 import { TextInput, Text, View, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, layout } from "../theme/index.js";
-import { commonStyles, componentStyles } from '../styles/index.js';
+import { 
+    colors, 
+    layout, 
+    commonStyles, 
+    componentStyles 
+} from '../importing-tokens';
 
 const CustomInput = ({
   label,

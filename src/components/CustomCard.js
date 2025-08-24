@@ -1,8 +1,11 @@
 import React from "react";
 import { TouchableOpacity, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { layout } from "../theme/index.js";
-import { commonStyles, componentStyles } from '../styles/index.js';
+import { 
+    layout, 
+    commonStyles, 
+    componentStyles 
+} from '../importing-tokens';
 
 // This is a reusable card component
 const CustomCard = ({

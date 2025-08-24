@@ -3,10 +3,12 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
-//Screens Import
-import UsersScreen from '../screens/Dashboard/UsersScreen';
-import ChartsScreen from '../screens/Dashboard/ChartsScreen';
-import LogsScreen from '../screens/Dashboard/LogsScreen';
+//Screens Import from importing-tokens
+import { 
+    UsersScreen,
+    ChartsScreen,
+    LogsScreen
+} from '../importing-tokens';
 
 //Screen names
 const usersName = 'Users';

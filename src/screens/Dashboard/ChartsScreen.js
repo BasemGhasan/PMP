@@ -1,7 +1,9 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { commonStyles } from '../../styles/index.js';
-import { commonPatterns } from '../../styles/screenStyles.js';
+import { 
+    commonStyles,
+    commonPatterns
+} from '../../importing-tokens';
 
 export default function ChartsScreen() {
     return (

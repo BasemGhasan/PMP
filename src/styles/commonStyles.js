@@ -1,5 +1,12 @@
 import { StyleSheet } from 'react-native';
-import { colors, spacing, layout, typography, shadows, borders } from '../theme/index.js';
+import { 
+    colors, 
+    spacing, 
+    layout, 
+    typography, 
+    shadows, 
+    borders 
+} from '../theme/index';
 
 // Shared style patterns used across multiple components and screens
 export const commonStyles = StyleSheet.create({

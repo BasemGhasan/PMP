@@ -7,14 +7,19 @@ import {
     StatusBar,
     SafeAreaView
 } from 'react-native';
-import Header from '../../components/Header';
-import CustomInput from '../../components/CustomInput';
-import CustomButton from '../../components/CustomButton';
-import CustomLink from '../../components/CustomLink';
-import CustomAppbar from '../../components/CustomAppbar';
-import { colors, layout, spacing } from '../../theme/index.js';
-import { screenStyles, commonPatterns } from '../../styles/index.js';
-
+// Import components, styles, theme tokens, and patterns from importing-tokens
+import { 
+    Header,
+    CustomInput,
+    CustomButton,
+    CustomLink,
+    CustomAppbar,
+    colors,
+    layout,
+    spacing,
+    screenStyles,
+    commonPatterns
+} from '../../importing-tokens';
 import { Ionicons } from "@expo/vector-icons";
 
 export default function EditProfileScreen() {

@@ -1,7 +1,10 @@
 import React from 'react';
 import { TouchableOpacity, Text } from 'react-native';
-import { colors } from '../theme/index.js';
-import { commonStyles, componentStyles } from '../styles/index.js';
+import { 
+    colors, 
+    commonStyles, 
+    componentStyles 
+} from '../importing-tokens';
 
 // This is a reusable button component
 const CustomButton = ({ title, onPress, backgroundColor = colors.secondary, textColor = colors.lightText, style }) => {

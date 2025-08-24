@@ -1,8 +1,11 @@
 import React from "react";
 import { TouchableOpacity, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, layout } from "../theme/index.js";
-import { componentStyles } from '../styles/index.js';
+import { 
+    colors, 
+    layout, 
+    componentStyles 
+} from '../importing-tokens';
 
 // This is a reusable appbar component
 const CustomAppbar = ({

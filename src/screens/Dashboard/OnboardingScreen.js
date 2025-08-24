@@ -6,10 +6,20 @@ import {
     StatusBar,
     SafeAreaView,
 } from 'react-native';
-import CustomButton from '../../components/CustomButton';
-import { colors, spacing, layout, typography } from '../../theme/index.js';
-import { commonStyles, screenStyles, commonPatterns } from '../../styles/index.js';
-import Header from '../../components/Header.js';
+// Import components, styles, theme tokens, and assets from importing-tokens
+import { 
+    CustomButton,
+    Header,
+    colors,
+    spacing,
+    layout,
+    typography,
+    commonStyles,
+    screenStyles,
+    commonPatterns,
+    logoPlaceholder,
+    onboardingImage
+} from '../../importing-tokens';
 
 export default function OnboardingScreen({ navigation }) {
     return (
@@ -19,7 +29,7 @@ export default function OnboardingScreen({ navigation }) {
                 <View style={screenStyles.onboardingHeaderContainer}>
                     <View style={commonPatterns.logoContainer}>
                         <Image
-                            source={require('../../../assets/logoPlaceholder.png')}
+                            source={logoPlaceholder}
                             style={commonPatterns.logoStyle}
                         />
                         <Header
@@ -31,7 +41,7 @@ export default function OnboardingScreen({ navigation }) {
                 </View>
 
                 <Image
-                    source={require('../../../assets/Onboarding-img.png')}
+                    source={onboardingImage}
                     style={screenStyles.onboardingImage}
                 />
 
