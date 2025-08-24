@@ -12,6 +12,8 @@ export const colors = {
     // Text Colors
     darkText: '#000000',       // Text with light background
     lightText: '#FFFFFF',      // Text with dark background
+    textPrimary: '#000000',    // Primary text color (alias for darkText)
+    textSecondary: '#6C757D',  // Secondary text color (gray.500)
 
     // Semantic Colors
     success: '#28A745',        
@@ -32,6 +34,13 @@ export const colors = {
         600: '#495057',
         700: '#343A40',
         800: '#212529',
+    },
+
+    // Shadow Colors
+    shadow: {
+        light: '#0000001A',   // 10% opacity black
+        medium: '#00000033',  // 20% opacity black
+        dark: '#0000004D',    // 30% opacity black
     }
 };
 

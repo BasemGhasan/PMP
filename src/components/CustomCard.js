@@ -1,7 +1,8 @@
 import React from "react";
-import { TouchableOpacity, Text, StyleSheet, View } from "react-native";
+import { TouchableOpacity, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, spacing, typography, borders, shadows, layout } from "../theme";
+import { layout } from "../theme/index.js";
+import { commonStyles, componentStyles } from '../styles/index.js';
 
 // This is a reusable card component
 const CustomCard = ({
@@ -17,15 +18,15 @@ const CustomCard = ({
 }) => {
   return (
     <TouchableOpacity
-      style={[styles.card, style]}
+      style={[commonStyles.card, style]}
       onPress={onPress}
       activeOpacity={0.7}
     >
-      <View style={styles.content}>
-        <View style={styles.textContainer}>
-          <Text style={[styles.title, titleStyle]}>{title}</Text>
+      <View style={commonStyles.flexRowCenter}>
+        <View style={componentStyles.textContainer}>
+          <Text style={[componentStyles.cardTitle, titleStyle]}>{title}</Text>
           {subtitle && (
-            <Text style={[styles.subtitle, subtitleStyle]}>{subtitle}</Text>
+            <Text style={[componentStyles.cardDescription, subtitleStyle]}>{subtitle}</Text>
           )}
         </View>
         {icon && (
@@ -40,41 +41,5 @@ const CustomCard = ({
     </TouchableOpacity>
   );
 };
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.white,
-    padding: spacing.lg_pct,
-    borderRadius: borders.radius.md,
-    borderWidth: borders.width.base,
-    borderColor: colors.gray[300],
-    shadowColor: colors.black,
-    shadowOffset: shadows.offset.sm,
-    shadowOpacity: shadows.opacity.light,
-    shadowRadius: shadows.radius.sm,
-  },
-  content: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  textContainer: {
-    flex: 1,
-    marginRight: spacing.md,
-  },
-  title: {
-    fontSize: typography.fontSize.base,
-    fontWeight: "bold",
-    color: colors.darkText,
-  },
-  subtitle: {
-    fontSize: typography.fontSize.sm,
-    color: colors.gray[500],
-    marginTop: spacing.xxs,
-  },
-  icon: {
-    marginLeft: spacing.md,
-  },
-});
 
 export default CustomCard;

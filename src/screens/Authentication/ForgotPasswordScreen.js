@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { 
     View,
-    StyleSheet, 
     Image, 
     ScrollView, 
     KeyboardAvoidingView, 
@@ -12,38 +11,38 @@ import {
 import CustomInput from '../../components/CustomInput';
 import CustomButton from '../../components/CustomButton';
 import CustomAppbar from '../../components/CustomAppbar';
-import { colors, spacing, layout, shadows } from '../../theme';
+import { commonStyles, screenStyles } from '../../styles/index.js';
 
 export default function ForgotPasswordScreen() {
     return (
-        <View style={styles.container}>
+        <View style={commonStyles.screenContainer}>
             <StatusBar 
                 barStyle="light-content" 
             />
-            <SafeAreaView style={styles.safeAreaTop} />
+            <SafeAreaView style={screenStyles.safeAreaTop} />
             <CustomAppbar
                 title="Verify Your Email"
                 backIcon="chevron-back-outline"
             />
             <KeyboardAvoidingView 
-                style={styles.keyboardView} 
+                style={screenStyles.keyboardAvoidingView} 
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             >
                 <ScrollView 
-                    contentContainerStyle={styles.scrollContainer}
+                    contentContainerStyle={screenStyles.scrollContainer}
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
                 >
-                    <View style={styles.content}>
+                    <View style={screenStyles.forgotPasswordContent}>
                         <Image
                             source={require('../../../assets/ForgotPassword-img.png')}
-                            style={styles.imgStyling}
+                            style={screenStyles.forgotPasswordImage}
                         />
-                        <View style={styles.inputContainer}>
+                        <View style={screenStyles.forgotPasswordInputContainer}>
                             <CustomInput label='Email Address' placeholder='Enter Your Current Email Address'/>
                         </View>
-                        <View style={styles.btnContainer}>
-                            <CustomButton title='Send Link' style={styles.resetBtn}/>
+                        <View style={screenStyles.forgotPasswordButtonContainer}>
+                            <CustomButton title='Send Link' style={screenStyles.forgotPasswordButton}/>
                         </View>
                     </View>
                 </ScrollView>
@@ -51,44 +50,3 @@ export default function ForgotPasswordScreen() {
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: colors.background,
-    },
-    safeAreaTop: {
-        backgroundColor: colors.primary,
-    },
-    keyboardView: {
-        flex: 1,
-    },
-    scrollContainer: {
-        flexGrow: 1,
-    },
-    content: {
-        flex: 1,
-        backgroundColor: colors.background, 
-    },
-    imgStyling: {
-        alignSelf:'center',
-        width: layout.width.full,
-        height: layout.height.image,
-        resizeMode: 'contain',
-        marginTop: spacing.large,
-    },
-    inputContainer: {
-        marginTop: spacing.lg_pct,
-        paddingHorizontal: spacing.xxl,
-    },
-    resetBtn: {
-        marginTop: spacing.xxxl_pct,
-        width: layout.width.form,
-        padding: spacing.lg_pct,
-        borderRadius: layout.borderRadius.xxl,
-        shadowRadius: shadows.radius.md
-    },
-    btnContainer: {
-        alignItems: 'center',
-    }
-});

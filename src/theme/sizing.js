@@ -2,30 +2,30 @@
 // Industry-standard sizing tokens based on actual values used in codebase
 
 export const spacing = {
-  // Standard T-shirt sizing (pixel values)
-  none: 0,
-  xxs: 4,          // marginTop: 4
-  xs: 5,           // marginVertical: 5, marginBottom: 5
-  sm: 8,           // marginVertical: 8, padding: 8, marginLeft: 8
-  md: 10,          // paddingHorizontal: 10
-  lg: 12,          // paddingVertical: 12, right: 12
-  xl: 15,          // padding: 15
-  xxl: 20,         // paddingHorizontal: 20, paddingBottom: 20, marginTop: 20
-  xxxl: 35,        // marginLeft: 35
-  xxxxl: 50,       // paddingRight: 50
-  large: 40,       // marginTop: 40
-  header: 70,      // paddingTop: 70 (specific semantic name)
-  
-  // Percentage values with standard naming
-  xs_pct: "2%",    // paddingHorizontal: "2%", marginBottom: "2%"
-  sm_pct: "3%",    // marginTop: "3%", marginBottom: "3%"
-  md_pct: "4%",    // padding: "4%"
-  lg_pct: "5%",    // padding: "5%", marginTop: "5%", marginBottom: "5%"
-  xl_pct: "7%",    // marginTop: "7%"
-  xxl_pct: "8%",   // marginTop: "8%"
-  xxxl_pct: "15%", // marginTop: "15%"
-  xxxxl_pct: "25%", // marginBottom: "25%"
-  mega_pct: "40%", // marginTop: "40%"
+    // Standard T-shirt sizing (pixel values)
+    none: 0,
+    xxs: 4,          // marginTop: 4
+    xs: 5,           // marginVertical: 5, marginBottom: 5
+    sm: 8,           // marginVertical: 8, padding: 8, marginLeft: 8
+    md: 10,          // paddingHorizontal: 10
+    lg: 12,          // paddingVertical: 12, right: 12
+    xl: 15,          // padding: 15
+    xxl: 20,         // paddingHorizontal: 20, paddingBottom: 20, marginTop: 20
+    xxxl: 35,        // marginLeft: 35
+    large: 40,       // marginTop: 40
+    xxxxl: 50,       // paddingRight: 50
+    header: 70,      // paddingTop: 70 (specific semantic name)
+
+    // Percentage values with standard naming
+    xs_pct: "2%",    // paddingHorizontal: "2%", marginBottom: "2%"
+    sm_pct: "3%",    // marginTop: "3%", marginBottom: "3%"
+    md_pct: "4%",    // padding: "4%"
+    lg_pct: "5%",    // padding: "5%", marginTop: "5%", marginBottom: "5%"
+    xl_pct: "7%",    // marginTop: "7%"
+    xxl_pct: "8%",   // marginTop: "8%"
+    xxxl_pct: "15%", // marginTop: "15%"
+    xxxxl_pct: "25%", // marginBottom: "25%"
+    mega_pct: "40%", // marginTop: "40%"
 };
 
 export const layout = {
@@ -37,13 +37,15 @@ export const layout = {
         avatar: 80,       // width: 80 (logo/avatar size)
     },
 
-  height: {
-    auto: "auto",     // height: "auto"
-    xs: "8%",         // height: "8%" (appbar)
-    lg: "35%",        // height: "35%" (image container)
-    image: 300,       // height: 300 (fixed image height)
-    avatar: 80,       // height: 80 (logo/avatar size)
-  },
+    height: {
+        auto: "auto",     // height: "auto"
+        xs: "8%",         // height: "8%" (appbar)
+        lg: "35%",        // height: "35%" (image container)
+        onboarding: "35%", // height: "35%" (onboarding image)
+        image: 300,       // height: 300 (fixed image height)
+        avatar: 80,       // height: 80 (logo/avatar size)
+        header: "8%",     // height: "8%" (header/appbar)
+    },
 
     // Border radius values
     borderRadius: {
@@ -52,6 +54,7 @@ export const layout = {
         lg: 12,
         xl: 16,
         xxl: "10%",       // Percentage border radius
+        lg_pct: "5%",     // 5% border radius for containers
         round: 50,        // Circular
     },
 
@@ -83,9 +86,33 @@ export const typography = {
         xxxl: 40,         // fontSize: 40 (hero/display text)
     },
 
+    // Alias for fontSize for backward compatibility
+    size: {
+        sm: 14,
+        md: 16,
+        lg: 18,
+        xl: 26,
+        xxl: 32,
+        xxxl: 40,
+    },
+
+    weight: {
+        light: '300',
+        normal: '400',
+        medium: '500',
+        semibold: '600',
+        bold: '700',
+        heavy: '800',
+    },
+
     lineHeight: {
+        sm: 20,
+        md: 24,
+        lg: 28,
+        xl: 32,
         base: 23,         // lineHeight: 23
-    }
+        relaxed: 28,      // Relaxed line height
+    },
 };
 
 export const borders = {

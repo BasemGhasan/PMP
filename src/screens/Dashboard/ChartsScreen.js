@@ -1,12 +1,11 @@
 import * as React from 'react';
 import { View, Text } from 'react-native';
-import { typography } from '../../theme';
+import { commonStyles } from '../../styles/index.js';
 
 export default function ChartsScreen() {
     return (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <Text
-                style={{ fontSize: typography.fontSize.xl, fontWeight: 'bold' }}>Charts Screen</Text>
+        <View style={commonStyles.centeredContainer}>
+            <Text style={commonStyles.title}>Charts Screen</Text>
         </View>
     );
 }

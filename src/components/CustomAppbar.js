@@ -1,7 +1,8 @@
 import React from "react";
-import { TouchableOpacity, Text, StyleSheet, View } from "react-native";
+import { TouchableOpacity, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, spacing, layout, typography } from "../theme";
+import { colors, layout } from "../theme/index.js";
+import { componentStyles } from '../styles/index.js';
 
 // This is a reusable appbar component
 const CustomAppbar = ({
@@ -22,12 +23,12 @@ const CustomAppbar = ({
     onPressProfile,
 }) => {
     return (
-    <View style={[styles.appbar, style]}>
+    <View style={[componentStyles.appbarContainer, style]}>
         {/* Left sideof the appbar: Back icon and title */}
-        <View style={styles.leftSection}>
+        <View style={componentStyles.leftSection}>
         {backIcon && (
             <TouchableOpacity 
-            style={styles.iconButton}
+            style={componentStyles.appbarBackButton}
             onPress={onPressBack}
             >
             <Ionicons 
@@ -38,17 +39,17 @@ const CustomAppbar = ({
             </TouchableOpacity>
         )}
         {title && (
-            <Text style={[styles.title, titleStyle]}>
+            <Text style={[componentStyles.appbarTitle, titleStyle]}>
             {title}
             </Text>
         )}
         </View>
 
         {/* Right side of the appbar: Notification and profile icons */}
-        <View style={styles.rightSection}>
+        <View style={componentStyles.rightSection}>
         {notificationIcon && (
             <TouchableOpacity 
-            style={styles.iconButton}
+            style={componentStyles.appbarBackButton}
             onPress={onPressNotification}
             >
             <Ionicons 
@@ -60,7 +61,7 @@ const CustomAppbar = ({
         )}
         {profileIcon && (
             <TouchableOpacity 
-            style={styles.iconButton}
+            style={componentStyles.appbarBackButton}
             onPress={onPressProfile}
             >
             <Ionicons 
@@ -74,34 +75,5 @@ const CustomAppbar = ({
     </View>
     );
 };
-
-const styles = StyleSheet.create({
-    appbar: {
-        backgroundColor: colors.primary,
-        width: layout.width.full,
-        height: layout.height.header,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: spacing.xs_pct,
-    },
-    leftSection: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    rightSection: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    iconButton: {
-        padding: spacing.sm,
-    },
-    title: {
-        color: colors.lightText,
-        fontSize: typography.fontSize.lg,
-        fontWeight: 'bold',
-        marginLeft: spacing.sm,
-    },
-});
 
 export default CustomAppbar;

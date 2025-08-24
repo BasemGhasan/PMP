@@ -1,8 +1,6 @@
 import * as React from 'react';
 import {
     View,
-    StyleSheet,
-    Image,
     ScrollView,
     KeyboardAvoidingView,
     Platform,
@@ -14,31 +12,32 @@ import CustomInput from '../../components/CustomInput';
 import CustomButton from '../../components/CustomButton';
 import CustomLink from '../../components/CustomLink';
 import CustomAppbar from '../../components/CustomAppbar';
-import { colors, spacing, layout, typography, shadows, borders } from '../../theme';
+import { colors, layout, spacing } from '../../theme/index.js';
+import { globalStyles, commonStyles, screenStyles } from '../../styles/index.js';
 
 import { Ionicons } from "@expo/vector-icons";
 
 export default function EditProfileScreen() {
     return (
-        <View style={styles.container}>
+        <View style={screenStyles.editProfileContainer}>
             <StatusBar
                 barStyle="light-content"
             />
-            <SafeAreaView style={styles.safeAreaTop} />
+            <SafeAreaView style={screenStyles.safeAreaTop} />
             <CustomAppbar
                 title="Manage Profile"
                 backIcon="chevron-back-outline"
             />
             <KeyboardAvoidingView
-                style={styles.keyboardView}
+                style={screenStyles.keyboardAvoidingView}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             >
                 <ScrollView
-                    contentContainerStyle={styles.scrollContainer}
+                    contentContainerStyle={screenStyles.editProfileScrollContainer}
                     showsVerticalScrollIndicator={true}
                     keyboardShouldPersistTaps="handled"
                 >
-                    <View style={styles.pfpContianer}>
+                    <View style={screenStyles.pfpContainer}>
                         <Ionicons
                             name={'person-circle-outline'}
                             size={layout.icon.profile}
@@ -47,10 +46,10 @@ export default function EditProfileScreen() {
                     </View>
                     <CustomLink
                         text='Change'
-                        textStyle={styles.changeBtn}
-                        style={styles.changeBtnContainer}
+                        textStyle={screenStyles.changeBtn}
+                        style={screenStyles.changeBtnContainer}
                     />
-                    <View style={styles.inputContainer}>
+                    <View style={screenStyles.editProfileInputContainer}>
                         <CustomInput
                             label='Full Name'
                         />
@@ -58,42 +57,42 @@ export default function EditProfileScreen() {
                             label='Email Address'
                         />
                     </View>
-                    <View style={styles.passwordContainer}>
+                    <View style={screenStyles.passwordContainer}>
                         <Header 
                         title='Change Password' 
-                        style={styles.passwordBackground}
-                        titleStyle={styles.passwordTitle}
+                        style={screenStyles.passwordBackground}
+                        titleStyle={screenStyles.passwordTitle}
                         />
-                        <View style={styles.inputContainer}>
+                        <View style={screenStyles.editProfilePasswordInputContainer}>
                             <CustomInput
                                 label='Current Password'
                                 labelStyle={{color: colors.lightText}}
                                 placeholder='Enter Current Password'
                                 showPasswordToggle={true}
-                                style={{marginBottom: spacing.xs_pct}}
+                                style={screenStyles.editProfileInput}
                             />
                             <CustomInput
-                                label='Current Password'
+                                label='New Password'
                                 labelStyle={{color: colors.lightText}}
-                                placeholder='Enter Current Password'
+                                placeholder='Enter New Password'
                                 showPasswordToggle={true}
-                                style={{marginBottom: spacing.xs_pct}}
+                                style={screenStyles.editProfileInput}
                             />
                             <CustomInput
-                                label='Current Password'
+                                label='Confirm Password'
                                 labelStyle={{color: colors.lightText}}
-                                placeholder='Enter Current Password'
+                                placeholder='Confirm New Password'
                                 showPasswordToggle={true}
-                                style={{marginBottom: spacing.xs_pct}}
+                                style={screenStyles.editProfileInput}
                             />
                         </View>
-                        <CustomButton title='Save' style={styles.saveBtn}/>
+                        <CustomButton title='Save' style={screenStyles.saveBtn}/>
                     </View>
                     <CustomLink 
                     text='Logout' 
                     icon='log-out-outline' 
-                    style={styles.logoutContainer}
-                    textStyle={styles.logoutTxt}
+                    style={screenStyles.logoutContainer}
+                    textStyle={screenStyles.logoutTxt}
                     iconSize={layout.icon.lg}
                     />
                 </ScrollView>
@@ -101,71 +100,3 @@ export default function EditProfileScreen() {
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: colors.background,
-    },
-    safeAreaTop: {
-        backgroundColor: colors.primary,
-    },
-    keyboardView: {
-        flex: 1,
-    },
-    scrollContainer: {
-        flexGrow: 1,
-        paddingBottom: spacing.xxl,
-    },
-    pfpContianer: {
-        alignItems: 'center',
-        marginTop: spacing.sm_pct
-    },
-    changeBtn: {
-        color: colors.darkText
-    },
-    changeBtnContainer: {
-        alignSelf: 'center',
-        paddingTop: spacing.none,
-        marginBottom: spacing.sm_pct
-    },
-    inputContainer: {
-        paddingHorizontal: spacing.xxl,
-    },
-    passwordBackground: {
-        backgroundColor: 'transparent',
-        borderBottomWidth: borders.width.none,
-        alignItems: 'flex-start',
-    },
-    passwordTitle: {
-        color: colors.lightText
-    },
-    passwordContainer: {
-        marginTop: spacing.lg_pct,
-        alignSelf: 'center',
-        backgroundColor: colors.secondary,
-        width: layout.width.xl,
-        height: 'auto',
-        borderRadius: borders.radius.lg_pct
-    },
-    saveBtn: {
-        backgroundColor: colors.primary,
-        width: layout.width.lg,
-        padding: spacing.lg_pct,
-        borderRadius: layout.borderRadius.xxl,
-        shadowRadius: shadows.radius.md,
-        alignSelf: 'center',
-        marginBottom: spacing.lg_pct,
-        marginTop: spacing.lg_pct,
-    },
-    logoutContainer: {
-        justifyContent: 'center',
-        width: layout.width.full,
-        marginTop: spacing.xxl,
-    },
-    logoutTxt: {
-        color: colors.gray[600],
-        fontWeight: 'bold',
-        fontSize: typography.fontSize.lg
-    }
-})
