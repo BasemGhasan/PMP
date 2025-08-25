@@ -8,16 +8,10 @@ import {
     SafeAreaView,
     StatusBar
 } from 'react-native';
-// Import components, styles, patterns, and assets from importing-tokens
-import { 
-    CustomInput,
-    CustomButton,
-    CustomAppbar,
-    screenStyles,
-    commonPatterns,
-    forgotPasswordImage,
-    STRINGS
-} from '../../importing-tokens/screen-tokens';
+
+import { CustomInput, CustomButton, CustomAppbar } from '../../components';
+import { screenStyles, commonPatterns, STRINGS } from '../../importing-tokens';
+import { forgotPasswordImage } from '../../importing-tokens/assets';
 
 export default function ForgotPasswordScreen() {
     return (

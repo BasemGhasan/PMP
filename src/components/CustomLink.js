@@ -5,7 +5,7 @@ import {
     layout, 
     commonStyles, 
     componentStyles 
-} from '../importing-tokens/component-tokens';
+} from '../importing-tokens';
 
 const CustomLink = ({
   text,

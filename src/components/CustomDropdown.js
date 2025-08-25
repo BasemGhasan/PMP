@@ -10,7 +10,7 @@ import {
 import { 
     commonStyles, 
     componentStyles 
-} from '../importing-tokens/component-tokens';
+} from '../importing-tokens';
 
 const CustomDropdown = ({
     label,

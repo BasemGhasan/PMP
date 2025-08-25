@@ -184,7 +184,7 @@ export const componentStyles = StyleSheet.create({
     overlayHeaderTitle: {
         color: colors.textPrimary,
         fontSize: typography.fontSize.xl,
-        fontWeight: typography.fontWeight.bold,
+        fontWeight: typography.weight.bold,
         textAlign: 'center',
     },
 
@@ -210,7 +210,7 @@ export const componentStyles = StyleSheet.create({
     overlayButtonText: {
         color: colors.white,
         fontSize: typography.fontSize.base,
-        fontWeight: typography.fontWeight.medium,
+        fontWeight: typography.weight.medium,
         textAlign: 'center',
     },
 });

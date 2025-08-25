@@ -4,7 +4,7 @@ import {
     colors, 
     commonStyles, 
     componentStyles 
-} from '../importing-tokens/component-tokens';
+} from '../importing-tokens';
 
 // This is a reusable button component
 const CustomButton = ({ title, onPress, backgroundColor = colors.secondary, textColor = colors.lightText, style }) => {

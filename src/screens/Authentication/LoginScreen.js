@@ -6,17 +6,10 @@ import {
     KeyboardAvoidingView, 
     Platform 
 } from 'react-native';
-// Import components, styles, patterns, and assets from importing-tokens
-import { 
-    Header,
-    CustomInput,
-    CustomButton,
-    CustomLink,
-    screenStyles,
-    commonPatterns,
-    logoPlaceholder,
-    STRINGS
-} from '../../importing-tokens/screen-tokens';
+
+import { Header, CustomInput, CustomButton, CustomLink } from '../../components';
+import { screenStyles, commonPatterns, STRINGS } from '../../importing-tokens';
+import { logoPlaceholder } from '../../importing-tokens/assets';
 
 export default function LoginScreen() {
     return (

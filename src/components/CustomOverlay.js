@@ -1,13 +1,13 @@
 import React from 'react';
 import { View, Modal, TouchableOpacity } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import Header from './Header';
+import CustomButton from './CustomButton';
 import { 
-    Header,
-    CustomButton,
     colors,
     componentStyles,
     commonStyles
-} from '../importing-tokens/component-tokens';
+} from '../importing-tokens';
 
 export default function CustomOverlay({ 
     visible = false,

@@ -6,16 +6,10 @@ import {
     StatusBar,
     SafeAreaView,
 } from 'react-native';
-// Import components, styles, theme tokens, and assets from importing-tokens
-import { 
-    CustomButton,
-    Header,
-    screenStyles,
-    commonPatterns,
-    logoPlaceholder,
-    onboardingImage,
-    STRINGS
-} from '../../importing-tokens/screen-tokens';
+
+import { CustomButton, Header } from '../../components';
+import { screenStyles, commonPatterns, STRINGS } from '../../importing-tokens';
+import { logoPlaceholder, onboardingImage } from '../../importing-tokens/assets';
 
 export default function OnboardingScreen({ navigation }) {
     return (

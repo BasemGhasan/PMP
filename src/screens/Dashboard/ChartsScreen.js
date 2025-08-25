@@ -4,7 +4,7 @@ import {
     commonStyles,
     commonPatterns,
     STRINGS
-} from '../../importing-tokens/screen-tokens';
+} from '../../importing-tokens';
 
 export default function ChartsScreen() {
     return (
