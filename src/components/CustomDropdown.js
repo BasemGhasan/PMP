@@ -1,0 +1,76 @@
+import React, { useState } from "react";
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import {
+    Text,
+    View,
+    TouchableOpacity,
+    Modal,
+    FlatList,
+} from "react-native";
+import { 
+    commonStyles, 
+    componentStyles 
+} from '../importing-tokens/component-tokens';
+
+const CustomDropdown = ({
+    label,
+    value,
+    onSelect,
+    options = [],
+    placeholder,
+}) => {
+    const [isVisible, setIsVisible] = useState(false);
+
+    const handleSelect = (selectedValue) => {
+        onSelect && onSelect(selectedValue);
+        setIsVisible(false);
+    };
+
+    const selectedOption = options.find((option) => option.value === value);
+    const displayText = selectedOption ? selectedOption.label : placeholder;
+
+    return (
+        <View style={componentStyles.dropdownContainer}>
+        <Text style={commonStyles.labelStyle}>{label}</Text>
+
+        <TouchableOpacity
+            style={componentStyles.dropdown}
+            onPress={() => setIsVisible(true)}
+        >
+            <Text
+            style={[
+                componentStyles.dropdownText,
+                !selectedOption && componentStyles.placeholderText,
+            ]}
+            >
+            {displayText}
+            </Text>
+            <Ionicons name="chevron-down-outline"/>
+        </TouchableOpacity>
+
+        <Modal visible={isVisible} transparent animationType="fade">
+            <TouchableOpacity
+            style={commonStyles.modalOverlay}
+            onPress={() => setIsVisible(false)}
+            >
+            <View style={commonStyles.modalContent}>
+                <FlatList
+                data={options}
+                keyExtractor={(item, index) => index.toString()}
+                renderItem={({ item }) => (
+                    <TouchableOpacity
+                    style={componentStyles.dropdownOption}
+                    onPress={() => handleSelect(item.value)}
+                    >
+                    <Text style={componentStyles.dropdownText}>{item.label}</Text>
+                    </TouchableOpacity>
+                )}
+                />
+            </View>
+            </TouchableOpacity>
+        </Modal>
+        </View>
+    );
+};
+
+export default CustomDropdown;
