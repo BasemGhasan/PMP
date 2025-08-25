@@ -12,3 +12,4 @@ export { default as CustomLink } from '../components/CustomLink';
 export { default as CustomAppbar } from '../components/CustomAppbar';
 export { default as CustomCard } from '../components/CustomCard';
 export { default as CustomDropdown } from '../components/CustomDropdown';
+export { default as CustomOverlay } from '../components/CustomOverlay';

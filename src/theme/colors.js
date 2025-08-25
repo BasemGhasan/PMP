@@ -41,6 +41,13 @@ export const colors = {
         light: '#0000001A',   // 10% opacity black
         medium: '#00000033',  // 20% opacity black
         dark: '#0000004D',    // 30% opacity black
+    },
+
+    // Overlay Colors
+    overlay: {
+        background: 'rgba(0, 0, 0, 0.5)',      // Modal backdrop
+        surface: '#DCE6F2',                     // Overlay content background
+        closeIconBg: 'rgba(255, 255, 255, 0.1)' // Close icon background
     }
 };
 

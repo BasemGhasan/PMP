@@ -142,4 +142,75 @@ export const componentStyles = StyleSheet.create({
         color: colors.gray[500],
         marginTop: spacing.xs,
     },
+
+    // OVERLAY STYLES - use centralized color tokens for reusability
+    overlayBackground: {
+        flex: 1,
+        backgroundColor: colors.overlay.background,
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: spacing.lg,
+    },
+
+    overlayContent: {
+        backgroundColor: colors.overlay.surface,
+        borderRadius: borders.radius.lg,
+        padding: spacing.xl,
+        width: '90%',
+        maxWidth: 400,
+        position: 'relative',
+        ...shadows.medium,
+    },
+
+    overlayCloseIcon: {
+        position: 'absolute',
+        top: spacing.md,
+        right: spacing.md,
+        zIndex: 1,
+        padding: spacing.xs,
+        borderRadius: borders.radius.full,
+        backgroundColor: colors.overlay.closeIconBg,
+    },
+
+    overlayHeaderContainer: {
+        marginBottom: spacing.lg,
+        paddingTop: spacing.md,
+    },
+
+    overlayHeader: {
+        backgroundColor: 'transparent',
+    },
+
+    overlayHeaderTitle: {
+        color: colors.textPrimary,
+        fontSize: typography.fontSize.xl,
+        fontWeight: typography.fontWeight.bold,
+        textAlign: 'center',
+    },
+
+    overlayChildrenContainer: {
+        marginBottom: spacing.lg,
+    },
+
+    overlayButtonsContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        gap: spacing.md,
+    },
+
+    overlayButton: {
+        flex: 1,
+        backgroundColor: colors.primary,
+        borderRadius: borders.radius.md,
+        paddingVertical: spacing.md,
+        paddingHorizontal: spacing.lg,
+        ...shadows.small,
+    },
+
+    overlayButtonText: {
+        color: colors.white,
+        fontSize: typography.fontSize.base,
+        fontWeight: typography.fontWeight.medium,
+        textAlign: 'center',
+    },
 });
