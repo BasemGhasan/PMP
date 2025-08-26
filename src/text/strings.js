@@ -67,5 +67,13 @@ export const STRINGS = {
     CONTINUE_LABEL: "Continue",
 
     // Edit User Screen
-    EDIT_USER_TITLE: "Edit User"
+    EDIT_USER_TITLE: "Edit User",
+    DELETE_LINK: "Delete",
+    OVERLAY_DELETE_TITLE: "Delete this user permanently?",
+    OVERLAY_DELETE_BUTTON: "Delete",
+
+    // Users Screen
+    USERS_TITLE: "Users",
+    SEARCH_PLACEHOLDER: "Search Users...",
+    ADD_NEW_USER_LABEL: "Add New User"
 }

@@ -28,30 +28,33 @@ const CustomInput = ({
 
   return (
     <View style={commonStyles.inputContainer}>
-      <Text style={[commonStyles.labelStyle, labelStyle]}>{label}</Text>
-      <View style={[commonStyles.flexRowCenter, style]}>
-        <TextInput
-          style={[commonStyles.inputField, showPasswordToggle && componentStyles.inputWithIcon]}
-          autoCorrect={false}
-          value={value}
-          onChangeText={onChangeText}
-          placeholder={placeholder}
-          secureTextEntry={showPasswordToggle ? !isPasswordVisible : secureTextEntry}
+  {label ? (
+    <Text style={[commonStyles.labelStyle, labelStyle]}>{label}</Text>
+  ) : null}
+  <View style={[commonStyles.flexRowCenter, style]}>
+    <TextInput
+      style={[commonStyles.inputField, showPasswordToggle && componentStyles.inputWithIcon]}
+      autoCorrect={false}
+      value={value}
+      onChangeText={onChangeText}
+      placeholder={placeholder}
+      secureTextEntry={showPasswordToggle ? !isPasswordVisible : secureTextEntry}
+    />
+    {showPasswordToggle && (
+      <TouchableOpacity 
+        style={componentStyles.passwordToggle}
+        onPress={togglePasswordVisibility}
+      >
+        <Ionicons 
+          name={isPasswordVisible ? "eye-off" : "eye"} 
+          size={eyeIconSize} 
+          color={eyeIconColor} 
         />
-        {showPasswordToggle && (
-          <TouchableOpacity 
-            style={componentStyles.passwordToggle}
-            onPress={togglePasswordVisibility}
-          >
-            <Ionicons 
-              name={isPasswordVisible ? "eye-off" : "eye"} 
-              size={eyeIconSize} 
-              color={eyeIconColor} 
-            />
-          </TouchableOpacity>
-        )}
-      </View>
-    </View>
+      </TouchableOpacity>
+    )}
+  </View>
+</View>
+
   );
 };
 

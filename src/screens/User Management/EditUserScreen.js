@@ -21,6 +21,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 export default function EditUserScreen() {
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
+    const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
 
     // State for dropdown
     const [selectedOption, setSelectedOption] = useState("");
@@ -99,11 +100,12 @@ export default function EditUserScreen() {
                         />
                     </View>
                     <CustomLink 
-                        text={STRINGS.LOGOUT_LINK} 
+                        text={STRINGS.DELETE_LINK} 
                         icon='trash-outline' 
                         style={screenStyles.deleteContainer}
                         textStyle={screenStyles.logoutTxt}
                         iconSize={layout.icon.lg}
+                        onPress={() => setDeleteOverlayVisible(true)}
                     />
                     <CustomOverlay
                         visible={isOverlayVisible}
@@ -113,6 +115,19 @@ export default function EditUserScreen() {
                         button1OnPress={() => setOverlayVisible(false)}
                     >
                     </CustomOverlay>
+                    <CustomOverlay
+                        visible={isDeleteOverlayVisible}
+                        onClose={() => setDeleteOverlayVisible(false)}
+                        headerTitle={STRINGS.OVERLAY_DELETE_TITLE}
+                        headerTitleStyle={{ color: colors.darkText }}
+                        buttonsContainerStyle={{ flexDirection: 'column' }}
+                        button1Title={STRINGS.OVERLAY_DELETE_BUTTON}
+                        button1OnPress={() => setDeleteOverlayVisible(false)}
+                        button2Title={STRINGS.OVERLAY_CANCEL_BUTTON}
+                        button2OnPress={() => setDeleteOverlayVisible(false)}
+                        button2Style={{ backgroundColor: colors.white}}
+                        button2TextStyle={{ color: colors.darkText }}
+                    />
                 </ScrollView>
                 <View
                     style={screenStyles.CreateUserBtnContainer}

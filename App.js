@@ -12,11 +12,11 @@ import EditUserScreen from "./src/screens/User Management/EditUserScreen";
 
 export default function App() {
 
-  return(<EditUserScreen/>)
-  return(<CreateUserScreen/>)
-  return(<EditProfileScreen/>)
-  return(<ForgotPasswordScreen/>)
-  return(<OnboardingScreen/>)
-  return(<LoginScreen/>)
+  // return(<EditUserScreen/>)
+  // return(<CreateUserScreen/>)
+  // return(<EditProfileScreen/>)
+  // return(<ForgotPasswordScreen/>)
+  // return(<OnboardingScreen/>)
+  // return(<LoginScreen/>)
   return(<BottomNavi/>);
 }

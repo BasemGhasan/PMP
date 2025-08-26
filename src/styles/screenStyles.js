@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../theme/colors';
+import { backgroundColors, colors } from '../theme/colors';
 import { 
     spacing, 
     layout, 
@@ -312,7 +312,21 @@ export const screenStyles = StyleSheet.create({
     CreateUserBtns: {
         borderRadius: layout.borderRadius.lg,
         width: '100%',
-        paddingVertical: spacing.lg,
+        paddingVertical: spacing.sm,
         alignItems: 'center',
+    },
+
+    // USERs SCREEN SPECIFIC
+    UsersTitleContainer: {
+        ...commonPatterns.transparentSection,
+        marginTop: spacing.sm,
+        marginLeft: spacing.lg_pct,
+    },
+    SearchContainer: {
+        marginBottom: spacing.md,
+        marginTop: spacing.md,
+        padding: spacing.sm,
+        backgroundColor: colors.white,
+        borderRadius: layout.borderRadius.md
     }
 });
