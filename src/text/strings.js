@@ -64,5 +64,8 @@ export const STRINGS = {
     TEAM_LABEL: "Team Assignment",
     TEAM_DROPDOWN_PLACEHOLDER: "Select Team",
     SUCCESS_CREATION_TITLE: "User Was Created Successfully!",
-    CONTINUE_LABEL: "Continue"
+    CONTINUE_LABEL: "Continue",
+
+    // Edit User Screen
+    EDIT_USER_TITLE: "Edit User"
 }

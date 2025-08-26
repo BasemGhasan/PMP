@@ -8,9 +8,11 @@ import ForgotPasswordScreen from './src/screens/Authentication/ForgotPasswordScr
 import EditProfileScreen from './src/screens/User Management/EditProfileScreen';
 import BottomNavi from "./src/components/BottomNavi";
 import CreateUserScreen from "./src/screens/User Management/CreateUserScreen";
+import EditUserScreen from "./src/screens/User Management/EditUserScreen";
 
 export default function App() {
 
+  return(<EditUserScreen/>)
   return(<CreateUserScreen/>)
   return(<EditProfileScreen/>)
   return(<ForgotPasswordScreen/>)

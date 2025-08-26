@@ -77,6 +77,13 @@ const commonPatterns = {
         paddingHorizontal: spacing.xxl,
         paddingTop: spacing.header,
     },
+    linkedLabelContainer:{
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: layout.width.full,
+        marginTop: spacing.xl,
+    },
 };
 
 export { commonPatterns };
@@ -264,12 +271,13 @@ export const screenStyles = StyleSheet.create({
         ...commonPatterns.standardButton,
     },
 
-    logoutContainer: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        width: layout.width.full,
-        marginTop: spacing.xl,
+    deleteContainer: {
+        ...commonPatterns.linkedLabelContainer,
+        alignSelf: 'center',
+        padding: spacing.md,
+        width: layout.width.lg,
+        borderTopWidth: borders.width.base,
+        borderColor: colors.gray[400],
     },
 
     logoutTxt: {

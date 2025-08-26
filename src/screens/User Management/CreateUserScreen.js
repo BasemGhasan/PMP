@@ -88,24 +88,6 @@ export default function CreateUserScreen() {
                             showPasswordToggle={true}
                         />
                     </View>
-                    <View
-                        style={screenStyles.CreateUserBtnContainer}
-                    >
-                        <CustomButton
-                            title={STRINGS.CREATE_USER_TITLE}
-                            textStyle={commonStyles.labelStyle}
-                            style={screenStyles.CreateUserBtns}
-                            backgroundColor={colors.primary}
-                            onPress={() => setOverlayVisible(true)}
-                        />
-                        <CustomButton
-                            title={STRINGS.OVERLAY_CANCEL_BUTTON}
-                            textStyle={commonStyles.labelStyle}
-                            style={screenStyles.CreateUserBtns}
-                            backgroundColor={colors.white}
-                            textColor={colors.darkText}
-                        />
-                    </View>
                     <CustomOverlay
                         visible={isOverlayVisible}
                         onClose={() => setOverlayVisible(false)}
@@ -115,6 +97,24 @@ export default function CreateUserScreen() {
                     >
                     </CustomOverlay>
                 </ScrollView>
+                <View
+                    style={screenStyles.CreateUserBtnContainer}
+                >
+                    <CustomButton
+                        title={STRINGS.CREATE_USER_TITLE}
+                        textStyle={commonStyles.labelStyle}
+                        style={screenStyles.CreateUserBtns}
+                        backgroundColor={colors.primary}
+                        onPress={() => setOverlayVisible(true)}
+                    />
+                    <CustomButton
+                        title={STRINGS.OVERLAY_CANCEL_BUTTON}
+                        textStyle={commonStyles.labelStyle}
+                        style={screenStyles.CreateUserBtns}
+                        backgroundColor={colors.white}
+                        textColor={colors.darkText}
+                    />
+                </View>
             </KeyboardAvoidingView>
         </View>
     );

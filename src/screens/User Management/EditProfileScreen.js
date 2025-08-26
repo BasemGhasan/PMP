@@ -101,7 +101,7 @@ export default function EditProfileScreen({ navigation }) {
                     <CustomLink 
                     text={STRINGS.LOGOUT_LINK} 
                     icon='log-out-outline' 
-                    style={screenStyles.logoutContainer}
+                    style={screenStyles.linkedLabelContainer}
                     textStyle={screenStyles.logoutTxt}
                     iconSize={layout.icon.lg}
                     onPress={() => setLogoutOverlayVisible(true)}
