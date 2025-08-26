@@ -63,4 +63,6 @@ export const STRINGS = {
     ROLE_DROPDOWN_PLACEHOLDER: "Select Role",
     TEAM_LABEL: "Team Assignment",
     TEAM_DROPDOWN_PLACEHOLDER: "Select Team",
+    SUCCESS_CREATION_TITLE: "User Was Created Successfully!",
+    CONTINUE_LABEL: "Continue"
 }

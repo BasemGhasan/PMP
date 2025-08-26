@@ -7,7 +7,7 @@ import {
     StatusBar,
     SafeAreaView
 } from 'react-native';
-import { CustomInput, CustomAppbar, CustomDropdown, CustomButton } from '../../components';
+import { CustomInput, CustomAppbar, CustomDropdown, CustomButton, CustomOverlay} from '../../components';
 import {
     colors,
     screenStyles,
@@ -19,6 +19,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 
 export default function CreateUserScreen() {
+    const [isOverlayVisible, setOverlayVisible] = React.useState(false);
 
     // State for dropdown
     const [selectedOption, setSelectedOption] = useState("");
@@ -95,6 +96,7 @@ export default function CreateUserScreen() {
                             textStyle={commonStyles.labelStyle}
                             style={screenStyles.CreateUserBtns}
                             backgroundColor={colors.primary}
+                            onPress={() => setOverlayVisible(true)}
                         />
                         <CustomButton
                             title={STRINGS.OVERLAY_CANCEL_BUTTON}
@@ -104,6 +106,14 @@ export default function CreateUserScreen() {
                             textColor={colors.darkText}
                         />
                     </View>
+                    <CustomOverlay
+                        visible={isOverlayVisible}
+                        onClose={() => setOverlayVisible(false)}
+                        headerTitle={STRINGS.SUCCESS_CREATION_TITLE}
+                        button1Title={STRINGS.CONTINUE_LABEL}
+                        button1OnPress={() => setOverlayVisible(false)}
+                    >
+                    </CustomOverlay>
                 </ScrollView>
             </KeyboardAvoidingView>
         </View>

@@ -185,7 +185,7 @@ export const componentStyles = StyleSheet.create({
 
     overlayHeaderTitle: {
         color: colors.textPrimary,
-        fontSize: typography.fontSize.xl,
+        fontSize: typography.fontSize.lg,
         fontWeight: typography.weight.bold,
         textAlign: 'center',
     },
