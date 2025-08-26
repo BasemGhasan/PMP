@@ -28,8 +28,8 @@ export const commonStyles = StyleSheet.create({
     labelStyle: {
         fontSize: typography.fontSize.lg,
         marginBottom: spacing.xs,
+        marginTop: spacing.xs,
         fontWeight: "500",
-        color: colors.darkText,
     },
 
     inputField: {

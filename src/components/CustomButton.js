@@ -7,13 +7,16 @@ import {
 } from '../importing-tokens';
 
 // This is a reusable button component
-const CustomButton = ({ title, onPress, backgroundColor = colors.secondary, textColor = colors.lightText, style }) => {
+const CustomButton = ({ title, onPress, backgroundColor = colors.secondary, textColor, textStyle, style }) => {
+  const containerStyle = [commonStyles.formButton, { backgroundColor: backgroundColor }].concat(style);
+  const combinedTextStyle = [componentStyles.buttonText, textColor ? { color: textColor } : {}].concat(textStyle);
+
   return (
     <TouchableOpacity 
-      style={[commonStyles.formButton, { backgroundColor: backgroundColor }, style]} 
+      style={containerStyle} 
       onPress={onPress}
     >
-      <Text style={[componentStyles.buttonText, { color: textColor }]}>
+      <Text style={combinedTextStyle}>
         {title}
       </Text>
     </TouchableOpacity>

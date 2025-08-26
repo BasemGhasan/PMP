@@ -5,10 +5,11 @@ import {
     KeyboardAvoidingView,
     Platform,
     StatusBar,
-    SafeAreaView
+    SafeAreaView,
+    Text
 } from 'react-native';
-
-import { Header, CustomInput, CustomButton, CustomLink, CustomAppbar } from '../../components';
+// Import components, styles, theme tokens, and patterns from their respective sources
+import { Header, CustomInput, CustomButton, CustomLink, CustomAppbar, CustomOverlay } from '../../components';
 import { 
     colors,
     layout,
@@ -19,7 +20,10 @@ import {
 } from '../../importing-tokens';
 import { Ionicons } from "@expo/vector-icons";
 
-export default function EditProfileScreen() {
+export default function EditProfileScreen({ navigation }) {
+    const [isOverlayVisible, setOverlayVisible] = React.useState(false);
+    const [isLogoutOverlayVisible, setLogoutOverlayVisible] = React.useState(false);
+
     return (
         <View style={commonPatterns.screenContainer}>
             <StatusBar
@@ -88,7 +92,11 @@ export default function EditProfileScreen() {
                                 style={screenStyles.editProfileInput}
                             />
                         </View>
-                        <CustomButton title={STRINGS.SAVE_BUTTON} style={screenStyles.saveBtn}/>
+                        <CustomButton 
+                            title={STRINGS.SAVE_BUTTON} 
+                            style={screenStyles.saveBtn}
+                            onPress={() => setOverlayVisible(true)}
+                        />
                     </View>
                     <CustomLink 
                     text={STRINGS.LOGOUT_LINK} 
@@ -96,9 +104,35 @@ export default function EditProfileScreen() {
                     style={screenStyles.logoutContainer}
                     textStyle={screenStyles.logoutTxt}
                     iconSize={layout.icon.lg}
+                    onPress={() => setLogoutOverlayVisible(true)}
                     />
                 </ScrollView>
             </KeyboardAvoidingView>
+
+            <CustomOverlay
+                visible={isOverlayVisible}
+                onClose={() => setOverlayVisible(false)}
+                headerTitle={STRINGS.OVERLAY_SUCCESS_TITLE}
+                headerTitleStyle={{ color: colors.success }}
+                button1Title={STRINGS.OVERLAY_OK_BUTTON}
+                button1OnPress={() => setOverlayVisible(false)}
+            >
+                <Text>{STRINGS.OVERLAY_SUCCESS_BODY}</Text>
+            </CustomOverlay>
+
+            <CustomOverlay
+                visible={isLogoutOverlayVisible}
+                onClose={() => setLogoutOverlayVisible(false)}
+                headerTitle={STRINGS.OVERLAY_LOGOUT_TITLE}
+                headerTitleStyle={{ color: colors.darkText }}
+                buttonsContainerStyle={{ flexDirection: 'column' }}
+                button1Title={STRINGS.OVERLAY_LOGOUT_BUTTON}
+                button1OnPress={() => setLogoutOverlayVisible(false)}
+                button2Title={STRINGS.OVERLAY_CANCEL_BUTTON}
+                button2OnPress={() => setLogoutOverlayVisible(false)}
+                button2Style={{ backgroundColor: colors.white}}
+                button2TextStyle={{ color: colors.darkText }}
+            />
         </View>
     );
 }

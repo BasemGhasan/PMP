@@ -47,4 +47,20 @@ export const STRINGS = {
     USERS_TAB: "Users",
     CHARTS_TAB: "Charts",
     LOGS_TAB: "Logs",
+
+    // Overlay Component
+    OVERLAY_SUCCESS_TITLE: "Success",
+    OVERLAY_SUCCESS_BODY: "Your profile has been updated successfully.",
+    OVERLAY_OK_BUTTON: "OK",
+    OVERLAY_LOGOUT_TITLE: "Logout of your account?",
+    OVERLAY_LOGOUT_BUTTON: "Log out",
+    OVERLAY_CANCEL_BUTTON: "Cancel",
+
+    // Create User Screen
+    CREATE_USER_TITLE: "Create User",
+    ENTER_FULL_NAME_PLACEHOLDER: "Enter Full Name",
+    ROLE_LABEL: "Role",
+    ROLE_DROPDOWN_PLACEHOLDER: "Select Role",
+    TEAM_LABEL: "Team Assignment",
+    TEAM_DROPDOWN_PLACEHOLDER: "Select Team",
 }

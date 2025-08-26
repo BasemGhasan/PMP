@@ -7,9 +7,11 @@ import OnboardingScreen from './src/screens/Dashboard/OnboardingScreen';
 import ForgotPasswordScreen from './src/screens/Authentication/ForgotPasswordScreen';
 import EditProfileScreen from './src/screens/User Management/EditProfileScreen';
 import BottomNavi from "./src/components/BottomNavi";
+import CreateUserScreen from "./src/screens/User Management/CreateUserScreen";
 
 export default function App() {
 
+  return(<CreateUserScreen/>)
   return(<EditProfileScreen/>)
   return(<ForgotPasswordScreen/>)
   return(<OnboardingScreen/>)

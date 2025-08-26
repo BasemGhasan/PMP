@@ -159,6 +159,7 @@ export const componentStyles = StyleSheet.create({
         width: '90%',
         maxWidth: 400,
         position: 'relative',
+        borderRadius: layout.borderRadius.lg_pct,
         ...shadows.medium,
     },
 
@@ -179,6 +180,7 @@ export const componentStyles = StyleSheet.create({
 
     overlayHeader: {
         backgroundColor: 'transparent',
+        borderBottomWidth: borders.width.none,
     },
 
     overlayHeaderTitle: {
@@ -190,16 +192,17 @@ export const componentStyles = StyleSheet.create({
 
     overlayChildrenContainer: {
         marginBottom: spacing.lg,
+        alignItems: 'center',
     },
 
     overlayButtonsContainer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         gap: spacing.md,
+        alignItems: 'center',
     },
 
     overlayButton: {
-        flex: 1,
         backgroundColor: colors.primary,
         borderRadius: borders.radius.md,
         paddingVertical: spacing.md,

@@ -139,6 +139,10 @@ export const screenStyles = StyleSheet.create({
     loginButtonContainer: {
         ...commonPatterns.centeredButtonContainer,
         marginTop: spacing.xxl_pct,
+        flex: 1,
+        justifyContent: 'flex-end',
+        width: '100%',
+        marginBottom: spacing.mega_pct
     },
 
     // FORGOT PASSWORD SCREEN SPECIFIC
@@ -213,7 +217,6 @@ export const screenStyles = StyleSheet.create({
 
     editProfileScrollContainer: {
         flexGrow: 1,
-        paddingBottom: spacing.xl,
     },
 
     pfpContainer: {
@@ -284,4 +287,24 @@ export const screenStyles = StyleSheet.create({
     safeAreaTop: {
         backgroundColor: colors.primary,
     },
+
+    // CREATE USER SCREEN SPECIFIC
+    fieldsContainer: {
+        marginTop: spacing.lg_pct,
+        ...commonPatterns.horizontalPadding,
+    },
+    CreateUserBtnContainer: {
+        flexDirection: 'column',
+        alignItems: 'center',
+        marginTop: 'auto',
+        padding: spacing.xxl, 
+        gap: spacing.md,
+        backgroundColor: colors.secondary,       
+    },
+    CreateUserBtns: {
+        borderRadius: layout.borderRadius.lg,
+        width: '100%',
+        paddingVertical: spacing.lg,
+        alignItems: 'center',
+    }
 });
