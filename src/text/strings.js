@@ -1,6 +1,7 @@
 // Centralized text constants for all app content
 // This makes text editing and future internationalization easy
 //Just adding a comment to check git
+//checking commit from personal laptop
 export const STRINGS = {
     // App Branding
     APP_NAME: "Smart PMP",
