@@ -22,11 +22,6 @@ export default function OnboardingScreen({ navigation }) {
                             source={logoPlaceholder}
                             style={commonPatterns.logoStyle}
                         />
-                        <Header
-                            style={screenStyles.onboardingHeaderBackground}
-                            titleStyle={[screenStyles.onboardingHeaderTitle, screenStyles.textShadow]}
-                            title={STRINGS.APP_NAME}
-                        />
                     </View>
                 </View>
 

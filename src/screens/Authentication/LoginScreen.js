@@ -28,11 +28,6 @@ export default function LoginScreen() {
                             source={logoPlaceholder}
                             style={commonPatterns.logoStyle}
                         />
-                        <Header 
-                            style={screenStyles.loginHeaderBackground} 
-                            titleStyle={[screenStyles.loginHeaderTitle, screenStyles.textShadow]}
-                            title={STRINGS.APP_NAME}
-                        />
                     </View>
                 </View>
                 <View style={screenStyles.loginTitleContainer}>

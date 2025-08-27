@@ -30,13 +30,13 @@ const commonPatterns = {
     logoContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: spacing.xl,
+        paddingHorizontal: spacing.logo_pct,
     },
 
     logoStyle: {
-        width: layout.icon.xxxl,
-        height: layout.icon.xxxl,
-        marginLeft: spacing.xxxl,
+        width: layout.width.lg,
+        height: layout.height.avatar,
+        marginLeft: spacing.logo,
     },
 
     screenContainer: {

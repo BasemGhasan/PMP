@@ -11,6 +11,7 @@ export const spacing = {
     lg: 12,          // paddingVertical: 12, right: 12
     xl: 15,          // padding: 15
     xxl: 20,         // paddingHorizontal: 20, paddingBottom: 20, marginTop: 20
+    logo: 26,
     xxxl: 35,        // marginLeft: 35
     large: 40,       // marginTop: 40
     xxxxl: 50,       // paddingRight: 50
@@ -24,6 +25,7 @@ export const spacing = {
     xl_pct: "7%",    // marginTop: "7%"
     xxl_pct: "8%",   // marginTop: "8%"
     xxxl_pct: "15%", // marginTop: "15%"
+    logo_pct: "20%",
     xxxxl_pct: "25%", // marginBottom: "25%"
     mega_pct: "40%", // marginTop: "40%"
 };
