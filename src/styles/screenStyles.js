@@ -316,17 +316,32 @@ export const screenStyles = StyleSheet.create({
         alignItems: 'center',
     },
 
-    // USERs SCREEN SPECIFIC
+    // USERS SCREEN SPECIFIC
     UsersTitleContainer: {
         ...commonPatterns.transparentSection,
         marginTop: spacing.sm,
         marginLeft: spacing.lg_pct,
     },
-    SearchContainer: {
-        marginBottom: spacing.md,
-        marginTop: spacing.md,
-        padding: spacing.sm,
-        backgroundColor: colors.white,
-        borderRadius: layout.borderRadius.md
-    }
+    
+    // LOGS SCREEN SPECIFIC
+    logsTopNavi: {
+        borderRadius: layout.borderRadius.none,
+        width: layout.width.half,
+        borderWidth: borders.width.base,
+        borderColor: colors.gray[700],
+    },
+    logsSprintInfo:{
+        margin: spacing.xl,
+    },
+    logsDropdowns: {
+        width: layout.width.lg,
+        alignSelf: 'center',
+    },
+    commentFields: {
+        paddingVertical: spacing.lg_pct,
+    },
+    logsPercentage: {
+        width: spacing.mega_pct,
+        height: layout.icon.profile,
+    },
 });

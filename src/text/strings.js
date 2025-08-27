@@ -86,4 +86,78 @@ export const STRINGS = {
     User3Email: "priya.kapoor@example.com",
     User4Name: "Alex Martínez",
     User4Email: "alex.martinez@example.com",
+
+    // Logs Screen
+    SEND_LOG: "Send Log",
+    HISTORY: "History",
+    CURRENT_SPRINT_LABEL: "Current Sprint",
+    // Logs Sprint Dummy Data
+    SPRINT_NUM: "Sprint 22",
+    SPRINT_DATE: "Sep 2 2025",
+    TEAM_MEMBER_TITLE: "Team Member",
+    TEAM_MEMBER_PLACEHOLDER: "Select Member",
+    // Section 1
+    SECTION1: "1.0 Process Compliance",
+    SECTION11: "1.1 PR Creation:",
+    SECTION11_DESCRIPTION: "Clear titles, meaningful descriptions, captured necessary details",
+    COMPLIANCE_DROPDOWN_TITLE11: "PR Creation?",
+    COMPLIANCE_DROPDOWN_PLACEHOLDER1: "Select compliance",
+    COMMENTS_TITLE: "Notes/Comments",
+    COMMENTS_PLACEHOLDER: "Enter any notes/comments regarding the rating",
+
+    SECTION12: "1.2 PR Notification:",
+    SECTION12_DESCRIPTION: "Posted in Slack, tagged peers",
+    COMPLIANCE_DROPDOWN_TITLE12: "PR Notification?",
+
+    SECTION13: "1.3 Ticket Creation:",
+    SECTION13_DESCRIPTION: "Fulfilled subtask requirements (e.g. analysis development-unit tests-functional tests)",
+    COMPLIANCE_DROPDOWN_TITLE13: "Ticket Creation?",
+
+    SECTION14: "1.4 Ticket Day-End Update:",
+    SECTION14_DESCRIPTION: "Correct status, findings comments input, test results tagged",
+    COMPLIANCE_DROPDOWN_TITLE14: "Ticket Day-End Update?",
+    
+    SCORE1: "Compliance Score:",
+    PERCENTAGE1: "Compliance %:",
+
+    //Section 2
+    SECTION2: "2.0 Code Quality",
+    SECTION21: "2.1 Unit Test:",
+    SECTION21_DESCRIPTION: "Sufficient test coverage, includes positive and negative cases",
+    COMPLIANCE_DROPDOWN_TITLE21: "Unit Test?",
+    COMPLIANCE_DROPDOWN_PLACEHOLDER2: "Select quality",
+
+    SECTION22: "2.2 Free Form Code Smells:",
+    SECTION22_DESCRIPTION: "Long method, unnecessary complexity, poor logic, architectural issues",
+    COMPLIANCE_DROPDOWN_TITLE22: "Free Form Code Smells?",
+
+    SCORE2: "Quality Score:",
+    PERCENTAGE2: "Quality %:",
+
+    //Section 3
+    SECTION3: "3.0 Team Player (Engagement)",
+    SECTION31: "3.1 Participation:",
+    SECTION31_DESCRIPTION: "Sprint planning, daily scrum, sprint review, sprint retrospective, social or team building activities, knowledge sharing",
+    COMPLIANCE_DROPDOWN_TITLE31: "Participation?",
+    COMPLIANCE_DROPDOWN_PLACEHOLDER3: "Select engagement",
+    COMPLIANCE_DROPDOWN_PLACEHOLDER3_2: "Select collaboration",
+
+    SECTION32: "3.2 Collaboration:",
+    SECTION32_DESCRIPTION: "Peer review, pair programming, taking additional tasks, stepping in for teammate, cross-team support",
+    COMPLIANCE_DROPDOWN_TITLE32: "Collaboration?",
+
+    SCORE3: "Engagement Score:",
+    PERCENTAGE3: "Engagement %:",
+
+    //Section 4
+    SECTION4: "4.0 Team Performance Metrics",
+    METRICS_INPUT_TITLE41: "Story Completion",
+    METRICS_INPUT_TITLE42: "Story Point Completion ",
+    METRICS_INPUT_TITLE43: "Dev Practice Completion",
+    METRICS_INPUT_PLACEHOLDER41: "Enter the story completion",
+    METRICS_INPUT_PLACEHOLDER42: "Enter the story point completion",
+    METRICS_INPUT_PLACEHOLDER43: "Enter the dev practice completion",
+
+    // Submit Button
+    SUBMIT_LOG_LABEL: "Submit Sprint Log",
 }

@@ -35,6 +35,7 @@ export const layout = {
         xl: "95%",        // width: "95%"
         lg: "80%",        // width: "80%"
         avatar: 80,       // width: 80 (logo/avatar size)
+        half: "50%",
     },
 
     height: {

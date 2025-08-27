@@ -14,7 +14,7 @@ const CustomButton = ({
   textColor, 
   textStyle, 
   style,
-  icon // 👈 new optional prop
+  icon 
 }) => {
   const containerStyle = [
     commonStyles.formButton, 

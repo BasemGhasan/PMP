@@ -18,6 +18,7 @@ const CustomDropdown = ({
     onSelect,
     options = [],
     placeholder,
+    style,
 }) => {
     const [isVisible, setIsVisible] = useState(false);
 
@@ -30,45 +31,45 @@ const CustomDropdown = ({
     const displayText = selectedOption ? selectedOption.label : placeholder;
 
     return (
-        <View style={componentStyles.dropdownContainer}>
-        <Text style={commonStyles.labelStyle}>{label}</Text>
+        <View style={[componentStyles.dropdownContainer, style]}>
+            <Text style={commonStyles.labelStyle}>{label}</Text>
 
-        <TouchableOpacity
-            style={componentStyles.dropdown}
-            onPress={() => setIsVisible(true)}
-        >
-            <Text
-            style={[
-                componentStyles.dropdownText,
-                !selectedOption && componentStyles.placeholderText,
-            ]}
-            >
-            {displayText}
-            </Text>
-            <Ionicons name="chevron-down-outline"/>
-        </TouchableOpacity>
-
-        <Modal visible={isVisible} transparent animationType="fade">
             <TouchableOpacity
-            style={commonStyles.modalOverlay}
-            onPress={() => setIsVisible(false)}
+                style={componentStyles.dropdown}
+                onPress={() => setIsVisible(true)}
             >
-            <View style={commonStyles.modalContent}>
-                <FlatList
-                data={options}
-                keyExtractor={(item, index) => index.toString()}
-                renderItem={({ item }) => (
-                    <TouchableOpacity
-                    style={componentStyles.dropdownOption}
-                    onPress={() => handleSelect(item.value)}
-                    >
-                    <Text style={componentStyles.dropdownText}>{item.label}</Text>
-                    </TouchableOpacity>
-                )}
-                />
-            </View>
+                <Text
+                    style={[
+                        componentStyles.dropdownText,
+                        !selectedOption && componentStyles.placeholderText,
+                    ]}
+                >
+                    {displayText}
+                </Text>
+                <Ionicons name="chevron-down-outline"/>
             </TouchableOpacity>
-        </Modal>
+
+            <Modal visible={isVisible} transparent animationType="fade">
+                <TouchableOpacity
+                    style={commonStyles.modalOverlay}
+                    onPress={() => setIsVisible(false)}
+                >
+                    <View style={commonStyles.modalContent}>
+                        <FlatList
+                            data={options}
+                            keyExtractor={(item, index) => index.toString()}
+                            renderItem={({ item }) => (
+                                <TouchableOpacity
+                                    style={componentStyles.dropdownOption}
+                                    onPress={() => handleSelect(item.value)}
+                                >
+                                    <Text style={componentStyles.dropdownText}>{item.label}</Text>
+                                </TouchableOpacity>
+                            )}
+                        />
+                    </View>
+                </TouchableOpacity>
+            </Modal>
         </View>
     );
 };

@@ -7,6 +7,7 @@ import {
     shadows, 
     borders 
 } from '../theme/sizing';
+import { commonPatterns } from './screenStyles';
 
 // Shared style patterns used across multiple components and screens
 export const commonStyles = StyleSheet.create({
@@ -105,5 +106,9 @@ export const commonStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    },
+    logSectionHeader: {
+        fontWeight: 'bold',
+        textDecorationLine: 'underline'
     },
 });

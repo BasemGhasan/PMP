@@ -44,7 +44,7 @@ export default function EditUserScreen() {
                     style={screenStyles.UsersTitleContainer}
                     />
                     <View style={commonPatterns.horizontalPadding}>
-                        <View style={screenStyles.SearchContainer}>
+                        <View style={commonStyles.card}>
                             <CustomInput
                                 placeholder={STRINGS.SEARCH_PLACEHOLDER}
                                 style={commonPatterns.horizontalPadding}
