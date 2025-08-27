@@ -7,7 +7,7 @@ import {
     StatusBar,
     SafeAreaView
 } from 'react-native';
-import { CustomInput, CustomAppbar, CustomDropdown, CustomButton, CustomOverlay, CustomLink, Header } from '../../components';
+import { CustomInput, CustomAppbar, CustomDropdown, CustomButton, CustomOverlay, CustomCard, Header } from '../../components';
 import {
     colors,
     screenStyles,
@@ -57,7 +57,30 @@ export default function EditUserScreen() {
                         style={screenStyles.CreateUserBtns}
                         backgroundColor={colors.primary}
                         />
-
+                    </View>
+                    <View
+                        style={commonPatterns.horizontalPadding}
+                    >
+                    <CustomCard
+                        title={STRINGS.User1Name}
+                        subtitle={STRINGS.User1Email}
+                        icon="chevron-forward"
+                    />
+                    <CustomCard
+                        title={STRINGS.User2Name}
+                        subtitle={STRINGS.User2Email}
+                        icon="chevron-forward"
+                    />
+                    <CustomCard
+                        title={STRINGS.User3Name}
+                        subtitle={STRINGS.User3Email}
+                        icon="chevron-forward"
+                    />
+                    <CustomCard
+                        title={STRINGS.User4Name}
+                        subtitle={STRINGS.User4Email}
+                        icon="chevron-forward"
+                    />
                     </View>
                 </ScrollView>
             </KeyboardAvoidingView>

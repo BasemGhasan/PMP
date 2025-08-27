@@ -76,5 +76,14 @@ export const STRINGS = {
     // Users Screen
     USERS_TITLE: "Users",
     SEARCH_PLACEHOLDER: "Search Users...",
-    ADD_NEW_USER_LABEL: "Add New User"
+    ADD_NEW_USER_LABEL: "Add New User",
+    // Users Dummy Data
+    User1Name: "Sarah Johnson",
+    User1Email: "sarah.johnson@email.com",
+    User2Name: "Michael Chen",
+    User2Email: "michael.chen@example.com",
+    User3Name: "Priya Kapoor",
+    User3Email: "priya.kapoor@example.com",
+    User4Name: "Alex Martínez",
+    User4Email: "alex.martinez@example.com",
 }
