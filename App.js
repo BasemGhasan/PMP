@@ -13,12 +13,12 @@ import EditLogsScreen from "./src/screens/Sprint Log/EditLogsScreen";
 
 export default function App() {
 
-  // return(<EditUserScreen/>)
-  // return(<CreateUserScreen/>)
-  // return(<EditProfileScreen/>)
-  // return(<ForgotPasswordScreen/>)
-  // return(<OnboardingScreen/>)
-  // return(<LoginScreen/>)
-   return (<EditLogsScreen/>)
+  //  return(<EditUserScreen/>)
+  //  return(<CreateUserScreen/>)
+  //  return(<EditProfileScreen/>)
+  //  return(<ForgotPasswordScreen/>)
+  //  return(<OnboardingScreen/>)
+    return(<LoginScreen/>)
+  //  return (<EditLogsScreen/>)
   return(<BottomNavi/>);
 }

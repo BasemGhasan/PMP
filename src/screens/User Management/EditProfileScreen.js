@@ -66,7 +66,7 @@ export default function EditProfileScreen({ navigation }) {
                     <View style={screenStyles.passwordContainer}>
                         <Header 
                         title={STRINGS.CHANGE_PASSWORD_TITLE} 
-                        style={screenStyles.passwordBackground}
+                        style={commonPatterns.transparentSection}
                         titleStyle={screenStyles.passwordTitle}
                         />
                         <View style={commonPatterns.horizontalPadding}>

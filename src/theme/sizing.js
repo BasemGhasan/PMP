@@ -35,9 +35,11 @@ export const layout = {
         full: "100%",     // width: "100%"
         form: "80%",      // Common form width
         xl: "95%",        // width: "95%"
-        lg: "80%",        // width: "80%"
+        lg: "90%",        // width: "80%"
         avatar: 80,       // width: 80 (logo/avatar size)
         half: "50%",
+        chartsNavi: "47%",
+        miniCard: 160,
     },
 
     height: {
@@ -49,6 +51,8 @@ export const layout = {
         avatar: 80,       // height: 80 (logo/avatar size)
         header: "8%",     // height: "8%" (header/appbar)
         list: 700,
+        search: 45,
+        chart: 300,
     },
 
     // Border radius values

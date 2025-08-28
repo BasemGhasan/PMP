@@ -303,7 +303,7 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
             </View>
             {/*Section 4*/}
             <View 
-                style={[commonStyles.card, isEditMode ? '' : screenStyles.LogsSection4]}
+                style={commonStyles.card}
             >
                 <Header
                     style={commonPatterns.transparentSection}

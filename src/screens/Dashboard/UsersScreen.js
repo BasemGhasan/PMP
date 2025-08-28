@@ -42,7 +42,7 @@ export default function EditUserScreen() {
                     <View style={commonStyles.card}>
                         <CustomInput
                             placeholder={STRINGS.SEARCH_PLACEHOLDER}
-                            style={commonPatterns.horizontalPadding}
+                            style={[commonPatterns.horizontalPadding, screenStyles.SearchBar]}
                         />
                     </View>
                     <CustomButton

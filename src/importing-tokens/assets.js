@@ -5,3 +5,4 @@
 export const logoPlaceholder = require('../../assets/PMP Logo.png');
 export const onboardingImage = require('../../assets/Onboarding-img.png');
 export const forgotPasswordImage = require('../../assets/ForgotPassword-img.png');
+export const chartsPlaceholder = require('../../assets/Chart_placeholder.png')

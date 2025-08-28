@@ -1,11 +1,16 @@
 import React, { useState } from "react";
 import {
     View,
+    KeyboardAvoidingView,
+    Platform,
+    StatusBar,
+    SafeAreaView
 } from 'react-native';
 import { CustomButton, LogForm, CustomOverlay } from '../../components';
 import {
     colors,
     screenStyles,
+    commonPatterns,
     STRINGS,
     commonStyles,
 } from '../../importing-tokens';
@@ -15,8 +20,16 @@ export default function SubmitLogsScreen() {
     
     // This is the main render function for the SubmitLogsScreen component
     return (
-        <View>
-            <LogForm showSprintInfo={true} isEditMode={false} />
+        <View style={commonPatterns.screenContainer}>
+            <StatusBar
+                barStyle="light-content"
+            />
+            <SafeAreaView style={screenStyles.safeAreaTop} />
+            <KeyboardAvoidingView
+                style={screenStyles.keyboardAvoidingView}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            >
+                <LogForm showSprintInfo={true} isEditMode={false} />
                 <View
                     style={screenStyles.CreateUserBtnContainer}
                 >
@@ -37,6 +50,7 @@ export default function SubmitLogsScreen() {
                         button1OnPress={() => setOverlayVisible(false)}
                 >
                 </CustomOverlay>
+            </KeyboardAvoidingView>
         </View>
     );
 }

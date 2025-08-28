@@ -176,5 +176,17 @@ export const STRINGS = {
     SPRINT21_TIME: "Submitted on Dec 5, 2024",
 
     SUCCESS_LOG_UPDATE_TITLE: "User info updated successfully !",
-    OVERLAY_DELETE_LOG_TITLE: "Delete this log permanently?"
+    OVERLAY_DELETE_LOG_TITLE: "Delete this log permanently?",
+
+    
+    // Charts
+    MEMBER_TITLE: "Member",
+    TEAM_TITLE: "Team",
+    MEMBER_DROPDOWN_TITLE: "Select Member to Visualize",
+    TEAM_DROPDOWN_TITLE: "Select Team to Visualize",
+    AVG_STATUS: "Average",
+    PREFORMANCE_STATUS: "Top Performer",
+    ENGAGEMENT_CHART: "Overall Engagement",
+    QUALITY_CHART: "Overall Quality",
+    COMPLAINCE_CHART: "Overall Compliance",
 }

@@ -82,7 +82,7 @@ const commonPatterns = {
         justifyContent: 'center',
         alignItems: 'center',
         width: layout.width.full,
-        marginTop: spacing.xl,
+        marginVertical: spacing.xxxl,
     },
 };
 
@@ -255,10 +255,6 @@ export const screenStyles = StyleSheet.create({
         padding: spacing.lg_pct,
     },
 
-    passwordBackground: {
-        ...commonPatterns.transparentSection,
-    },
-
     passwordTitle: {
         color: colors.lightText,
     },
@@ -275,7 +271,7 @@ export const screenStyles = StyleSheet.create({
         ...commonPatterns.linkedLabelContainer,
         alignSelf: 'center',
         padding: spacing.md,
-        width: layout.width.lg,
+        width: layout.width.form,
         borderTopWidth: borders.width.base,
         borderColor: colors.gray[400],
     },
@@ -315,6 +311,9 @@ export const screenStyles = StyleSheet.create({
         paddingVertical: spacing.sm,
         alignItems: 'center',
     },
+    SearchBar: {
+        height: layout.height.search,
+    },
 
     // USERS SCREEN SPECIFIC
     UsersTitleContainer: {
@@ -334,14 +333,14 @@ export const screenStyles = StyleSheet.create({
         margin: spacing.xl,
     },
     logsDropdowns: {
-        width: layout.width.lg,
+        width: layout.width.form,
         alignSelf: 'center',
     },
     commentFields: {
         paddingVertical: spacing.lg_pct,
     },
     logsPercentage: {
-        width: spacing.mega_pct,
+        width: layout.width.miniCard,
         height: layout.icon.profile,
     },
     LogsHistoryContainer: {
@@ -355,7 +354,43 @@ export const screenStyles = StyleSheet.create({
         borderWidth: borders.width.base,
         borderColor: colors.gray[400],
     },
-    LogsSection4: {
-        marginBottom: spacing.logo_pct,
+
+    // CHARTS SCREEN SPECIFIC
+    ChartsTopNaviContainer: {
+        padding: spacing.lg,
+        backgroundColor: colors.secondary,
     },
+    chartsTopNavi: {
+        width: layout.width.chartsNavi,
+        paddingVertical: spacing.lg,
+        shadowColor: colors.black,
+        shadowOffset: shadows.offset.md,
+        shadowOpacity: shadows.opacity.medium,
+        shadowRadius: shadows.radius.md,
+    },
+    placeholdingChart: {
+        width: layout.width.lg,
+        height: layout.height.chart,
+        marginTop: spacing.sm,
+    },
+    placeholdingChartContainer: {
+        backgroundColor: colors.white,
+        borderRadius: borders.radius.md,
+        marginVertical: spacing.sm,
+        shadowColor: colors.black,
+        shadowOffset: shadows.offset.md,
+        shadowOpacity: shadows.opacity.light,
+        shadowRadius: shadows.radius.sm,
+        marginBottom: spacing.xxl,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    chartContainer: {
+        marginHorizontal: spacing.lg_pct,
+        marginBottom: spacing.xxl_pct,
+    },
+    ChartHeader: {
+        marginTop: spacing.lg,
+        ...commonPatterns.transparentSection,
+    }
 });
