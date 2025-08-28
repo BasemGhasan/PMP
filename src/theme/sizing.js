@@ -48,6 +48,7 @@ export const layout = {
         image: 300,       // height: 300 (fixed image height)
         avatar: 80,       // height: 80 (logo/avatar size)
         header: "8%",     // height: "8%" (header/appbar)
+        list: 700,
     },
 
     // Border radius values

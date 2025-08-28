@@ -164,4 +164,17 @@ export const STRINGS = {
     SUBMIT_LOG_LABEL: "Submit Sprint Log",
     SAVE_CHANGES: "Save Changes",
     SUCCESS_LOG_SUBMIT_TITLE : "Sprint log was submitted successfully !",
+
+    // Logs History Dummy Data
+    SPRINT_NUM24: "Sprint #24",
+    SPRINT24_TIME: "Submitted on Jan 15, 2025",
+
+    SPRINT_NUM23: "Sprint #23",
+    SPRINT23_TIME: "Submitted on Jan 1, 2025",
+
+    SPRINT_NUM22: "Sprint #22",
+    SPRINT22_TIME: "Submitted on Dec 18, 2024",
+
+    SPRINT_NUM21: "Sprint #21",
+    SPRINT21_TIME: "Submitted on Dec 5, 2024",
 }

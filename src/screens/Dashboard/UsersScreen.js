@@ -27,60 +27,60 @@ export default function EditUserScreen() {
             />
             <SafeAreaView style={screenStyles.safeAreaTop} />
             <CustomAppbar
-            notificationIcon="notifications-outline"
-            profileIcon="person-circle"
+                notificationIcon="notifications-outline"
+                profileIcon="person-circle"
             />
             <KeyboardAvoidingView
                 style={screenStyles.keyboardAvoidingView}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             >
-                <ScrollView
-                    contentContainerStyle={screenStyles.editProfileScrollContainer}
-                    showsVerticalScrollIndicator={true}
-                    keyboardShouldPersistTaps="handled"
-                >
-                    <Header
+                <Header
                     title={STRINGS.USERS_TITLE}
                     style={screenStyles.UsersTitleContainer}
-                    />
-                    <View style={commonPatterns.horizontalPadding}>
-                        <View style={commonStyles.card}>
-                            <CustomInput
-                                placeholder={STRINGS.SEARCH_PLACEHOLDER}
-                                style={commonPatterns.horizontalPadding}
-                            />
-                        </View>
-                        <CustomButton
+                />
+                <View style={commonPatterns.horizontalPadding}>
+                    <View style={commonStyles.card}>
+                        <CustomInput
+                            placeholder={STRINGS.SEARCH_PLACEHOLDER}
+                            style={commonPatterns.horizontalPadding}
+                        />
+                    </View>
+                    <CustomButton
                         title={STRINGS.ADD_NEW_USER_LABEL}
                         icon={<Ionicons name="add" size={20} color="white" />}
                         textStyle={commonStyles.labelStyle}
                         style={screenStyles.CreateUserBtns}
                         backgroundColor={colors.primary}
-                        />
-                    </View>
+                    />
+                </View>
+                <ScrollView
+                    contentContainerStyle={screenStyles.editProfileScrollContainer}
+                    showsVerticalScrollIndicator={true}
+                    keyboardShouldPersistTaps="handled"
+                >
                     <View
                         style={commonPatterns.horizontalPadding}
                     >
-                    <CustomCard
-                        title={STRINGS.User1Name}
-                        subtitle={STRINGS.User1Email}
-                        icon="chevron-forward"
-                    />
-                    <CustomCard
-                        title={STRINGS.User2Name}
-                        subtitle={STRINGS.User2Email}
-                        icon="chevron-forward"
-                    />
-                    <CustomCard
-                        title={STRINGS.User3Name}
-                        subtitle={STRINGS.User3Email}
-                        icon="chevron-forward"
-                    />
-                    <CustomCard
-                        title={STRINGS.User4Name}
-                        subtitle={STRINGS.User4Email}
-                        icon="chevron-forward"
-                    />
+                        <CustomCard
+                            title={STRINGS.User1Name}
+                            subtitle={STRINGS.User1Email}
+                            icon="chevron-forward"
+                        />
+                        <CustomCard
+                            title={STRINGS.User2Name}
+                            subtitle={STRINGS.User2Email}
+                            icon="chevron-forward"
+                        />
+                        <CustomCard
+                            title={STRINGS.User3Name}
+                            subtitle={STRINGS.User3Email}
+                            icon="chevron-forward"
+                        />
+                        <CustomCard
+                            title={STRINGS.User4Name}
+                            subtitle={STRINGS.User4Email}
+                            icon="chevron-forward"
+                        />
                     </View>
                 </ScrollView>
             </KeyboardAvoidingView>

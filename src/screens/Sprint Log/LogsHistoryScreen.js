@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import {
     View,
-    Text
+    ScrollView
 } from 'react-native';
 import { CustomButton, LogForm } from '../../components';
 import {
@@ -10,13 +10,45 @@ import {
     STRINGS,
     commonStyles,
 } from '../../importing-tokens';
+import { CustomCard } from '../../components';
 
 export default function LogsHistoryScreen() {
 
     // This is the main render function for the LogsHistoryScreen component
     return (
         <View>
-            <Text>Placeholder</Text>
+            <ScrollView
+                contentContainerStyle={screenStyles.editProfileScrollContainer}
+                showsVerticalScrollIndicator={true}
+                keyboardShouldPersistTaps="handled"
+            >
+                <View style={screenStyles.LogsHistoryContainer}>
+                    <CustomCard
+                        style={screenStyles.LogsList}
+                        title={STRINGS.SPRINT_NUM24}
+                        subtitle={STRINGS.SPRINT24_TIME}
+                        icon="chevron-forward"
+                    />
+                    <CustomCard
+                        style={screenStyles.LogsList}
+                        title={STRINGS.SPRINT_NUM23}
+                        subtitle={STRINGS.SPRINT23_TIME}
+                        icon="chevron-forward"
+                    />
+                    <CustomCard
+                        style={screenStyles.LogsList}
+                        title={STRINGS.SPRINT_NUM22}
+                        subtitle={STRINGS.SPRINT22_TIME}
+                        icon="chevron-forward"
+                    />
+                    <CustomCard
+                        style={screenStyles.LogsList}
+                        title={STRINGS.SPRINT_NUM21}
+                        subtitle={STRINGS.SPRINT21_TIME}
+                        icon="chevron-forward"
+                    />
+                </View>
+            </ScrollView>
         </View>
     );
 }

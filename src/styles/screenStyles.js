@@ -344,4 +344,15 @@ export const screenStyles = StyleSheet.create({
         width: spacing.mega_pct,
         height: layout.icon.profile,
     },
+    LogsHistoryContainer: {
+        height: layout.height.list,
+    },
+    LogsList: {
+        backgroundColor: colors.background,
+        borderRadius: borders.radius.none,
+        marginVertical: spacing.none,
+        shadowRadius: shadows.radius.lg,
+        borderWidth: borders.width.base,
+        borderColor: colors.gray[400],
+    },
 });
