@@ -7,3 +7,4 @@ export { default as CustomInput } from './CustomInput';
 export { default as CustomLink } from './CustomLink';
 export { default as CustomOverlay } from './CustomOverlay';
 export { default as Header } from './Header';
+export { default as LogForm } from './LogForm';

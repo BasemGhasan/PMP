@@ -90,11 +90,13 @@ export const STRINGS = {
     // Logs Screen
     SEND_LOG: "Send Log",
     HISTORY: "History",
+    EDIT_LOG: "Edit Sprint Review",
     CURRENT_SPRINT_LABEL: "Current Sprint",
     // Logs Sprint Dummy Data
     SPRINT_NUM: "Sprint 22",
     SPRINT_DATE: "Sep 2 2025",
     TEAM_MEMBER_TITLE: "Team Member",
+    EDIT_TEAM_MEMBER_TITLE: "Which member’s sprint to edit?",
     TEAM_MEMBER_PLACEHOLDER: "Select Member",
     // Section 1
     SECTION1: "1.0 Process Compliance",
@@ -160,4 +162,6 @@ export const STRINGS = {
 
     // Submit Button
     SUBMIT_LOG_LABEL: "Submit Sprint Log",
+    SAVE_CHANGES: "Save Changes",
+    SUCCESS_LOG_SUBMIT_TITLE : "Sprint log was submitted successfully !",
 }

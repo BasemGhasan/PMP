@@ -9,6 +9,7 @@ import EditProfileScreen from './src/screens/User Management/EditProfileScreen';
 import BottomNavi from "./src/components/BottomNavi";
 import CreateUserScreen from "./src/screens/User Management/CreateUserScreen";
 import EditUserScreen from "./src/screens/User Management/EditUserScreen";
+import EditLogsScreen from "./src/screens/Sprint Log/EditLogsScreen";
 
 export default function App() {
 
@@ -17,6 +18,7 @@ export default function App() {
   // return(<EditProfileScreen/>)
   // return(<ForgotPasswordScreen/>)
   // return(<OnboardingScreen/>)
-   return(<LoginScreen/>)
+  // return(<LoginScreen/>)
+   return (<EditLogsScreen/>)
   return(<BottomNavi/>);
 }

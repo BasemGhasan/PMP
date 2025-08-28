@@ -111,6 +111,7 @@ export default function EditUserScreen() {
                         visible={isOverlayVisible}
                         onClose={() => setOverlayVisible(false)}
                         headerTitle={STRINGS.SUCCESS_CREATION_TITLE}
+                        headerTitleStyle={{color: colors.success}}
                         button1Title={STRINGS.CONTINUE_LABEL}
                         button1OnPress={() => setOverlayVisible(false)}
                     >
