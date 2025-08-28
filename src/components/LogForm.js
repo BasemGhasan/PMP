@@ -1,6 +1,10 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
-import { CustomInput, CustomDropdown, Header, CustomLink, CustomOverlay } from './';
+import CustomInput from './CustomInput';
+import CustomDropdown from './CustomDropdown';
+import Header from './Header';
+import CustomLink from './CustomLink';
+import CustomOverlay from './CustomOverlay';
 import {
     screenStyles,
     commonPatterns,

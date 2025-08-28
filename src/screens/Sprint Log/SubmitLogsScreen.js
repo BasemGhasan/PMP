@@ -6,7 +6,9 @@ import {
     StatusBar,
     SafeAreaView
 } from 'react-native';
-import { CustomButton, LogForm, CustomOverlay } from '../../components';
+import CustomButton from '../../components/CustomButton';
+import LogForm from '../../components/LogForm';
+import CustomOverlay from '../../components/CustomOverlay';
 import {
     colors,
     screenStyles,

@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { TouchableOpacity, View } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
@@ -44,47 +43,45 @@ function CustomTabBarButton({ children, onPress, accessibilityState }) {
 
 function BottomNavi() {
     return (
-        <NavigationContainer>
-            <Tab.Navigator
-                screenOptions={({ route }) => ({
-                    headerShown: false,
-                    tabBarStyle: {
-                        backgroundColor: colors.secondary,
-                        borderTopWidth: 0,
-                        shadowColor: colors.black,
-                        shadowOpacity: shadows.opacity.medium,
-                        shadowRadius: shadows.radius.sm,
-                        elevation: 5,
-                    },
-                    tabBarActiveTintColor: colors.white,
-                    tabBarInactiveTintColor: colors.lightText,
-                    tabBarButton: (props) => <CustomTabBarButton {...props} />,
-                    tabBarIcon: ({ focused, color }) => {
-                        let iconName = '';
+        <Tab.Navigator
+            screenOptions={({ route }) => ({
+                headerShown: false,
+                tabBarStyle: {
+                    backgroundColor: colors.secondary,
+                    borderTopWidth: 0,
+                    shadowColor: colors.black,
+                    shadowOpacity: shadows.opacity.medium,
+                    shadowRadius: shadows.radius.sm,
+                    elevation: 5,
+                },
+                tabBarActiveTintColor: colors.white,
+                tabBarInactiveTintColor: colors.lightText,
+                tabBarButton: (props) => <CustomTabBarButton {...props} />,
+                tabBarIcon: ({ focused, color }) => {
+                    let iconName = '';
 
-                        if (route.name === STRINGS.USERS_TAB) {
-                            iconName = focused ? 'people' : 'people-outline';
-                        } else if (route.name === STRINGS.CHARTS_TAB) {
-                            iconName = focused ? 'bar-chart' : 'bar-chart-outline';
-                        } else if (route.name === STRINGS.LOGS_TAB) {
-                            iconName = focused ? 'list' : 'list-outline';
-                        }
+                    if (route.name === STRINGS.USERS_TAB) {
+                        iconName = focused ? 'people' : 'people-outline';
+                    } else if (route.name === STRINGS.CHARTS_TAB) {
+                        iconName = focused ? 'bar-chart' : 'bar-chart-outline';
+                    } else if (route.name === STRINGS.LOGS_TAB) {
+                        iconName = focused ? 'list' : 'list-outline';
+                    }
 
-                        return (
-                            <Ionicons
-                                name={iconName}
-                                size={layout.icon.lg}
-                                color={color}
-                            />
-                        );
-                    },
-                })}
-            >
-                <Tab.Screen name={STRINGS.USERS_TAB} component={UsersScreen} />
-                <Tab.Screen name={STRINGS.CHARTS_TAB} component={ChartsScreen} />
-                <Tab.Screen name={STRINGS.LOGS_TAB} component={LogsScreen} />
-            </Tab.Navigator>
-        </NavigationContainer>
+                    return (
+                        <Ionicons
+                            name={iconName}
+                            size={layout.icon.lg}
+                            color={color}
+                        />
+                    );
+                },
+            })}
+        >
+            <Tab.Screen name={STRINGS.USERS_TAB} component={UsersScreen} />
+            <Tab.Screen name={STRINGS.CHARTS_TAB} component={ChartsScreen} />
+            <Tab.Screen name={STRINGS.LOGS_TAB} component={LogsScreen} />
+        </Tab.Navigator>
     );
 }
 

@@ -3,7 +3,9 @@ import {
     View,
     ScrollView
 } from 'react-native';
-import { CustomButton, LogForm } from '../../components';
+import CustomButton from '../../components/CustomButton';
+import LogForm from '../../components/LogForm';
+import CustomCard from '../../components/CustomCard';
 import {
     colors,
     screenStyles,
@@ -11,7 +13,6 @@ import {
     commonStyles,
     commonPatterns,
 } from '../../importing-tokens';
-import { CustomCard } from '../../components';
 
 export default function LogsHistoryScreen() {
 

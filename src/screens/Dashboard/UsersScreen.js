@@ -7,7 +7,13 @@ import {
     StatusBar,
     SafeAreaView
 } from 'react-native';
-import { CustomInput, CustomAppbar, CustomDropdown, CustomButton, CustomOverlay, CustomCard, Header } from '../../components';
+import CustomInput from '../../components/CustomInput';
+import CustomAppbar from '../../components/CustomAppbar';
+import CustomDropdown from '../../components/CustomDropdown';
+import CustomButton from '../../components/CustomButton';
+import CustomOverlay from '../../components/CustomOverlay';
+import CustomCard from '../../components/CustomCard';
+import Header from '../../components/Header';
 import {
     colors,
     screenStyles,
