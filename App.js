@@ -19,6 +19,6 @@ export default function App() {
   // return(<ForgotPasswordScreen/>)
   // return(<OnboardingScreen/>)
   // return(<LoginScreen/>)
-   return (<EditLogsScreen/>)
+  // return (<EditLogsScreen/>)
   return(<BottomNavi/>);
 }

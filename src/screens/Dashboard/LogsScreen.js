@@ -15,10 +15,11 @@ import {
     commonStyles,
     textColors,
 } from '../../importing-tokens';
+import SubmitLogsScreen from "../Sprint Log/SubmitLogsScreen";
+import LogsHistoryScreen from "../Sprint Log/LogsHistoryScreen";
 
 export default function LogsScreen() {
     const [activeButton, setActiveButton] = useState('send');
-    const [isOverlayVisible, setOverlayVisible] = React.useState(false);
 
     // This is the main render function for the LogsScreen component
     return (
@@ -45,27 +46,8 @@ export default function LogsScreen() {
                         onPress={() => setActiveButton('history')}
                     />
                 </View>
-                <LogForm showSprintInfo={true} isEditMode={false} />
-                <View
-                    style={screenStyles.CreateUserBtnContainer}
-                >
-                    <CustomButton
-                        title={STRINGS.SUBMIT_LOG_LABEL}
-                        textStyle={commonStyles.labelStyle}
-                        style={screenStyles.CreateUserBtns}
-                        backgroundColor={colors.primary}
-                        onPress={() => setOverlayVisible(true)}
-                    />
-                </View>
-                <CustomOverlay
-                        visible={isOverlayVisible}
-                        onClose={() => setOverlayVisible(false)}
-                        headerTitle={STRINGS.SUCCESS_LOG_SUBMIT_TITLE}
-                        headerTitleStyle={{color: colors.success}}
-                        button1Title={STRINGS.CONTINUE_LABEL}
-                        button1OnPress={() => setOverlayVisible(false)}
-                >
-                </CustomOverlay>
+                {activeButton === 'send' && <SubmitLogsScreen />}
+                {activeButton === 'history' && <LogsHistoryScreen />}
             </KeyboardAvoidingView>
         </View>
     );
