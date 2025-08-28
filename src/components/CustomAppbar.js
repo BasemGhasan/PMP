@@ -1,13 +1,15 @@
 import React from "react";
 import { TouchableOpacity, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+
+import { useNavigation } from '@react-navigation/native'; 
 import { 
     colors, 
     layout, 
-    componentStyles 
+    componentStyles,
+    STRINGS
 } from '../importing-tokens';
 
-// This is a reusable appbar component
 const CustomAppbar = ({
     title,
     backIcon,
@@ -21,10 +23,10 @@ const CustomAppbar = ({
     backIconColor,
     notificationIconColor,
     profileIconColor,
-    onPressBack,
     onPressNotification,
-    onPressProfile,
 }) => {
+    const navigation = useNavigation(); 
+
     return (
     <View style={[componentStyles.appbarContainer, style]}>
         {/* Left sideof the appbar: Back icon and title */}
@@ -32,7 +34,7 @@ const CustomAppbar = ({
         {backIcon && (
             <TouchableOpacity 
             style={componentStyles.appbarBackButton}
-            onPress={onPressBack}
+            onPress={()=> navigation.goBack()}
             >
             <Ionicons 
                 name={backIcon} 
@@ -65,7 +67,7 @@ const CustomAppbar = ({
         {profileIcon && (
             <TouchableOpacity 
             style={componentStyles.appbarBackButton}
-            onPress={onPressProfile}
+            onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_PROFILE)}
             >
             <Ionicons 
                 name={profileIcon} 

@@ -18,7 +18,7 @@ import {
 } from '../../importing-tokens';
 import { Ionicons } from "@expo/vector-icons";
 
-export default function CreateUserScreen() {
+export default function CreateUserScreen({navigation}) {
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
 
     // State for dropdown

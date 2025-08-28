@@ -25,7 +25,7 @@ import {
 } from '../../importing-tokens';
 import { Ionicons } from "@expo/vector-icons";
 
-export default function EditUserScreen() {
+export default function EditUserScreen({navigation}) {
     return (
         <View style={commonPatterns.screenContainer}>
             <StatusBar
@@ -57,6 +57,7 @@ export default function EditUserScreen() {
                         textStyle={commonStyles.labelStyle}
                         style={screenStyles.CreateUserBtns}
                         backgroundColor={colors.primary}
+                        onPress={()=> navigation.navigate(STRINGS.SCREEN_CREATE_USER)}
                     />
                 </View>
                 <ScrollView
@@ -71,21 +72,25 @@ export default function EditUserScreen() {
                             title={STRINGS.User1Name}
                             subtitle={STRINGS.User1Email}
                             icon="chevron-forward"
+                            onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_USER)}
                         />
                         <CustomCard
                             title={STRINGS.User2Name}
                             subtitle={STRINGS.User2Email}
                             icon="chevron-forward"
+                            onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_USER)}
                         />
                         <CustomCard
                             title={STRINGS.User3Name}
                             subtitle={STRINGS.User3Email}
                             icon="chevron-forward"
+                            onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_USER)}
                         />
                         <CustomCard
                             title={STRINGS.User4Name}
                             subtitle={STRINGS.User4Email}
                             icon="chevron-forward"
+                            onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_USER)}
                         />
                     </View>
                 </ScrollView>

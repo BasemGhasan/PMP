@@ -189,4 +189,14 @@ export const STRINGS = {
     ENGAGEMENT_CHART: "Overall Engagement",
     QUALITY_CHART: "Overall Quality",
     COMPLAINCE_CHART: "Overall Compliance",
+
+    // Screen Names 
+    SCREEN_LOGIN: 'Login',
+    SCREEN_FORGOT_PASSWORD: 'ForgotPassword',
+    SCREEN_ONBOARDING: 'Onboarding',
+    SCREEN_MAIN: 'Main',
+    SCREEN_EDIT_PROFILE: 'EditProfile',
+    SCREEN_CREATE_USER: 'CreateUser',
+    SCREEN_EDIT_USER: 'EditUser',
+    SCREEN_EDIT_LOG: 'EditLog'
 }

@@ -11,7 +11,7 @@ import { Header, CustomInput, CustomButton, CustomLink } from '../../components'
 import { screenStyles, commonPatterns, STRINGS } from '../../importing-tokens';
 import { logoPlaceholder } from '../../importing-tokens/assets';
 
-export default function LoginScreen() {
+export default function LoginScreen({navigation}) {
     return (
         <KeyboardAvoidingView 
             style={commonPatterns.screenContainer} 
@@ -52,7 +52,11 @@ export default function LoginScreen() {
                     </View>
                 </View>
                 <View style={screenStyles.loginButtonContainer}>
-                    <CustomButton title={STRINGS.LOGIN_BUTTON} style={commonPatterns.standardButton}/>
+                    <CustomButton 
+                        title={STRINGS.LOGIN_BUTTON} 
+                        style={commonPatterns.standardButton}
+                        onPress={()=> navigation.navigate('Main')}
+                    />
                 </View>
             </ScrollView>
         </KeyboardAvoidingView>

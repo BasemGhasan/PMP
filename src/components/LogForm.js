@@ -36,7 +36,7 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
             {/* Sprint Info Section */}
             {showSprintInfo && (
                 <View style={[commonStyles.flexRowSpaceBetween, commonStyles.card, screenStyles.logsSprintInfo]}>
-                    <Header 
+                    <Header
                         style={commonPatterns.transparentSection}
                         title={STRINGS.CURRENT_SPRINT_LABEL}
                         titleStyle={commonStyles.labelStyle}
@@ -59,7 +59,7 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
                 style={screenStyles.logsDropdowns}
             />
             {/* Section 1 */}
-            <View 
+            <View
                 style={commonStyles.card}
             >
                 <Header
@@ -68,7 +68,7 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
                     titleStyle={[commonStyles.labelStyle, commonStyles.logSectionHeader]}
                 />
                 {/*1.1 Section*/}
-                <Header 
+                <Header
                     style={commonPatterns.transparentSection}
                     title={STRINGS.SECTION11}
                     titleStyle={commonStyles.labelStyle}
@@ -89,7 +89,7 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
                     value={initialValues.comment11 || ''}
                 />
                 {/*1.2 Section*/}
-                <Header 
+                <Header
                     style={commonPatterns.transparentSection}
                     title={STRINGS.SECTION12}
                     titleStyle={commonStyles.labelStyle}
@@ -110,7 +110,7 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
                     value={initialValues.comment12 || ''}
                 />
                 {/*1.4 Section*/}
-                <Header 
+                <Header
                     style={commonPatterns.transparentSection}
                     title={STRINGS.SECTION13}
                     titleStyle={commonStyles.labelStyle}
@@ -131,7 +131,7 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
                     value={initialValues.comment13 || ''}
                 />
                 {/*1.4 Section*/}
-                <Header 
+                <Header
                     style={commonPatterns.transparentSection}
                     title={STRINGS.SECTION14}
                     titleStyle={commonStyles.labelStyle}
@@ -154,14 +154,14 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
                 {/* Score and Percentage Section */}
                 <View style={commonStyles.flexRowSpaceBetween}>
                     <View style={[commonStyles.card, screenStyles.logsPercentage]}>
-                        <Header 
+                        <Header
                             style={commonPatterns.transparentSection}
                             title={STRINGS.SCORE1}
                             titleStyle={commonStyles.subtitle}
                         />
                     </View>
                     <View style={[commonStyles.card, screenStyles.logsPercentage]}>
-                        <Header 
+                        <Header
                             style={commonPatterns.transparentSection}
                             title={STRINGS.PERCENTAGE1}
                             titleStyle={commonStyles.subtitle}
@@ -170,7 +170,7 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
                 </View>
             </View>
             {/* Section 2 */}
-            <View 
+            <View
                 style={commonStyles.card}
             >
                 <Header
@@ -179,7 +179,7 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
                     titleStyle={[commonStyles.labelStyle, commonStyles.logSectionHeader]}
                 />
                 {/*2.1 Section*/}
-                <Header 
+                <Header
                     style={commonPatterns.transparentSection}
                     title={STRINGS.SECTION21}
                     titleStyle={commonStyles.labelStyle}
@@ -200,7 +200,7 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
                     value={initialValues.comment21 || ''}
                 />
                 {/* 2.2 Section */}
-                <Header 
+                <Header
                     style={commonPatterns.transparentSection}
                     title={STRINGS.SECTION22}
                     titleStyle={commonStyles.labelStyle}
@@ -215,30 +215,30 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
                     style={screenStyles.logsDropdowns}
                 />
                 <CustomInput
-                   label={STRINGS.COMMENTS_TITLE}
-                   placeholder={isEditMode ? '' : STRINGS.COMMENTS_PLACEHOLDER}
-                   style={screenStyles.paddingVertical}
-                   value={initialValues.comment22 || ''}
+                    label={STRINGS.COMMENTS_TITLE}
+                    placeholder={isEditMode ? '' : STRINGS.COMMENTS_PLACEHOLDER}
+                    style={screenStyles.paddingVertical}
+                    value={initialValues.comment22 || ''}
                 />
                 <View style={commonStyles.flexRowSpaceBetween}>
                     <View style={[commonStyles.card, screenStyles.logsPercentage]}>
-                        <Header 
-                        style={commonPatterns.transparentSection}
-                        title={STRINGS.SCORE2}
-                        titleStyle={commonStyles.subtitle}
+                        <Header
+                            style={commonPatterns.transparentSection}
+                            title={STRINGS.SCORE2}
+                            titleStyle={commonStyles.subtitle}
                         />
                     </View>
                     <View style={[commonStyles.card, screenStyles.logsPercentage]}>
-                        <Header 
-                        style={commonPatterns.transparentSection}
-                        title={STRINGS.PERCENTAGE2}
-                        titleStyle={commonStyles.subtitle}
+                        <Header
+                            style={commonPatterns.transparentSection}
+                            title={STRINGS.PERCENTAGE2}
+                            titleStyle={commonStyles.subtitle}
                         />
                     </View>
                 </View>
             </View>
             {/*Section 3*/}
-            <View 
+            <View
                 style={commonStyles.card}
             >
                 <Header
@@ -247,7 +247,7 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
                     titleStyle={[commonStyles.labelStyle, commonStyles.logSectionHeader]}
                 />
                 {/*3.1 Section*/}
-                <Header 
+                <Header
                     style={commonPatterns.transparentSection}
                     title={STRINGS.SECTION31}
                     titleStyle={commonStyles.labelStyle}
@@ -268,7 +268,7 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
                     value={initialValues.comment31 || ''}
                 />
                 {/* 3.2 Section */}
-                <Header 
+                <Header
                     style={commonPatterns.transparentSection}
                     title={STRINGS.SECTION32}
                     titleStyle={commonStyles.labelStyle}
@@ -283,30 +283,30 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
                     style={screenStyles.logsDropdowns}
                 />
                 <CustomInput
-                   label={STRINGS.COMMENTS_TITLE}
-                   placeholder={isEditMode ? '' : STRINGS.COMMENTS_PLACEHOLDER}
-                   style={screenStyles.paddingVertical}
-                   value={initialValues.comment32 || ''}
+                    label={STRINGS.COMMENTS_TITLE}
+                    placeholder={isEditMode ? '' : STRINGS.COMMENTS_PLACEHOLDER}
+                    style={screenStyles.paddingVertical}
+                    value={initialValues.comment32 || ''}
                 />
                 <View style={commonStyles.flexRowSpaceBetween}>
                     <View style={[commonStyles.card, screenStyles.logsPercentage]}>
-                        <Header 
-                        style={commonPatterns.transparentSection}
-                        title={STRINGS.SCORE3}
-                        titleStyle={commonStyles.subtitle}
+                        <Header
+                            style={commonPatterns.transparentSection}
+                            title={STRINGS.SCORE3}
+                            titleStyle={commonStyles.subtitle}
                         />
                     </View>
                     <View style={[commonStyles.card, screenStyles.logsPercentage]}>
-                        <Header 
-                        style={commonPatterns.transparentSection}
-                        title={STRINGS.PERCENTAGE3}
-                        titleStyle={commonStyles.subtitle}
+                        <Header
+                            style={commonPatterns.transparentSection}
+                            title={STRINGS.PERCENTAGE3}
+                            titleStyle={commonStyles.subtitle}
                         />
                     </View>
                 </View>
             </View>
             {/*Section 4*/}
-            <View 
+            <View
                 style={commonStyles.card}
             >
                 <Header
@@ -315,47 +315,47 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
                     titleStyle={[commonStyles.labelStyle, commonStyles.logSectionHeader]}
                 />
                 <CustomInput
-                   label={STRINGS.METRICS_INPUT_TITLE41}
-                   placeholder={isEditMode ? '' : STRINGS.METRICS_INPUT_PLACEHOLDER41}
-                   style={screenStyles.paddingVertical}
-                   value={initialValues.metric41 || ''}
+                    label={STRINGS.METRICS_INPUT_TITLE41}
+                    placeholder={isEditMode ? '' : STRINGS.METRICS_INPUT_PLACEHOLDER41}
+                    style={screenStyles.paddingVertical}
+                    value={initialValues.metric41 || ''}
                 />
                 <CustomInput
-                   label={STRINGS.METRICS_INPUT_TITLE42}
-                   placeholder={isEditMode ? '' : STRINGS.METRICS_INPUT_PLACEHOLDER42}
-                   style={screenStyles.paddingVertical}
-                   value={initialValues.metric42 || ''}
+                    label={STRINGS.METRICS_INPUT_TITLE42}
+                    placeholder={isEditMode ? '' : STRINGS.METRICS_INPUT_PLACEHOLDER42}
+                    style={screenStyles.paddingVertical}
+                    value={initialValues.metric42 || ''}
                 />
                 <CustomInput
-                   label={STRINGS.METRICS_INPUT_TITLE43}
-                   placeholder={isEditMode ? '' : STRINGS.METRICS_INPUT_PLACEHOLDER43}
-                   style={screenStyles.paddingVertical}
-                   value={initialValues.metric43 || ''}
+                    label={STRINGS.METRICS_INPUT_TITLE43}
+                    placeholder={isEditMode ? '' : STRINGS.METRICS_INPUT_PLACEHOLDER43}
+                    style={screenStyles.paddingVertical}
+                    value={initialValues.metric43 || ''}
                 />
             </View>
             {isEditMode && (
-                <CustomLink 
-                    text={STRINGS.DELETE_LINK} 
-                    icon='trash-outline' 
+                <CustomLink
+                    text={STRINGS.DELETE_LINK}
+                    icon='trash-outline'
                     style={screenStyles.deleteContainer}
                     textStyle={screenStyles.logoutTxt}
                     iconSize={layout.icon.lg}
                     onPress={() => setDeleteOverlayVisible(true)}
                 />
             )}
-                <CustomOverlay
-                    visible={isDeleteOverlayVisible}
-                    onClose={() => setDeleteOverlayVisible(false)}
-                    headerTitle={STRINGS.OVERLAY_DELETE_LOG_TITLE}
-                    headerTitleStyle={{ color: colors.darkText }}
-                    buttonsContainerStyle={{ flexDirection: 'column' }}
-                    button1Title={STRINGS.OVERLAY_DELETE_BUTTON}
-                    button1OnPress={() => setDeleteOverlayVisible(false)}
-                    button2Title={STRINGS.OVERLAY_CANCEL_BUTTON}
-                    button2OnPress={() => setDeleteOverlayVisible(false)}
-                    button2Style={{ backgroundColor: colors.white}}
-                    button2TextStyle={{ color: colors.darkText }}
-                />
+            <CustomOverlay
+                visible={isDeleteOverlayVisible}
+                onClose={() => setDeleteOverlayVisible(false)}
+                headerTitle={STRINGS.OVERLAY_DELETE_LOG_TITLE}
+                headerTitleStyle={{ color: colors.darkText }}
+                buttonsContainerStyle={{ flexDirection: 'column' }}
+                button1Title={STRINGS.OVERLAY_DELETE_BUTTON}
+                button1OnPress={() => setDeleteOverlayVisible(false)}
+                button2Title={STRINGS.OVERLAY_CANCEL_BUTTON}
+                button2OnPress={() => setDeleteOverlayVisible(false)}
+                button2Style={{ backgroundColor: colors.white }}
+                button2TextStyle={{ color: colors.darkText }}
+            />
         </ScrollView>
     );
 };

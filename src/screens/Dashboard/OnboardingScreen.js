@@ -42,6 +42,7 @@ export default function OnboardingScreen({ navigation }) {
                     <CustomButton
                         style={screenStyles.onboardingStartButton}
                         title={STRINGS.GET_STARTED_BUTTON}
+                        onPress={()=> navigation.navigate(STRINGS.SCREEN_LOGIN)}
                     />
                 </View>
             </View>

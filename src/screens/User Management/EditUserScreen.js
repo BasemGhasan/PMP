@@ -19,7 +19,7 @@ import {
 } from '../../importing-tokens';
 import { Ionicons } from "@expo/vector-icons";
 
-export default function EditUserScreen() {
+export default function EditUserScreen({navigation}) {
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
 

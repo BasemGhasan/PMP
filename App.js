@@ -2,6 +2,8 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 
+import { STRINGS } from './src/text/strings';
+
 import LoginScreen from './src/screens/Authentication/LoginScreen';
 import ForgotPasswordScreen from './src/screens/Authentication/ForgotPasswordScreen';
 import OnboardingScreen from './src/screens/Dashboard/OnboardingScreen';
@@ -17,19 +19,19 @@ export default function App() {
   return (
     <NavigationContainer>
       <Stack.Navigator 
-        initialRouteName="Onboarding"
+        initialRouteName={STRINGS.SCREEN_ONBOARDING}
         screenOptions={{
           headerShown: false
         }}
       >
-        <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
-        <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-        <Stack.Screen name="Main" component={BottomNavi} />
-        <Stack.Screen name="EditProfile" component={EditProfileScreen} />
-        <Stack.Screen name="CreateUser" component={CreateUserScreen} />
-        <Stack.Screen name="EditUser" component={EditUserScreen} />
-        <Stack.Screen name="EditLog" component={EditLogsScreen} />
+        <Stack.Screen name={STRINGS.SCREEN_LOGIN} component={LoginScreen} />
+        <Stack.Screen name={STRINGS.SCREEN_FORGOT_PASSWORD} component={ForgotPasswordScreen} />
+        <Stack.Screen name={STRINGS.SCREEN_ONBOARDING} component={OnboardingScreen} />
+        <Stack.Screen name={STRINGS.SCREEN_MAIN} component={BottomNavi} />
+        <Stack.Screen name={STRINGS.SCREEN_EDIT_PROFILE} component={EditProfileScreen} />
+        <Stack.Screen name={STRINGS.SCREEN_CREATE_USER} component={CreateUserScreen} />
+        <Stack.Screen name={STRINGS.SCREEN_EDIT_USER} component={EditUserScreen} />
+        <Stack.Screen name={STRINGS.SCREEN_EDIT_LOG} component={EditLogsScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
