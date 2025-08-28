@@ -6,7 +6,7 @@ import {
     StatusBar,
     SafeAreaView
 } from 'react-native';
-import { CustomButton, CustomAppbar, LogForm } from '../../components';
+import { CustomButton, CustomAppbar, LogForm, CustomOverlay } from '../../components';
 import {
     colors,
     screenStyles,
@@ -16,7 +16,7 @@ import {
 } from '../../importing-tokens';
 
 export default function EditLogsScreen() {
-    const [activeButton, setActiveButton] = useState('send');
+    const [isOverlayVisible, setOverlayVisible] = React.useState(false);
 
     // This is the main render function for the EditLogsScreen component
     return (
@@ -44,6 +44,7 @@ export default function EditLogsScreen() {
                         textStyle={commonStyles.labelStyle}
                         style={screenStyles.CreateUserBtns}
                         backgroundColor={colors.primary}
+                        onPress={() => setOverlayVisible(true)}
                     />
                     <CustomButton
                         title={STRINGS.OVERLAY_CANCEL_BUTTON}
@@ -53,6 +54,14 @@ export default function EditLogsScreen() {
                         textColor={colors.darkText}
                     />
                 </View>
+                <CustomOverlay
+                    visible={isOverlayVisible}
+                    onClose={() => setOverlayVisible(false)}
+                    headerTitle={STRINGS.SUCCESS_LOG_UPDATE_TITLE}
+                    headerTitleStyle={{color: colors.success}}
+                    button1Title={STRINGS.CONTINUE_LABEL}
+                    button1OnPress={() => setOverlayVisible(false)}
+                />
             </KeyboardAvoidingView>
         </View>
     );

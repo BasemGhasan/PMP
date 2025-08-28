@@ -1,18 +1,20 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
-import { CustomInput, CustomDropdown, Header, CustomLink } from './';
+import { CustomInput, CustomDropdown, Header, CustomLink, CustomOverlay } from './';
 import {
     screenStyles,
     commonPatterns,
     STRINGS,
     componentStyles,
     commonStyles,
-    layout
+    layout,
+    colors
 } from '../importing-tokens';
 
 const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = false }) => {
     // State for dropdown
     const [selectedOption, setSelectedOption] = React.useState(initialValues.selectedOption || "");
+    const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
 
     // User dropdown options
     const userOptions = [
@@ -301,7 +303,7 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
             </View>
             {/*Section 4*/}
             <View 
-                style={commonStyles.card}
+                style={[commonStyles.card, isEditMode ? '' : screenStyles.LogsSection4]}
             >
                 <Header
                     style={commonPatterns.transparentSection}
@@ -337,6 +339,19 @@ const LogForm = ({ initialValues = {}, showSprintInfo = false, isEditMode = fals
                     onPress={() => setDeleteOverlayVisible(true)}
                 />
             )}
+                <CustomOverlay
+                    visible={isDeleteOverlayVisible}
+                    onClose={() => setDeleteOverlayVisible(false)}
+                    headerTitle={STRINGS.OVERLAY_DELETE_LOG_TITLE}
+                    headerTitleStyle={{ color: colors.darkText }}
+                    buttonsContainerStyle={{ flexDirection: 'column' }}
+                    button1Title={STRINGS.OVERLAY_DELETE_BUTTON}
+                    button1OnPress={() => setDeleteOverlayVisible(false)}
+                    button2Title={STRINGS.OVERLAY_CANCEL_BUTTON}
+                    button2OnPress={() => setDeleteOverlayVisible(false)}
+                    button2Style={{ backgroundColor: colors.white}}
+                    button2TextStyle={{ color: colors.darkText }}
+                />
         </ScrollView>
     );
 };

@@ -9,6 +9,7 @@ import {
     screenStyles,
     STRINGS,
     commonStyles,
+    commonPatterns,
 } from '../../importing-tokens';
 import { CustomCard } from '../../components';
 
@@ -16,7 +17,7 @@ export default function LogsHistoryScreen() {
 
     // This is the main render function for the LogsHistoryScreen component
     return (
-        <View>
+        <View style={commonPatterns.screenContainer}>
             <ScrollView
                 contentContainerStyle={screenStyles.editProfileScrollContainer}
                 showsVerticalScrollIndicator={true}

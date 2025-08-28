@@ -355,4 +355,7 @@ export const screenStyles = StyleSheet.create({
         borderWidth: borders.width.base,
         borderColor: colors.gray[400],
     },
+    LogsSection4: {
+        marginBottom: spacing.logo_pct,
+    },
 });
