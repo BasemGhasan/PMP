@@ -77,12 +77,11 @@ export default function ForgotPasswordScreen() {
                     <CustomOverlay
                         visible={isOverlayVisible}
                         onClose={() => setOverlayVisible(false)}
-                        headerTitle={STRINGS.OVERLAY_SUCCESS_TITLE}
-                        headerTitleStyle={{ color: colors.success }}
+                        headerTitle={STRINGS.EMAIL_SENT_TITLE}
                         button1Title={STRINGS.OVERLAY_OK_BUTTON}
                         button1OnPress={() => setOverlayVisible(false)}
                     >
-                        <Text>{STRINGS.OVERLAY_SUCCESS_BODY}</Text>
+                        <Text>{STRINGS.VERIFIED_EMAIL}</Text>
                     </CustomOverlay>
                 </ScrollView>
             </KeyboardAvoidingView>
