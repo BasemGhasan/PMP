@@ -8,6 +8,8 @@ import {
     componentStyles 
 } from '../importing-tokens';
 
+import { Text as RNText } from 'react-native';
+
 const CustomInput = ({
   label,
   value,
@@ -21,6 +23,8 @@ const CustomInput = ({
   eyeIconColor = colors.primary,
   touched,
   error,
+  isRequired,
+  isOptional,
   ...props
 }) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -32,7 +36,11 @@ const CustomInput = ({
   return (
     <View style={commonStyles.inputContainer}>
       {label ? (
-        <Text style={[commonStyles.labelStyle, labelStyle]}>{label}</Text>
+        <Text style={[commonStyles.labelStyle, labelStyle]}>
+          {label}
+          {isRequired && <RNText style={{ color: 'red' }}> *</RNText>}
+          {isOptional && <RNText style={{ fontStyle: 'italic' }}> (optional)</RNText>}
+        </Text>
       ) : null}
       <View style={[commonStyles.flexRowCenter, style]}>
         <TextInput

@@ -12,6 +12,8 @@ import {
     componentStyles 
 } from '../importing-tokens';
 
+import { Text as RNText } from 'react-native';
+
 const CustomDropdown = ({
     label,
     value,
@@ -19,6 +21,9 @@ const CustomDropdown = ({
     options = [],
     placeholder,
     style,
+    touched,
+    error,
+    isRequired,
 }) => {
     const [isVisible, setIsVisible] = useState(false);
 
@@ -32,7 +37,10 @@ const CustomDropdown = ({
 
     return (
         <View style={[componentStyles.dropdownContainer, style]}>
-            <Text style={commonStyles.labelStyle}>{label}</Text>
+            <Text style={commonStyles.labelStyle}>
+                {label}
+                {isRequired && <RNText style={{ color: 'red' }}> *</RNText>}
+            </Text>
 
             <TouchableOpacity
                 style={componentStyles.dropdown}
@@ -48,6 +56,8 @@ const CustomDropdown = ({
                 </Text>
                 <Ionicons name="chevron-down-outline"/>
             </TouchableOpacity>
+
+            {touched && error && <Text style={commonStyles.errorText}>{error}</Text>}
 
             <Modal visible={isVisible} transparent animationType="fade">
                 <TouchableOpacity

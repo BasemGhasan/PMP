@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import {
     View,
     KeyboardAvoidingView,
@@ -14,11 +14,57 @@ import {
     STRINGS,
     commonStyles,
 } from '../../importing-tokens';
+import useAuthForm from "../../forms/useAuthForm";
+import * as Yup from "yup";
 
 export default function EditLogsScreen() {
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
 
-    // This is the main render function for the EditLogsScreen component
+    const validationSchema = Yup.object().shape({
+        teamMember: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        compliance_prCreation: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        compliance_prNotification: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        compliance_ticketCreation: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        compliance_ticketDayEndUpdate: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        quality_unitTest: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        quality_freeFormCodeSmells: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        engagement_participation: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        engagement_collaboration: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        metrics_storyCompletion: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        metrics_storyPointCompletion: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        metrics_devPracticeCompletion: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
+    });
+
+    const formik = useAuthForm({
+        initialValues: {
+            teamMember: '',
+            compliance_prCreation: '',
+            notes_prCreation: '',
+            compliance_prNotification: '',
+            notes_prNotification: '',
+            compliance_ticketCreation: '',
+            notes_ticketCreation: '',
+            compliance_ticketDayEndUpdate: '',
+            notes_ticketDayEndUpdate: '',
+            quality_unitTest: '',
+            notes_unitTest: '',
+            quality_freeFormCodeSmells: '',
+            notes_freeFormCodeSmells: '',
+            engagement_participation: '',
+            notes_participation: '',
+            engagement_collaboration: '',
+            notes_collaboration: '',
+            metrics_storyCompletion: '',
+            metrics_storyPointCompletion: '',
+            metrics_devPracticeCompletion: '',
+        },
+        validationSchema: validationSchema,
+        onSubmit: (values) => {
+            console.log(values);
+            setOverlayVisible(true);
+        },
+    });
+
     return (
         <View style={commonPatterns.screenContainer}>
             <StatusBar
@@ -35,7 +81,7 @@ export default function EditLogsScreen() {
                         backIcon="chevron-back-outline"
                     />
                 </View>
-                <LogForm showSprintInfo={false} isEditMode={true} />
+                <LogForm showSprintInfo={false} isEditMode={true} formik={formik} />
                 <View
                     style={screenStyles.CreateUserBtnContainer}
                 >
@@ -44,7 +90,7 @@ export default function EditLogsScreen() {
                         textStyle={commonStyles.labelStyle}
                         style={screenStyles.CreateUserBtns}
                         backgroundColor={colors.primary}
-                        onPress={() => setOverlayVisible(true)}
+                        onPress={formik.handleSubmit}
                     />
                     <CustomButton
                         title={STRINGS.OVERLAY_CANCEL_BUTTON}

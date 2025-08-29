@@ -18,6 +18,7 @@ export const STRINGS = {
     EMAIL_REQUIRED_MESSAGE: "Email is required.",
     PASSWORD_MIN_LENGTH_MESSAGE: "Password must be at least 8 characters.",
     PASSWORD_REQUIRED_MESSAGE: "Password is required.",
+    FIELD_REQUIRED_MESSAGE: "This field is required.",
     
     // Onboarding Screen
     ONBOARDING_TITLE: "Welcome aboard! Let's make your journey simple, fast, and enjoyable.",
@@ -69,8 +70,10 @@ export const STRINGS = {
     ENTER_FULL_NAME_PLACEHOLDER: "Enter Full Name",
     ROLE_LABEL: "Role",
     ROLE_DROPDOWN_PLACEHOLDER: "Select Role",
+    ROLE_REQUIRED_MESSAGE: "Role is required.",
     TEAM_LABEL: "Team Assignment",
     TEAM_DROPDOWN_PLACEHOLDER: "Select Team",
+    TEAM_REQUIRED_MESSAGE: "Team is required.",
     SUCCESS_CREATION_TITLE: "User Was Created Successfully!",
     CONTINUE_LABEL: "Continue",
 
@@ -205,5 +208,8 @@ export const STRINGS = {
     SCREEN_EDIT_PROFILE: 'EditProfile',
     SCREEN_CREATE_USER: 'CreateUser',
     SCREEN_EDIT_USER: 'EditUser',
-    SCREEN_EDIT_LOG: 'EditLog'
+    SCREEN_EDIT_LOG: 'EditLog',
+
+    // Log Form Validation
+    METRICS_INPUT_TYPE_ERROR_MESSAGE: 'Must be a number.',
 }

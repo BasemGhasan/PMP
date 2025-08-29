@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import {
     View,
     ScrollView,
@@ -13,32 +13,51 @@ import {
     screenStyles,
     commonPatterns,
     STRINGS,
-    componentStyles,
     commonStyles,
     layout
 } from '../../importing-tokens';
 import { Ionicons } from "@expo/vector-icons";
+import useAuthForm from "../../forms/useAuthForm";
+import * as Yup from "yup";
 
 export default function EditUserScreen({navigation}) {
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
 
-    // State for dropdown
-    const [selectedOption, setSelectedOption] = useState("");
-
-    // User dropdown options
     const userOptions = [
         { label: "Admin", value: "admin" },
         { label: "Manager", value: "manager" },
         { label: "Team Member", value: "team member" },
     ];
 
-    // User dropdown options
     const teamOptions = [
         { label: "TeamA", value: "teamA" },
         { label: "TeamB", value: "teamB" },
         { label: "TeamC", value: "teamC" },
     ];
+
+    const validationSchema = Yup.object().shape({
+        fullName: Yup.string().required(STRINGS.FULL_NAME_REQUIRED_MESSAGE),
+        email: Yup.string().email(STRINGS.INVALID_EMAIL_MESSAGE).required(STRINGS.EMAIL_REQUIRED_MESSAGE),
+        role: Yup.string().required(STRINGS.ROLE_REQUIRED_MESSAGE),
+        team: Yup.string().required(STRINGS.TEAM_REQUIRED_MESSAGE),
+        password: Yup.string().min(8, STRINGS.PASSWORD_MIN_LENGTH_MESSAGE).required(STRINGS.PASSWORD_REQUIRED_MESSAGE),
+    });
+
+    const formik = useAuthForm({
+        initialValues: {
+            fullName: "",
+            email: "",
+            role: "",
+            team: "",
+            password: "",
+        },
+        validationSchema: validationSchema,
+        onSubmit: (values) => {
+            console.log(values);
+            setOverlayVisible(true);
+        },
+    });
 
     return (
         <View style={commonPatterns.screenContainer}>
@@ -75,28 +94,47 @@ export default function EditUserScreen({navigation}) {
                         <CustomInput
                             label={STRINGS.FULL_NAME_LABEL}
                             labelStyle={{ color: colors.darkText }}
+                            onChangeText={formik.handleChange('fullName')}
+                            onBlur={formik.handleBlur('fullName')}
+                            value={formik.values.fullName}
+                            error={formik.errors.fullName}
+                            touched={formik.touched.fullName}
                         />
                         <CustomInput
                             label={STRINGS.EMAIL_LABEL}
                             labelStyle={{ color: colors.darkText }}
+                            onChangeText={formik.handleChange('email')}
+                            onBlur={formik.handleBlur('email')}
+                            value={formik.values.email}
+                            error={formik.errors.email}
+                            touched={formik.touched.email}
                         />
                         <CustomDropdown
                             label={STRINGS.ROLE_LABEL}
-                            value={selectedOption}
-                            onSelect={setSelectedOption}
+                            value={formik.values.role}
+                            onSelect={value => formik.setFieldValue('role', value)}
                             options={userOptions}
                             placeholder={STRINGS.ROLE_DROPDOWN_PLACEHOLDER}
+                            error={formik.errors.role}
+                            touched={formik.touched.role}
                         />
                         <CustomDropdown
                             label={STRINGS.TEAM_LABEL}
-                            value={selectedOption}
-                            onSelect={setSelectedOption}
+                            value={formik.values.team}
+                            onSelect={value => formik.setFieldValue('team', value)}
                             options={teamOptions}
                             placeholder={STRINGS.TEAM_DROPDOWN_PLACEHOLDER}
+                            error={formik.errors.team}
+                            touched={formik.touched.team}
                         />
                         <CustomInput
                             label={STRINGS.PASSWORD_LABEL}
                             showPasswordToggle={true}
+                            onChangeText={formik.handleChange('password')}
+                            onBlur={formik.handleBlur('password')}
+                            value={formik.values.password}
+                            error={formik.errors.password}
+                            touched={formik.touched.password}
                         />
                     </View>
                     <CustomLink 
@@ -138,7 +176,7 @@ export default function EditUserScreen({navigation}) {
                         textStyle={commonStyles.labelStyle}
                         style={screenStyles.CreateUserBtns}
                         backgroundColor={colors.primary}
-                        onPress={() => setOverlayVisible(true)}
+                        onPress={formik.handleSubmit}
                     />
                     <CustomButton
                         title={STRINGS.OVERLAY_CANCEL_BUTTON}
