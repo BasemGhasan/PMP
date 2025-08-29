@@ -14,6 +14,10 @@ export const STRINGS = {
     PASSWORD_PLACEHOLDER: "Enter Your Password",
     LOGIN_BUTTON: "Login",
     FORGOT_PASSWORD_LINK: "Forgot Password?",
+    INVALID_EMAIL_MESSAGE: "Please enter a valid email address.",
+    EMAIL_REQUIRED_MESSAGE: "Email is required.",
+    PASSWORD_MIN_LENGTH_MESSAGE: "Password must be at least 8 characters.",
+    PASSWORD_REQUIRED_MESSAGE: "Password is required.",
     
     // Onboarding Screen
     ONBOARDING_TITLE: "Welcome aboard! Let's make your journey simple, fast, and enjoyable.",

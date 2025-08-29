@@ -111,4 +111,10 @@ export const commonStyles = StyleSheet.create({
         fontWeight: 'bold',
         textDecorationLine: 'underline'
     },
+
+    errorText: {
+        color: colors.error,
+        fontSize: typography.fontSize.sm,
+        marginTop: spacing.xs,
+    },
 });

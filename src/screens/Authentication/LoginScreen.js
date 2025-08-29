@@ -4,19 +4,29 @@ import {
     Image, 
     ScrollView, 
     KeyboardAvoidingView, 
-    Platform 
+    Platform,
+    StatusBar,
 } from 'react-native';
 
 import { Header, CustomInput, CustomButton, CustomLink } from '../../components';
 import { screenStyles, commonPatterns, STRINGS } from '../../importing-tokens';
 import { logoPlaceholder } from '../../importing-tokens/assets';
+import useLoginForm from '../../forms/useLoginForm';
 
 export default function LoginScreen({navigation}) {
+    const formik = useLoginForm({
+        onSubmit: (values) => {
+            console.log(values);
+            navigation.navigate('Main');
+        },
+    });
+
     return (
         <KeyboardAvoidingView 
             style={commonPatterns.screenContainer} 
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
+            <StatusBar barStyle="dark-content" />
             <ScrollView 
                 contentContainerStyle={screenStyles.scrollContainer}
                 showsVerticalScrollIndicator={false}
@@ -37,17 +47,31 @@ export default function LoginScreen({navigation}) {
                     title={STRINGS.LOGIN_TITLE} />
                 </View>
                 <View style={screenStyles.loginFormContainer}>
-                    <CustomInput label={STRINGS.EMAIL_LABEL} placeholder={STRINGS.EMAIL_PLACEHOLDER}/>
+                    <CustomInput 
+                        label={STRINGS.EMAIL_LABEL} 
+                        placeholder={STRINGS.EMAIL_PLACEHOLDER}
+                        onChangeText={formik.handleChange('email')}
+                        onBlur={formik.handleBlur('email')}
+                        value={formik.values.email}
+                        touched={formik.touched.email}
+                        error={formik.errors.email}
+                    />
                     <CustomInput 
                         label={STRINGS.PASSWORD_LABEL} 
                         placeholder={STRINGS.PASSWORD_PLACEHOLDER} 
                         showPasswordToggle={true}
+                        onChangeText={formik.handleChange('password')}
+                        onBlur={formik.handleBlur('password')}
+                        value={formik.values.password}
+                        touched={formik.touched.password}
+                        error={formik.errors.password}
                     />
                     
                     <View style={screenStyles.forgotPasswordContainer}>
                         <CustomLink 
                             text={STRINGS.FORGOT_PASSWORD_LINK} 
                             style={{ alignSelf: 'flex-end' }}
+                            onPress={()=> navigation.navigate(STRINGS.SCREEN_FORGOT_PASSWORD)}
                         />
                     </View>
                 </View>
@@ -55,7 +79,7 @@ export default function LoginScreen({navigation}) {
                     <CustomButton 
                         title={STRINGS.LOGIN_BUTTON} 
                         style={commonPatterns.standardButton}
-                        onPress={()=> navigation.navigate('Main')}
+                        onPress={formik.handleSubmit}
                     />
                 </View>
             </ScrollView>

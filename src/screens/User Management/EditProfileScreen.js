@@ -127,7 +127,10 @@ export default function EditProfileScreen({ navigation }) {
                 headerTitleStyle={{ color: colors.darkText }}
                 buttonsContainerStyle={{ flexDirection: 'column' }}
                 button1Title={STRINGS.OVERLAY_LOGOUT_BUTTON}
-                button1OnPress={() => setLogoutOverlayVisible(false)}
+                button1OnPress={() => {
+                    navigation.navigate(STRINGS.SCREEN_LOGIN);
+                    setLogoutOverlayVisible(false);
+                }}
                 button2Title={STRINGS.OVERLAY_CANCEL_BUTTON}
                 button2OnPress={() => setLogoutOverlayVisible(false)}
                 button2Style={{ backgroundColor: colors.white}}
