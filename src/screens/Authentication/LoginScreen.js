@@ -11,10 +11,23 @@ import {
 import { Header, CustomInput, CustomButton, CustomLink } from '../../components';
 import { screenStyles, commonPatterns, STRINGS } from '../../importing-tokens';
 import { logoPlaceholder } from '../../importing-tokens/assets';
-import useLoginForm from '../../forms/useLoginForm';
+
+import useAuthForm from '../../forms/useAuthForm';
+import * as Yup from 'yup';
 
 export default function LoginScreen({navigation}) {
-    const formik = useLoginForm({
+    const loginValidationSchema = Yup.object().shape({
+        email: Yup.string()
+            .email(STRINGS.INVALID_EMAIL_MESSAGE)
+            .required(STRINGS.EMAIL_REQUIRED_MESSAGE),
+        password: Yup.string()
+            .min(8, STRINGS.PASSWORD_MIN_LENGTH_MESSAGE)
+            .required(STRINGS.PASSWORD_REQUIRED_MESSAGE),
+    });
+
+    const formik = useAuthForm({
+        initialValues: { email: '', password: '' },
+        validationSchema: loginValidationSchema,
         onSubmit: (values) => {
             console.log(values);
             navigation.navigate('Main');
