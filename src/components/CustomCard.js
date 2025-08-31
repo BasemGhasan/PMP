@@ -4,7 +4,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { 
     layout, 
     commonStyles, 
-    componentStyles 
+    componentStyles,
+    opacity
 } from '../importing-tokens';
 
 // This is a reusable card component
@@ -23,11 +24,11 @@ const CustomCard = ({
   <TouchableOpacity
     style={[commonStyles.card, style]}
     onPress={onPress}
-    activeOpacity={0.7}
+    activeOpacity={opacity.active}
   >
     <View style={commonStyles.flexRowSpaceBetween}>
       {/* Left side (title + subtitle) */}
-      <View style={[componentStyles.textContainer, { flex: 1 }]}>
+      <View style={[componentStyles.textContainer, commonStyles.flex1]}>
         <Text style={[componentStyles.cardTitle, titleStyle]}>{title}</Text>
         {subtitle && (
           <Text style={[componentStyles.cardDescription, subtitleStyle]}>{subtitle}</Text>

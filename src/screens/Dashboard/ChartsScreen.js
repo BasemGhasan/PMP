@@ -26,7 +26,7 @@ import {
 import ChartsForm from "../../components/ChartsForm";
 
 export default function ChartsScreen() {
-    const [activeButton, setActiveButton] = useState('member');
+    const [activeButton, setActiveButton] = useState(STRINGS.BUTTON_STATE_MEMBER);
     const [selectedOption, setSelectedOption] = useState("");
 
     const userOptions = [
@@ -50,37 +50,37 @@ export default function ChartsScreen() {
             <StatusBar barStyle="light-content" />
             <SafeAreaView style={screenStyles.safeAreaTop} />
             <CustomAppbar
-                notificationIcon="notifications-outline"
-                profileIcon="person-circle"
+                notificationIcon={STRINGS.ICON_NOTIFICATIONS_OUTLINE}
+                profileIcon={STRINGS.ICON_PERSON_CIRCLE}
             />
                 <View style={[commonStyles.flexRowSpaceBetween, screenStyles.ChartsTopNaviContainer]}>
                     <CustomButton
                         style={screenStyles.chartsTopNavi}
                         title={STRINGS.MEMBER_TITLE}
-                        backgroundColor={activeButton === 'member' ? colors.primary : colors.white}
-                        textColor={activeButton === 'member' ? colors.lightText : colors.darkText}
-                        onPress={() => setActiveButton('member')}
+                        backgroundColor={activeButton === STRINGS.BUTTON_STATE_MEMBER ? colors.primary : colors.white}
+                        textColor={activeButton === STRINGS.BUTTON_STATE_MEMBER ? colors.lightText : colors.darkText}
+                        onPress={() => setActiveButton(STRINGS.BUTTON_STATE_MEMBER)}
                     />
                     <CustomButton
                         style={screenStyles.chartsTopNavi}
                         title={STRINGS.TEAM_TITLE}
-                        backgroundColor={activeButton === 'team' ? colors.primary : colors.white}
-                        textColor={activeButton === 'team' ? colors.lightText : colors.darkText}
-                        onPress={() => setActiveButton('team')}
+                        backgroundColor={activeButton === STRINGS.BUTTON_STATE_TEAM ? colors.primary : colors.white}
+                        textColor={activeButton === STRINGS.BUTTON_STATE_TEAM ? colors.lightText : colors.darkText}
+                        onPress={() => setActiveButton(STRINGS.BUTTON_STATE_TEAM)}
                     />
                 </View>
                 <ScrollView
-                    style={{ flex: 1 }} 
+                    style={commonStyles.flex1}
                     contentContainerStyle={screenStyles.editProfileScrollContainer}
                     showsVerticalScrollIndicator={true}
                     keyboardShouldPersistTaps="handled"
                 >
                     <CustomDropdown
-                        label={activeButton === 'team' ? STRINGS.TEAM_DROPDOWN_TITLE : STRINGS.MEMBER_DROPDOWN_TITLE}
+                        label={activeButton === STRINGS.BUTTON_STATE_TEAM ? STRINGS.TEAM_DROPDOWN_TITLE : STRINGS.MEMBER_DROPDOWN_TITLE}
                         value={selectedOption}
                         onSelect={setSelectedOption}
-                        options={activeButton === 'team' ? teamOptions : userOptions}
-                        placeholder={activeButton === 'team' ? STRINGS.TEAM_DROPDOWN_PLACEHOLDER : STRINGS.TEAM_MEMBER_PLACEHOLDER}
+                        options={activeButton === STRINGS.BUTTON_STATE_TEAM ? teamOptions : userOptions}
+                        placeholder={activeButton === STRINGS.BUTTON_STATE_TEAM ? STRINGS.TEAM_DROPDOWN_PLACEHOLDER : STRINGS.TEAM_MEMBER_PLACEHOLDER}
                         style={screenStyles.logsDropdowns}
                     />
                     <ChartsForm

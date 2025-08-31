@@ -9,7 +9,8 @@ import {
 } from "react-native";
 import { 
     commonStyles, 
-    componentStyles 
+    componentStyles,
+    STRINGS
 } from '../importing-tokens';
 
 import { Text as RNText } from 'react-native';
@@ -39,7 +40,7 @@ const CustomDropdown = ({
         <View style={[componentStyles.dropdownContainer, style]}>
             <Text style={commonStyles.labelStyle}>
                 {label}
-                {isRequired && <RNText style={{ color: 'red' }}> *</RNText>}
+                {isRequired && <RNText style={componentStyles.errorColor}> *</RNText>}
             </Text>
 
             <TouchableOpacity
@@ -54,7 +55,7 @@ const CustomDropdown = ({
                 >
                     {displayText}
                 </Text>
-                <Ionicons name="chevron-down-outline"/>
+                <Ionicons name={STRINGS.ICON_CHEVRON_DOWN_OUTLINE}/>
             </TouchableOpacity>
 
             {touched && error && <Text style={commonStyles.errorText}>{error}</Text>}

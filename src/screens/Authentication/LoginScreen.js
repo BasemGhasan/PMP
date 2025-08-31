@@ -17,20 +17,20 @@ import * as Yup from 'yup';
 
 export default function LoginScreen({navigation}) {
     const loginValidationSchema = Yup.object().shape({
-        email: Yup.string()
+        [STRINGS.FIELD_EMAIL]: Yup.string()
             .email(STRINGS.INVALID_EMAIL_MESSAGE)
             .required(STRINGS.EMAIL_REQUIRED_MESSAGE),
-        password: Yup.string()
+        [STRINGS.FIELD_PASSWORD]: Yup.string()
             .min(8, STRINGS.PASSWORD_MIN_LENGTH_MESSAGE)
             .required(STRINGS.PASSWORD_REQUIRED_MESSAGE),
     });
 
     const formik = useAuthForm({
-        initialValues: { email: '', password: '' },
+        initialValues: { [STRINGS.FIELD_EMAIL]: '', [STRINGS.FIELD_PASSWORD]: '' },
         validationSchema: loginValidationSchema,
         onSubmit: (values) => {
             console.log(values);
-            navigation.navigate('Main');
+            navigation.navigate(STRINGS.SCREEN_MAIN);
         },
     });
 
@@ -63,27 +63,27 @@ export default function LoginScreen({navigation}) {
                     <CustomInput 
                         label={STRINGS.EMAIL_LABEL} 
                         placeholder={STRINGS.EMAIL_PLACEHOLDER}
-                        onChangeText={formik.handleChange('email')}
-                        onBlur={formik.handleBlur('email')}
-                        value={formik.values.email}
-                        touched={formik.touched.email}
-                        error={formik.errors.email}
+                        onChangeText={formik.handleChange(STRINGS.FIELD_EMAIL)}
+                        onBlur={formik.handleBlur(STRINGS.FIELD_EMAIL)}
+                        value={formik.values[STRINGS.FIELD_EMAIL]}
+                        touched={formik.touched[STRINGS.FIELD_EMAIL]}
+                        error={formik.errors[STRINGS.FIELD_EMAIL]}
                     />
                     <CustomInput 
                         label={STRINGS.PASSWORD_LABEL} 
                         placeholder={STRINGS.PASSWORD_PLACEHOLDER} 
                         showPasswordToggle={true}
-                        onChangeText={formik.handleChange('password')}
-                        onBlur={formik.handleBlur('password')}
-                        value={formik.values.password}
-                        touched={formik.touched.password}
-                        error={formik.errors.password}
+                        onChangeText={formik.handleChange(STRINGS.FIELD_PASSWORD)}
+                        onBlur={formik.handleBlur(STRINGS.FIELD_PASSWORD)}
+                        value={formik.values[STRINGS.FIELD_PASSWORD]}
+                        touched={formik.touched[STRINGS.FIELD_PASSWORD]}
+                        error={formik.errors[STRINGS.FIELD_PASSWORD]}
                     />
                     
                     <View style={screenStyles.forgotPasswordContainer}>
                         <CustomLink 
                             text={STRINGS.FORGOT_PASSWORD_LINK} 
-                            style={{ alignSelf: 'flex-end' }}
+                            style={commonPatterns.alignEnd}
                             onPress={()=> navigation.navigate(STRINGS.SCREEN_FORGOT_PASSWORD)}
                         />
                     </View>

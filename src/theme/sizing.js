@@ -155,3 +155,8 @@ export const shadows = {
         dark: 0.25,       // shadowOpacity: 0.25 (prominent shadows)
     }
 };
+
+export const opacity = {
+    active: 0.7,
+    active_strong: 0.8,
+};

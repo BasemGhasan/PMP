@@ -31,8 +31,8 @@ const CustomButton = ({
       style={containerStyle} 
       onPress={onPress}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-        {icon ? <View style={{ marginRight: 6 }}>{icon}</View> : null}
+      <View style={componentStyles.buttonContentContainer}>
+        {icon ? <View style={componentStyles.iconMargin}>{icon}</View> : null}
         <Text style={combinedTextStyle}>
           {title}
         </Text>

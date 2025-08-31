@@ -5,7 +5,8 @@ import {
     colors, 
     layout, 
     commonStyles, 
-    componentStyles 
+    componentStyles,
+    STRINGS
 } from '../importing-tokens';
 
 import { Text as RNText } from 'react-native';
@@ -38,8 +39,8 @@ const CustomInput = ({
       {label ? (
         <Text style={[commonStyles.labelStyle, labelStyle]}>
           {label}
-          {isRequired && <RNText style={{ color: 'red' }}> *</RNText>}
-          {isOptional && <RNText style={{ fontStyle: 'italic' }}> (optional)</RNText>}
+          {isRequired && <RNText style={componentStyles.errorColor}> *</RNText>}
+          {isOptional && <RNText style={componentStyles.optionalText}> (optional)</RNText>}
         </Text>
       ) : null}
       <View style={[commonStyles.flexRowCenter, style]}>
@@ -58,7 +59,7 @@ const CustomInput = ({
             onPress={togglePasswordVisibility}
           >
             <Ionicons
-              name={isPasswordVisible ? "eye-off" : "eye"}
+              name={isPasswordVisible ? STRINGS.ICON_EYE_OFF : STRINGS.ICON_EYE}
               size={eyeIconSize}
               color={eyeIconColor}
             />

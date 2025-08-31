@@ -117,4 +117,8 @@ export const commonStyles = StyleSheet.create({
         fontSize: typography.fontSize.sm,
         marginTop: spacing.xs,
     },
+
+    flex1: {
+        flex: 1,
+    },
 });

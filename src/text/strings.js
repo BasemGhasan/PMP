@@ -29,6 +29,8 @@ export const STRINGS = {
     FORGOT_PASSWORD_TITLE: "Verify Your Email",
     FORGOT_PASSWORD_EMAIL_PLACEHOLDER: "Enter Your Current Email Address",
     SEND_LINK_BUTTON: "Send Link",
+    EMAIL_SENT_TITLE: "Email has been sent",
+    VERIFIED_EMAIL: "Please check your email and follow the instructions to reset your password.",
     
     // Edit Profile Screen
     MANAGE_PROFILE_TITLE: "Manage Profile",
@@ -200,6 +202,26 @@ export const STRINGS = {
     QUALITY_CHART: "Overall Quality",
     COMPLAINCE_CHART: "Overall Compliance",
 
+    // Icons
+    ICON_EYE: 'eye',
+    ICON_EYE_OFF: 'eye-off',
+    ICON_CHEVRON_BACK: 'chevron-back-outline',
+    ICON_PERSON_CIRCLE_OUTLINE: 'person-circle-outline',
+    ICON_TRASH_OUTLINE: 'trash-outline',
+    ICON_LOG_OUT_OUTLINE: 'log-out-outline',
+    ICON_NOTIFICATIONS_OUTLINE: 'notifications-outline',
+    ICON_PERSON_CIRCLE: 'person-circle',
+    ICON_ADD: 'add',
+    ICON_CHEVRON_FORWARD: 'chevron-forward',
+    ICON_PEOPLE: 'people',
+    ICON_PEOPLE_OUTLINE: 'people-outline',
+    ICON_BAR_CHART: 'bar-chart',
+    ICON_BAR_CHART_OUTLINE: 'bar-chart-outline',
+    ICON_LIST: 'list',
+    ICON_LIST_OUTLINE: 'list-outline',
+    ICON_CHEVRON_DOWN_OUTLINE: 'chevron-down-outline',
+    ICON_CLOSE: 'close',
+
     // Screen Names 
     SCREEN_LOGIN: 'Login',
     SCREEN_FORGOT_PASSWORD: 'ForgotPassword',
@@ -212,4 +234,40 @@ export const STRINGS = {
 
     // Log Form Validation
     METRICS_INPUT_TYPE_ERROR_MESSAGE: 'Must be a number.',
+
+    // Form Field Names
+    FIELD_EMAIL: 'email',
+    FIELD_PASSWORD: 'password',
+    FIELD_FULL_NAME: 'fullName',
+    FIELD_ROLE: 'role',
+    FIELD_TEAM: 'team',
+    FIELD_CURRENT_PASSWORD: 'currentPassword',
+    FIELD_NEW_PASSWORD: 'newPassword',
+    FIELD_CONFIRM_PASSWORD: 'confirmPassword',
+
+    // Button States
+    BUTTON_STATE_MEMBER: 'member',
+    BUTTON_STATE_TEAM: 'team',
+
+    // Log Form Field Names
+    FIELD_TEAM_MEMBER: 'teamMember',
+    FIELD_COMPLIANCE_PR_CREATION: 'compliance_prCreation',
+    FIELD_NOTES_PR_CREATION: 'notes_prCreation',
+    FIELD_COMPLIANCE_PR_NOTIFICATION: 'compliance_prNotification',
+    FIELD_NOTES_PR_NOTIFICATION: 'notes_prNotification',
+    FIELD_COMPLIANCE_TICKET_CREATION: 'compliance_ticketCreation',
+    FIELD_NOTES_TICKET_CREATION: 'notes_ticketCreation',
+    FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE: 'compliance_ticketDayEndUpdate',
+    FIELD_NOTES_TICKET_DAY_END_UPDATE: 'notes_ticketDayEndUpdate',
+    FIELD_QUALITY_UNIT_TEST: 'quality_unitTest',
+    FIELD_NOTES_UNIT_TEST: 'notes_unitTest',
+    FIELD_QUALITY_FREE_FORM_CODE_SMELLS: 'quality_freeFormCodeSmells',
+    FIELD_NOTES_FREE_FORM_CODE_SMELLS: 'notes_freeFormCodeSmells',
+    FIELD_ENGAGEMENT_PARTICIPATION: 'engagement_participation',
+    FIELD_NOTES_PARTICIPATION: 'notes_participation',
+    FIELD_ENGAGEMENT_COLLABORATION: 'engagement_collaboration',
+    FIELD_NOTES_COLLABORATION: 'notes_collaboration',
+    FIELD_METRICS_STORY_COMPLETION: 'metrics_storyCompletion',
+    FIELD_METRICS_STORY_POINT_COMPLETION: 'metrics_storyPointCompletion',
+    FIELD_METRICS_DEV_PRACTICE_COMPLETION: 'metrics_devPracticeCompletion',
 }

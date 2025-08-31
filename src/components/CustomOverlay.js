@@ -6,7 +6,10 @@ import CustomButton from './CustomButton';
 import { 
     colors,
     componentStyles,
-    commonStyles
+    commonStyles,
+    STRINGS,
+    opacity,
+    layout
 } from '../importing-tokens';
 
 export default function CustomOverlay({ 
@@ -32,7 +35,7 @@ export default function CustomOverlay({
 }) {
     // Dynamically adjust button container style for single-button centering
     const isSingleButton = (button1Title && !button2Title) || (!button1Title && button2Title);
-    const dynamicButtonsContainerStyle = isSingleButton ? { justifyContent: 'center' } : {};
+    const dynamicButtonsContainerStyle = isSingleButton ? componentStyles.centered : {};
 
     return (
         <Modal
@@ -48,11 +51,11 @@ export default function CustomOverlay({
                         <TouchableOpacity 
                             style={[componentStyles.overlayCloseIcon, closeIconStyle]}
                             onPress={onClose}
-                            activeOpacity={0.7}
+                            activeOpacity={opacity.active}
                         >
                             <Ionicons 
-                                name="close" 
-                                size={24} 
+                                name={STRINGS.ICON_CLOSE}
+                                size={layout.icon.md} 
                                 color={colors.textPrimary} 
                             />
                         </TouchableOpacity>

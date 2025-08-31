@@ -32,23 +32,23 @@ export default function EditProfileScreen({ navigation }) {
             currentPassword?.length > 0 || newPassword?.length > 0 || confirmPassword?.length > 0;
 
         return Yup.object().shape({
-            fullName: Yup.string().required(STRINGS.FULL_NAME_REQUIRED_MESSAGE),
-            email: Yup.string()
+            [STRINGS.FIELD_FULL_NAME]: Yup.string().required(STRINGS.FULL_NAME_REQUIRED_MESSAGE),
+            [STRINGS.FIELD_EMAIL]: Yup.string()
                 .email(STRINGS.INVALID_EMAIL_MESSAGE)
                 .required(STRINGS.EMAIL_REQUIRED_MESSAGE),
-            currentPassword: passwordFieldsFilled
+            [STRINGS.FIELD_CURRENT_PASSWORD]: passwordFieldsFilled
                 ? Yup.string()
                     .min(8, STRINGS.PASSWORD_MIN_LENGTH_MESSAGE)
                     .required(STRINGS.PASSWORD_REQUIRED_MESSAGE)
                 : Yup.string(),
-            newPassword: passwordFieldsFilled
+            [STRINGS.FIELD_NEW_PASSWORD]: passwordFieldsFilled
                 ? Yup.string()
                     .min(8, STRINGS.PASSWORD_MIN_LENGTH_MESSAGE)
                     .required(STRINGS.PASSWORD_REQUIRED_MESSAGE)
                 : Yup.string(),
-            confirmPassword: passwordFieldsFilled
+            [STRINGS.FIELD_CONFIRM_PASSWORD]: passwordFieldsFilled
                 ? Yup.string()
-                    .oneOf([Yup.ref('newPassword'), null], STRINGS.CONFIRM_PASSWORD_MATCH_MESSAGE)
+                    .oneOf([Yup.ref(STRINGS.FIELD_NEW_PASSWORD), null], STRINGS.CONFIRM_PASSWORD_MATCH_MESSAGE)
                     .required(STRINGS.CONFIRM_PASSWORD_REQUIRED_MESSAGE)
                 : Yup.string(),
         });
@@ -56,11 +56,11 @@ export default function EditProfileScreen({ navigation }) {
 
     const formik = useAuthForm({
         initialValues: {
-            fullName: '',
-            email: '',
-            currentPassword: '',
-            newPassword: '',
-            confirmPassword: '',
+            [STRINGS.FIELD_FULL_NAME]: '',
+            [STRINGS.FIELD_EMAIL]: '',
+            [STRINGS.FIELD_CURRENT_PASSWORD]: '',
+            [STRINGS.FIELD_NEW_PASSWORD]: '',
+            [STRINGS.FIELD_CONFIRM_PASSWORD]: '',
         },
         validationSchema: editProfileValidationSchema,
         onSubmit: (values) => {
@@ -77,7 +77,7 @@ export default function EditProfileScreen({ navigation }) {
             <SafeAreaView style={screenStyles.safeAreaTop} />
             <CustomAppbar
                 title={STRINGS.MANAGE_PROFILE_TITLE}
-                backIcon="chevron-back-outline"
+                backIcon={STRINGS.ICON_CHEVRON_BACK}
             />
             <KeyboardAvoidingView
                 style={screenStyles.keyboardAvoidingView}
@@ -90,9 +90,9 @@ export default function EditProfileScreen({ navigation }) {
                 >
                     <View style={screenStyles.pfpContainer}>
                         <Ionicons
-                            name={'person-circle-outline'}
+                            name={STRINGS.ICON_PERSON_CIRCLE_OUTLINE}
                             size={layout.icon.profile}
-                            color={'black'}
+                            color={colors.darkText}
                         />
                     </View>
                     <CustomLink
@@ -103,19 +103,19 @@ export default function EditProfileScreen({ navigation }) {
                     <View style={commonPatterns.horizontalPadding}>
                         <CustomInput
                             label={STRINGS.FULL_NAME_LABEL}
-                            onChangeText={formik.handleChange('fullName')}
-                            onBlur={formik.handleBlur('fullName')}
-                            value={formik.values.fullName}
-                            touched={formik.touched.fullName}
-                            error={formik.errors.fullName}
+                            onChangeText={formik.handleChange(STRINGS.FIELD_FULL_NAME)}
+                            onBlur={formik.handleBlur(STRINGS.FIELD_FULL_NAME)}
+                            value={formik.values[STRINGS.FIELD_FULL_NAME]}
+                            touched={formik.touched[STRINGS.FIELD_FULL_NAME]}
+                            error={formik.errors[STRINGS.FIELD_FULL_NAME]}
                         />
                         <CustomInput
                             label={STRINGS.EMAIL_LABEL}
-                            onChangeText={formik.handleChange('email')}
-                            onBlur={formik.handleBlur('email')}
-                            value={formik.values.email}
-                            touched={formik.touched.email}
-                            error={formik.errors.email}
+                            onChangeText={formik.handleChange(STRINGS.FIELD_EMAIL)}
+                            onBlur={formik.handleBlur(STRINGS.FIELD_EMAIL)}
+                            value={formik.values[STRINGS.FIELD_EMAIL]}
+                            touched={formik.touched[STRINGS.FIELD_EMAIL]}
+                            error={formik.errors[STRINGS.FIELD_EMAIL]}
                         />
                     </View>
                     <View style={screenStyles.passwordContainer}>
@@ -127,39 +127,39 @@ export default function EditProfileScreen({ navigation }) {
                         <View style={commonPatterns.horizontalPadding}>
                             <CustomInput
                                 label={STRINGS.CURRENT_PASSWORD_LABEL}
-                                labelStyle={{color: colors.lightText}}
+                                labelStyle={screenStyles.darkLabel}
                                 placeholder={STRINGS.CURRENT_PASSWORD_PLACEHOLDER}
                                 showPasswordToggle={true}
                                 style={screenStyles.editProfileInput}
-                                onChangeText={formik.handleChange('currentPassword')}
-                                onBlur={formik.handleBlur('currentPassword')}
-                                value={formik.values.currentPassword}
-                                touched={formik.touched.currentPassword}
-                                error={formik.errors.currentPassword}
+                                onChangeText={formik.handleChange(STRINGS.FIELD_CURRENT_PASSWORD)}
+                                onBlur={formik.handleBlur(STRINGS.FIELD_CURRENT_PASSWORD)}
+                                value={formik.values[STRINGS.FIELD_CURRENT_PASSWORD]}
+                                touched={formik.touched[STRINGS.FIELD_CURRENT_PASSWORD]}
+                                error={formik.errors[STRINGS.FIELD_CURRENT_PASSWORD]}
                             />
                             <CustomInput
                                 label={STRINGS.NEW_PASSWORD_LABEL}
-                                labelStyle={{color: colors.lightText}}
+                                labelStyle={screenStyles.darkLabel}
                                 placeholder={STRINGS.NEW_PASSWORD_PLACEHOLDER}
                                 showPasswordToggle={true}
                                 style={screenStyles.editProfileInput}
-                                onChangeText={formik.handleChange('newPassword')}
-                                onBlur={formik.handleBlur('newPassword')}
-                                value={formik.values.newPassword}
-                                touched={formik.touched.newPassword}
-                                error={formik.errors.newPassword}
+                                onChangeText={formik.handleChange(STRINGS.FIELD_NEW_PASSWORD)}
+                                onBlur={formik.handleBlur(STRINGS.FIELD_NEW_PASSWORD)}
+                                value={formik.values[STRINGS.FIELD_NEW_PASSWORD]}
+                                touched={formik.touched[STRINGS.FIELD_NEW_PASSWORD]}
+                                error={formik.errors[STRINGS.FIELD_NEW_PASSWORD]}
                             />
                             <CustomInput
                                 label={STRINGS.CONFIRM_PASSWORD_LABEL}
-                                labelStyle={{color: colors.lightText}}
+                                labelStyle={screenStyles.darkLabel}
                                 placeholder={STRINGS.CONFIRM_PASSWORD_PLACEHOLDER}
                                 showPasswordToggle={true}
                                 style={screenStyles.editProfileInput}
-                                onChangeText={formik.handleChange('confirmPassword')}
-                                onBlur={formik.handleBlur('confirmPassword')}
-                                value={formik.values.confirmPassword}
-                                touched={formik.touched.confirmPassword}
-                                error={formik.errors.confirmPassword}
+                                onChangeText={formik.handleChange(STRINGS.FIELD_CONFIRM_PASSWORD)}
+                                onBlur={formik.handleBlur(STRINGS.FIELD_CONFIRM_PASSWORD)}
+                                value={formik.values[STRINGS.FIELD_CONFIRM_PASSWORD]}
+                                touched={formik.touched[STRINGS.FIELD_CONFIRM_PASSWORD]}
+                                error={formik.errors[STRINGS.FIELD_CONFIRM_PASSWORD]}
                             />
                         </View>
                         <CustomButton 
@@ -170,7 +170,7 @@ export default function EditProfileScreen({ navigation }) {
                     </View>
                     <CustomLink 
                     text={STRINGS.LOGOUT_LINK} 
-                    icon='log-out-outline' 
+                    icon={STRINGS.ICON_LOG_OUT_OUTLINE}
                     style={commonPatterns.linkedLabelContainer}
                     textStyle={screenStyles.logoutTxt}
                     iconSize={layout.icon.lg}
@@ -183,7 +183,7 @@ export default function EditProfileScreen({ navigation }) {
                 visible={isOverlayVisible}
                 onClose={() => setOverlayVisible(false)}
                 headerTitle={STRINGS.OVERLAY_SUCCESS_TITLE}
-                headerTitleStyle={{ color: colors.success }}
+                headerTitleStyle={screenStyles.successHeaderText}
                 button1Title={STRINGS.OVERLAY_OK_BUTTON}
                 button1OnPress={() => setOverlayVisible(false)}
             >
@@ -194,8 +194,8 @@ export default function EditProfileScreen({ navigation }) {
                 visible={isLogoutOverlayVisible}
                 onClose={() => setLogoutOverlayVisible(false)}
                 headerTitle={STRINGS.OVERLAY_LOGOUT_TITLE}
-                headerTitleStyle={{ color: colors.darkText }}
-                buttonsContainerStyle={{ flexDirection: 'column' }}
+                headerTitleStyle={screenStyles.darkHeaderText}
+                buttonsContainerStyle={screenStyles.columnButtons}
                 button1Title={STRINGS.OVERLAY_LOGOUT_BUTTON}
                 button1OnPress={() => {
                     navigation.navigate(STRINGS.SCREEN_LOGIN);
@@ -203,8 +203,8 @@ export default function EditProfileScreen({ navigation }) {
                 }}
                 button2Title={STRINGS.OVERLAY_CANCEL_BUTTON}
                 button2OnPress={() => setLogoutOverlayVisible(false)}
-                button2Style={{ backgroundColor: colors.white}}
-                button2TextStyle={{ color: colors.darkText }}
+                button2Style={screenStyles.whiteButton}
+                button2TextStyle={screenStyles.darkButtonText}
             />
         </View>
     );

@@ -84,6 +84,10 @@ const commonPatterns = {
         width: layout.width.full,
         marginVertical: spacing.xxxl,
     },
+
+    alignEnd: {
+        alignSelf: 'flex-end',
+    },
 };
 
 export { commonPatterns };
@@ -392,5 +396,29 @@ export const screenStyles = StyleSheet.create({
     ChartHeader: {
         marginTop: spacing.lg,
         ...commonPatterns.transparentSection,
-    }
+    },
+
+    darkLabel: {
+        color: colors.darkText,
+    },
+
+    successHeaderText: {
+        color: colors.success,
+    },
+
+    darkHeaderText: {
+        color: colors.darkText,
+    },
+
+    columnButtons: {
+        flexDirection: 'column',
+    },
+
+    whiteButton: {
+        backgroundColor: colors.white,
+    },
+
+    darkButtonText: {
+        color: colors.darkText,
+    },
 });

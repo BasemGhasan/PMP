@@ -11,6 +11,49 @@ import {
 // Component-specific styles that need unique variations
 export const componentStyles = StyleSheet.create({
     // CUSTOM BUTTON SPECIFIC
+    buttonContentContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    iconMargin: {
+        marginRight: 6,
+    },
+
+    tabBarButtonContainer: {
+        flex: 1,
+        marginHorizontal: 6,
+    },
+
+    tabBarButton: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderRadius: 6,
+    },
+
+    errorColor: {
+        color: 'red',
+    },
+
+    optionalText: {
+        fontStyle: 'italic',
+    },
+
+    centered: {
+        justifyContent: 'center',
+    },
+
+    tabBarStyle: {
+        backgroundColor: colors.secondary,
+        borderTopWidth: 0,
+        shadowColor: colors.black,
+        shadowOpacity: shadows.opacity.medium,
+        shadowRadius: shadows.radius.sm,
+        elevation: 5,
+    },
+    
     buttonText: {
         color: colors.white,
         fontSize: typography.fontSize.lg,

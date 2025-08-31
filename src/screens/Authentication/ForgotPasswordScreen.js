@@ -19,9 +19,9 @@ import useAuthForm from '../../forms/useAuthForm';
 export default function ForgotPasswordScreen() {
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
     const formik = useAuthForm({
-        initialValues: { email: '' },
+        initialValues: { [STRINGS.FIELD_EMAIL]: '' },
         validationSchema: Yup.object().shape({ 
-            email: Yup.string()
+            [STRINGS.FIELD_EMAIL]: Yup.string()
                 .email(STRINGS.INVALID_EMAIL_MESSAGE)
                 .required(STRINGS.EMAIL_REQUIRED_MESSAGE),
         }),
@@ -39,7 +39,7 @@ export default function ForgotPasswordScreen() {
             <SafeAreaView style={screenStyles.safeAreaTop} />
             <CustomAppbar
                 title={STRINGS.FORGOT_PASSWORD_TITLE}
-                backIcon="chevron-back-outline"
+                backIcon={STRINGS.ICON_CHEVRON_BACK}
             />
             <KeyboardAvoidingView 
                 style={screenStyles.keyboardAvoidingView} 
@@ -59,11 +59,11 @@ export default function ForgotPasswordScreen() {
                             <CustomInput 
                             label={STRINGS.EMAIL_LABEL} 
                             placeholder={STRINGS.FORGOT_PASSWORD_EMAIL_PLACEHOLDER}
-                            onChangeText={formik.handleChange('email')}
-                            onBlur={formik.handleBlur('email')}
-                            value={formik.values.email}
-                            touched={formik.touched.email}
-                            error={formik.errors.email}
+                            onChangeText={formik.handleChange(STRINGS.FIELD_EMAIL)}
+                            onBlur={formik.handleBlur(STRINGS.FIELD_EMAIL)}
+                            value={formik.values[STRINGS.FIELD_EMAIL]}
+                            touched={formik.touched[STRINGS.FIELD_EMAIL]}
+                            error={formik.errors[STRINGS.FIELD_EMAIL]}
                             />
                         </View>
                         <View style={screenStyles.forgotPasswordButtonContainer}>

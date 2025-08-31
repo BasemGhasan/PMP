@@ -21,42 +21,42 @@ export default function EditLogsScreen() {
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
 
     const validationSchema = Yup.object().shape({
-        teamMember: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        compliance_prCreation: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        compliance_prNotification: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        compliance_ticketCreation: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        compliance_ticketDayEndUpdate: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        quality_unitTest: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        quality_freeFormCodeSmells: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        engagement_participation: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        engagement_collaboration: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        metrics_storyCompletion: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        metrics_storyPointCompletion: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        metrics_devPracticeCompletion: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_TEAM_MEMBER]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_COMPLIANCE_PR_CREATION]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_COMPLIANCE_PR_NOTIFICATION]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_COMPLIANCE_TICKET_CREATION]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_QUALITY_UNIT_TEST]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_ENGAGEMENT_PARTICIPATION]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_ENGAGEMENT_COLLABORATION]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_METRICS_STORY_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_METRICS_STORY_POINT_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
     });
 
     const formik = useAuthForm({
         initialValues: {
-            teamMember: '',
-            compliance_prCreation: '',
-            notes_prCreation: '',
-            compliance_prNotification: '',
-            notes_prNotification: '',
-            compliance_ticketCreation: '',
-            notes_ticketCreation: '',
-            compliance_ticketDayEndUpdate: '',
-            notes_ticketDayEndUpdate: '',
-            quality_unitTest: '',
-            notes_unitTest: '',
-            quality_freeFormCodeSmells: '',
-            notes_freeFormCodeSmells: '',
-            engagement_participation: '',
-            notes_participation: '',
-            engagement_collaboration: '',
-            notes_collaboration: '',
-            metrics_storyCompletion: '',
-            metrics_storyPointCompletion: '',
-            metrics_devPracticeCompletion: '',
+            [STRINGS.FIELD_TEAM_MEMBER]: '',
+            [STRINGS.FIELD_COMPLIANCE_PR_CREATION]: '',
+            [STRINGS.FIELD_NOTES_PR_CREATION]: '',
+            [STRINGS.FIELD_COMPLIANCE_PR_NOTIFICATION]: '',
+            [STRINGS.FIELD_NOTES_PR_NOTIFICATION]: '',
+            [STRINGS.FIELD_COMPLIANCE_TICKET_CREATION]: '',
+            [STRINGS.FIELD_NOTES_TICKET_CREATION]: '',
+            [STRINGS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE]: '',
+            [STRINGS.FIELD_NOTES_TICKET_DAY_END_UPDATE]: '',
+            [STRINGS.FIELD_QUALITY_UNIT_TEST]: '',
+            [STRINGS.FIELD_NOTES_UNIT_TEST]: '',
+            [STRINGS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS]: '',
+            [STRINGS.FIELD_NOTES_FREE_FORM_CODE_SMELLS]: '',
+            [STRINGS.FIELD_ENGAGEMENT_PARTICIPATION]: '',
+            [STRINGS.FIELD_NOTES_PARTICIPATION]: '',
+            [STRINGS.FIELD_ENGAGEMENT_COLLABORATION]: '',
+            [STRINGS.FIELD_NOTES_COLLABORATION]: '',
+            [STRINGS.FIELD_METRICS_STORY_COMPLETION]: '',
+            [STRINGS.FIELD_METRICS_STORY_POINT_COMPLETION]: '',
+            [STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]: '',
         },
         validationSchema: validationSchema,
         onSubmit: (values) => {
@@ -78,7 +78,7 @@ export default function EditLogsScreen() {
                 <View style={commonStyles.flexRowSpaceBetween}>
                     <CustomAppbar
                         title={STRINGS.EDIT_LOG}
-                        backIcon="chevron-back-outline"
+                        backIcon={STRINGS.ICON_CHEVRON_BACK}
                     />
                 </View>
                 <LogForm showSprintInfo={false} isEditMode={true} formik={formik} />
@@ -104,7 +104,7 @@ export default function EditLogsScreen() {
                     visible={isOverlayVisible}
                     onClose={() => setOverlayVisible(false)}
                     headerTitle={STRINGS.SUCCESS_LOG_UPDATE_TITLE}
-                    headerTitleStyle={{color: colors.success}}
+                    headerTitleStyle={screenStyles.successHeaderText}
                     button1Title={STRINGS.CONTINUE_LABEL}
                     button1OnPress={() => setOverlayVisible(false)}
                 />

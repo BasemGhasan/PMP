@@ -4,7 +4,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { 
     layout, 
     commonStyles, 
-    componentStyles 
+    componentStyles,
+    opacity
 } from '../importing-tokens';
 
 const CustomLink = ({
@@ -19,7 +20,7 @@ const CustomLink = ({
     <TouchableOpacity
       style={[commonStyles.flexRowCenter, style]}
       onPress={onPress}
-      activeOpacity={0.7}
+      activeOpacity={opacity.active}
     >
       {icon && (
         <Ionicons

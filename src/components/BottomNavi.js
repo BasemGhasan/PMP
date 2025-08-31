@@ -6,7 +6,8 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 // Tokens
 import { STRINGS } from '../text/strings';
 import { colors } from '../theme/colors';
-import { layout, spacing, shadows } from '../theme/sizing';
+import { layout, spacing, shadows, opacity } from '../theme/sizing';
+import { componentStyles } from '../styles/componentStyles';
 
 // Screens
 import UsersScreen from '../screens/Dashboard/UsersScreen';
@@ -20,20 +21,12 @@ function CustomTabBarButton({ children, onPress, accessibilityState }) {
 
     return (
         <View
-            style={{
-                flex: 1,
-                marginHorizontal: spacing.xs,
-            }}
+            style={componentStyles.tabBarButtonContainer}
         >
             <TouchableOpacity
                 onPress={onPress}
-                activeOpacity={0.8}
-                style={{
-                    flex: 1,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    borderRadius: spacing.xs,
-                }}
+                activeOpacity={opacity.active_strong}
+                style={componentStyles.tabBarButton}
             >
                 {children}
             </TouchableOpacity>
@@ -46,14 +39,7 @@ function BottomNavi() {
         <Tab.Navigator
             screenOptions={({ route }) => ({
                 headerShown: false,
-                tabBarStyle: {
-                    backgroundColor: colors.secondary,
-                    borderTopWidth: 0,
-                    shadowColor: colors.black,
-                    shadowOpacity: shadows.opacity.medium,
-                    shadowRadius: shadows.radius.sm,
-                    elevation: 5,
-                },
+                tabBarStyle: componentStyles.tabBarStyle,
                 tabBarActiveTintColor: colors.white,
                 tabBarInactiveTintColor: colors.lightText,
                 tabBarButton: (props) => <CustomTabBarButton {...props} />,
@@ -61,11 +47,11 @@ function BottomNavi() {
                     let iconName = '';
 
                     if (route.name === STRINGS.USERS_TAB) {
-                        iconName = focused ? 'people' : 'people-outline';
+                        iconName = focused ? STRINGS.ICON_PEOPLE : STRINGS.ICON_PEOPLE_OUTLINE;
                     } else if (route.name === STRINGS.CHARTS_TAB) {
-                        iconName = focused ? 'bar-chart' : 'bar-chart-outline';
+                        iconName = focused ? STRINGS.ICON_BAR_CHART : STRINGS.ICON_BAR_CHART_OUTLINE;
                     } else if (route.name === STRINGS.LOGS_TAB) {
-                        iconName = focused ? 'list' : 'list-outline';
+                        iconName = focused ? STRINGS.ICON_LIST : STRINGS.ICON_LIST_OUTLINE;
                     }
 
                     return (

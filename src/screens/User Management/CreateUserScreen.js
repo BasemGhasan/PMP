@@ -34,20 +34,20 @@ export default function CreateUserScreen({navigation}) {
     ];
 
     const validationSchema = Yup.object().shape({
-        fullName: Yup.string().required(STRINGS.FULL_NAME_REQUIRED_MESSAGE),
-        email: Yup.string().email(STRINGS.INVALID_EMAIL_MESSAGE).required(STRINGS.EMAIL_REQUIRED_MESSAGE),
-        role: Yup.string().required(STRINGS.ROLE_REQUIRED_MESSAGE),
-        team: Yup.string().required(STRINGS.TEAM_REQUIRED_MESSAGE),
-        password: Yup.string().min(8, STRINGS.PASSWORD_MIN_LENGTH_MESSAGE).required(STRINGS.PASSWORD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_FULL_NAME]: Yup.string().required(STRINGS.FULL_NAME_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_EMAIL]: Yup.string().email(STRINGS.INVALID_EMAIL_MESSAGE).required(STRINGS.EMAIL_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_ROLE]: Yup.string().required(STRINGS.ROLE_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_TEAM]: Yup.string().required(STRINGS.TEAM_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_PASSWORD]: Yup.string().min(8, STRINGS.PASSWORD_MIN_LENGTH_MESSAGE).required(STRINGS.PASSWORD_REQUIRED_MESSAGE),
     });
 
     const formik = useAuthForm({
         initialValues: {
-            fullName: "",
-            email: "",
-            role: "",
-            team: "",
-            password: "",
+            [STRINGS.FIELD_FULL_NAME]: "",
+            [STRINGS.FIELD_EMAIL]: "",
+            [STRINGS.FIELD_ROLE]: "",
+            [STRINGS.FIELD_TEAM]: "",
+            [STRINGS.FIELD_PASSWORD]: "",
         },
         validationSchema: validationSchema,
         onSubmit: (values) => {
@@ -64,7 +64,7 @@ export default function CreateUserScreen({navigation}) {
             <SafeAreaView style={screenStyles.safeAreaTop} />
             <CustomAppbar
                 title={STRINGS.CREATE_USER_TITLE}
-                backIcon="chevron-back-outline"
+                backIcon={STRINGS.ICON_CHEVRON_BACK}
             />
             <KeyboardAvoidingView
                 style={screenStyles.keyboardAvoidingView}
@@ -78,51 +78,51 @@ export default function CreateUserScreen({navigation}) {
                     <View style={screenStyles.fieldsContainer}>
                         <CustomInput
                             label={STRINGS.FULL_NAME_LABEL}
-                            labelStyle={{ color: colors.darkText }}
+                            labelStyle={screenStyles.darkLabel}
                             placeholder={STRINGS.ENTER_FULL_NAME_PLACEHOLDER}
-                            onChangeText={formik.handleChange('fullName')}
-                            onBlur={formik.handleBlur('fullName')}
-                            value={formik.values.fullName}
-                            error={formik.errors.fullName}
-                            touched={formik.touched.fullName}
+                            onChangeText={formik.handleChange(STRINGS.FIELD_FULL_NAME)}
+                            onBlur={formik.handleBlur(STRINGS.FIELD_FULL_NAME)}
+                            value={formik.values[STRINGS.FIELD_FULL_NAME]}
+                            error={formik.errors[STRINGS.FIELD_FULL_NAME]}
+                            touched={formik.touched[STRINGS.FIELD_FULL_NAME]}
                         />
                         <CustomInput
                             label={STRINGS.EMAIL_LABEL}
-                            labelStyle={{ color: colors.darkText }}
+                            labelStyle={screenStyles.darkLabel}
                             placeholder={STRINGS.EMAIL_PLACEHOLDER}
-                            onChangeText={formik.handleChange('email')}
-                            onBlur={formik.handleBlur('email')}
-                            value={formik.values.email}
-                            error={formik.errors.email}
-                            touched={formik.touched.email}
+                            onChangeText={formik.handleChange(STRINGS.FIELD_EMAIL)}
+                            onBlur={formik.handleBlur(STRINGS.FIELD_EMAIL)}
+                            value={formik.values[STRINGS.FIELD_EMAIL]}
+                            error={formik.errors[STRINGS.FIELD_EMAIL]}
+                            touched={formik.touched[STRINGS.FIELD_EMAIL]}
                         />
                         <CustomDropdown
                             label={STRINGS.ROLE_LABEL}
-                            value={formik.values.role}
-                            onSelect={value => formik.setFieldValue('role', value)}
+                            value={formik.values[STRINGS.FIELD_ROLE]}
+                            onSelect={value => formik.setFieldValue(STRINGS.FIELD_ROLE, value)}
                             options={userOptions}
                             placeholder={STRINGS.ROLE_DROPDOWN_PLACEHOLDER}
-                            error={formik.errors.role}
-                            touched={formik.touched.role}
+                            error={formik.errors[STRINGS.FIELD_ROLE]}
+                            touched={formik.touched[STRINGS.FIELD_ROLE]}
                         />
                         <CustomDropdown
                             label={STRINGS.TEAM_LABEL}
-                            value={formik.values.team}
-                            onSelect={value => formik.setFieldValue('team', value)}
+                            value={formik.values[STRINGS.FIELD_TEAM]}
+                            onSelect={value => formik.setFieldValue(STRINGS.FIELD_TEAM, value)}
                             options={teamOptions}
                             placeholder={STRINGS.TEAM_DROPDOWN_PLACEHOLDER}
-                            error={formik.errors.team}
-                            touched={formik.touched.team}
+                            error={formik.errors[STRINGS.FIELD_TEAM]}
+                            touched={formik.touched[STRINGS.FIELD_TEAM]}
                         />
                         <CustomInput
                             label={STRINGS.PASSWORD_LABEL}
                             placeholder={STRINGS.PASSWORD_PLACEHOLDER}
                             showPasswordToggle={true}
-                            onChangeText={formik.handleChange('password')}
-                            onBlur={formik.handleBlur('password')}
-                            value={formik.values.password}
-                            error={formik.errors.password}
-                            touched={formik.touched.password}
+                            onChangeText={formik.handleChange(STRINGS.FIELD_PASSWORD)}
+                            onBlur={formik.handleBlur(STRINGS.FIELD_PASSWORD)}
+                            value={formik.values[STRINGS.FIELD_PASSWORD]}
+                            error={formik.errors[STRINGS.FIELD_PASSWORD]}
+                            touched={formik.touched[STRINGS.FIELD_PASSWORD]}
                         />
                     </View>
                     <CustomOverlay

@@ -33,8 +33,8 @@ export default function EditUserScreen({navigation}) {
             />
             <SafeAreaView style={screenStyles.safeAreaTop} />
             <CustomAppbar
-                notificationIcon="notifications-outline"
-                profileIcon="person-circle"
+                notificationIcon={STRINGS.ICON_NOTIFICATIONS_OUTLINE}
+                profileIcon={STRINGS.ICON_PERSON_CIRCLE}
             />
             <KeyboardAvoidingView
                 style={screenStyles.keyboardAvoidingView}
@@ -53,7 +53,7 @@ export default function EditUserScreen({navigation}) {
                     </View>
                     <CustomButton
                         title={STRINGS.ADD_NEW_USER_LABEL}
-                        icon={<Ionicons name="add" size={20} color="white" />}
+                        icon={<Ionicons name={STRINGS.ICON_ADD} size={layout.icon.sm} color={colors.white} />}
                         textStyle={commonStyles.labelStyle}
                         style={screenStyles.CreateUserBtns}
                         backgroundColor={colors.primary}
@@ -71,25 +71,25 @@ export default function EditUserScreen({navigation}) {
                         <CustomCard
                             title={STRINGS.User1Name}
                             subtitle={STRINGS.User1Email}
-                            icon="chevron-forward"
+                            icon={STRINGS.ICON_CHEVRON_FORWARD}
                             onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_USER)}
                         />
                         <CustomCard
                             title={STRINGS.User2Name}
                             subtitle={STRINGS.User2Email}
-                            icon="chevron-forward"
+                            icon={STRINGS.ICON_CHEVRON_FORWARD}
                             onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_USER)}
                         />
                         <CustomCard
                             title={STRINGS.User3Name}
                             subtitle={STRINGS.User3Email}
-                            icon="chevron-forward"
+                            icon={STRINGS.ICON_CHEVRON_FORWARD}
                             onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_USER)}
                         />
                         <CustomCard
                             title={STRINGS.User4Name}
                             subtitle={STRINGS.User4Email}
-                            icon="chevron-forward"
+                            icon={STRINGS.ICON_CHEVRON_FORWARD}
                             onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_USER)}
                         />
                     </View>
