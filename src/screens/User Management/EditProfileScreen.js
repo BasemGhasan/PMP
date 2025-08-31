@@ -26,20 +26,32 @@ export default function EditProfileScreen({ navigation }) {
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
     const [isLogoutOverlayVisible, setLogoutOverlayVisible] = React.useState(false);
 
-    const editProfileValidationSchema = Yup.object().shape({
-        fullName: Yup.string().required(STRINGS.FULL_NAME_REQUIRED_MESSAGE),
-        email: Yup.string()
-            .email(STRINGS.INVALID_EMAIL_MESSAGE)
-            .required(STRINGS.EMAIL_REQUIRED_MESSAGE),
-        currentPassword: Yup.string()
-            .min(8, STRINGS.PASSWORD_MIN_LENGTH_MESSAGE)
-            .required(STRINGS.PASSWORD_REQUIRED_MESSAGE),
-        newPassword: Yup.string()
-            .min(8, STRINGS.PASSWORD_MIN_LENGTH_MESSAGE)
-            .required(STRINGS.PASSWORD_REQUIRED_MESSAGE),
-        confirmPassword: Yup.string()
-            .oneOf([Yup.ref('newPassword'), null], STRINGS.CONFIRM_PASSWORD_MATCH_MESSAGE)
-            .required(STRINGS.CONFIRM_PASSWORD_REQUIRED_MESSAGE),
+    const editProfileValidationSchema = Yup.lazy(values => {
+        const { currentPassword, newPassword, confirmPassword } = values;
+        const passwordFieldsFilled =
+            currentPassword?.length > 0 || newPassword?.length > 0 || confirmPassword?.length > 0;
+
+        return Yup.object().shape({
+            fullName: Yup.string().required(STRINGS.FULL_NAME_REQUIRED_MESSAGE),
+            email: Yup.string()
+                .email(STRINGS.INVALID_EMAIL_MESSAGE)
+                .required(STRINGS.EMAIL_REQUIRED_MESSAGE),
+            currentPassword: passwordFieldsFilled
+                ? Yup.string()
+                    .min(8, STRINGS.PASSWORD_MIN_LENGTH_MESSAGE)
+                    .required(STRINGS.PASSWORD_REQUIRED_MESSAGE)
+                : Yup.string(),
+            newPassword: passwordFieldsFilled
+                ? Yup.string()
+                    .min(8, STRINGS.PASSWORD_MIN_LENGTH_MESSAGE)
+                    .required(STRINGS.PASSWORD_REQUIRED_MESSAGE)
+                : Yup.string(),
+            confirmPassword: passwordFieldsFilled
+                ? Yup.string()
+                    .oneOf([Yup.ref('newPassword'), null], STRINGS.CONFIRM_PASSWORD_MATCH_MESSAGE)
+                    .required(STRINGS.CONFIRM_PASSWORD_REQUIRED_MESSAGE)
+                : Yup.string(),
+        });
     });
 
     const formik = useAuthForm({
