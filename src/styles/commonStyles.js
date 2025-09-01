@@ -7,6 +7,7 @@ import {
     shadows, 
     borders 
 } from '../theme/sizing';
+import { commonPatterns } from './screenStyles';
 
 // Shared style patterns used across multiple components and screens
 export const commonStyles = StyleSheet.create({
@@ -28,8 +29,8 @@ export const commonStyles = StyleSheet.create({
     labelStyle: {
         fontSize: typography.fontSize.lg,
         marginBottom: spacing.xs,
+        marginTop: spacing.xs,
         fontWeight: "500",
-        color: colors.darkText,
     },
 
     inputField: {
@@ -100,5 +101,24 @@ export const commonStyles = StyleSheet.create({
         margin: spacing.xxl,
         maxHeight: layout.height.image,
         minWidth: layout.minWidth.dropdown,
+    },
+    flexRowSpaceBetween: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    },
+    logSectionHeader: {
+        fontWeight: 'bold',
+        textDecorationLine: 'underline'
+    },
+
+    errorText: {
+        color: colors.error,
+        fontSize: typography.fontSize.sm,
+        marginTop: spacing.xs,
+    },
+
+    flex1: {
+        flex: 1,
     },
 });

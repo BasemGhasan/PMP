@@ -1,24 +1,38 @@
-import { StatusBar } from "expo-status-bar";
-import { StyleSheet, View, Alert } from "react-native";
-import { useState } from "react";
-// Import screens from navigation-tokens (maintaining importing-tokens architecture)
-import { 
-    LoginScreen,
-    OnboardingScreen,
-    ForgotPasswordScreen,
-    EditProfileScreen
-} from "./src/importing-tokens/navigation-tokens";
-import BottomNavi from "./src/components/BottomNavi";
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+
+import { STRINGS } from './src/text/strings';
+
+import LoginScreen from './src/screens/Authentication/LoginScreen';
+import ForgotPasswordScreen from './src/screens/Authentication/ForgotPasswordScreen';
+import OnboardingScreen from './src/screens/Dashboard/OnboardingScreen';
+import BottomNavi from './src/components/BottomNavi';
+import EditProfileScreen from './src/screens/User Management/EditProfileScreen';
+import CreateUserScreen from './src/screens/User Management/CreateUserScreen';
+import EditUserScreen from './src/screens/User Management/EditUserScreen';
+import EditLogsScreen from './src/screens/Sprint Log/EditLogsScreen';
+
+const Stack = createStackNavigator();
 
 export default function App() {
-  return(<EditProfileScreen/>)
-
-  return(<ForgotPasswordScreen/>)
-
-  return(<OnboardingScreen/>)
-
-  return(<LoginScreen/>)
-
-  return(<BottomNavi/>);
-
+  return (
+    <NavigationContainer>
+      <Stack.Navigator 
+        initialRouteName={STRINGS.SCREEN_ONBOARDING}
+        screenOptions={{
+          headerShown: false
+        }}
+      >
+        <Stack.Screen name={STRINGS.SCREEN_LOGIN} component={LoginScreen} />
+        <Stack.Screen name={STRINGS.SCREEN_FORGOT_PASSWORD} component={ForgotPasswordScreen} />
+        <Stack.Screen name={STRINGS.SCREEN_ONBOARDING} component={OnboardingScreen} />
+        <Stack.Screen name={STRINGS.SCREEN_MAIN} component={BottomNavi} />
+        <Stack.Screen name={STRINGS.SCREEN_EDIT_PROFILE} component={EditProfileScreen} />
+        <Stack.Screen name={STRINGS.SCREEN_CREATE_USER} component={CreateUserScreen} />
+        <Stack.Screen name={STRINGS.SCREEN_EDIT_USER} component={EditUserScreen} />
+        <Stack.Screen name={STRINGS.SCREEN_EDIT_LOG} component={EditLogsScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
 }

@@ -5,8 +5,11 @@ import {
     colors, 
     layout, 
     commonStyles, 
-    componentStyles 
-} from '../importing-tokens/component-tokens';
+    componentStyles,
+    STRINGS
+} from '../importing-tokens';
+
+import { Text as RNText } from 'react-native';
 
 const CustomInput = ({
   label,
@@ -19,6 +22,11 @@ const CustomInput = ({
   showPasswordToggle = false,
   eyeIconSize = layout.icon.md,
   eyeIconColor = colors.primary,
+  touched,
+  error,
+  isRequired,
+  isOptional,
+  ...props
 }) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
@@ -28,7 +36,13 @@ const CustomInput = ({
 
   return (
     <View style={commonStyles.inputContainer}>
-      <Text style={[commonStyles.labelStyle, labelStyle]}>{label}</Text>
+      {label ? (
+        <Text style={[commonStyles.labelStyle, labelStyle]}>
+          {label}
+          {isRequired && <RNText style={componentStyles.errorColor}> *</RNText>}
+          {isOptional && <RNText style={componentStyles.optionalText}> (optional)</RNText>}
+        </Text>
+      ) : null}
       <View style={[commonStyles.flexRowCenter, style]}>
         <TextInput
           style={[commonStyles.inputField, showPasswordToggle && componentStyles.inputWithIcon]}
@@ -37,20 +51,22 @@ const CustomInput = ({
           onChangeText={onChangeText}
           placeholder={placeholder}
           secureTextEntry={showPasswordToggle ? !isPasswordVisible : secureTextEntry}
+          {...props}
         />
         {showPasswordToggle && (
-          <TouchableOpacity 
+          <TouchableOpacity
             style={componentStyles.passwordToggle}
             onPress={togglePasswordVisibility}
           >
-            <Ionicons 
-              name={isPasswordVisible ? "eye-off" : "eye"} 
-              size={eyeIconSize} 
-              color={eyeIconColor} 
+            <Ionicons
+              name={isPasswordVisible ? STRINGS.ICON_EYE_OFF : STRINGS.ICON_EYE}
+              size={eyeIconSize}
+              color={eyeIconColor}
             />
           </TouchableOpacity>
         )}
       </View>
+      {touched && error && <Text style={commonStyles.errorText}>{error}</Text>}
     </View>
   );
 };

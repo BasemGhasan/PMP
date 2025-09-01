@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../theme/colors';
+import { backgroundColors, colors } from '../theme/colors';
 import { 
     spacing, 
     layout, 
@@ -30,13 +30,13 @@ const commonPatterns = {
     logoContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: spacing.xl,
+        paddingHorizontal: spacing.logo_pct,
     },
 
     logoStyle: {
-        width: layout.icon.xxxl,
-        height: layout.icon.xxxl,
-        marginLeft: spacing.xxxl,
+        width: layout.width.lg,
+        height: layout.height.avatar,
+        marginLeft: spacing.logo,
     },
 
     screenContainer: {
@@ -76,6 +76,17 @@ const commonPatterns = {
         alignItems: 'center',
         paddingHorizontal: spacing.xxl,
         paddingTop: spacing.header,
+    },
+    linkedLabelContainer:{
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: layout.width.full,
+        marginVertical: spacing.xxxl,
+    },
+
+    alignEnd: {
+        alignSelf: 'flex-end',
     },
 };
 
@@ -139,6 +150,10 @@ export const screenStyles = StyleSheet.create({
     loginButtonContainer: {
         ...commonPatterns.centeredButtonContainer,
         marginTop: spacing.xxl_pct,
+        flex: 1,
+        justifyContent: 'flex-end',
+        width: '100%',
+        marginBottom: spacing.mega_pct
     },
 
     // FORGOT PASSWORD SCREEN SPECIFIC
@@ -213,7 +228,6 @@ export const screenStyles = StyleSheet.create({
 
     editProfileScrollContainer: {
         flexGrow: 1,
-        paddingBottom: spacing.xl,
     },
 
     pfpContainer: {
@@ -245,10 +259,6 @@ export const screenStyles = StyleSheet.create({
         padding: spacing.lg_pct,
     },
 
-    passwordBackground: {
-        ...commonPatterns.transparentSection,
-    },
-
     passwordTitle: {
         color: colors.lightText,
     },
@@ -261,12 +271,13 @@ export const screenStyles = StyleSheet.create({
         ...commonPatterns.standardButton,
     },
 
-    logoutContainer: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        width: layout.width.full,
-        marginTop: spacing.xl,
+    deleteContainer: {
+        ...commonPatterns.linkedLabelContainer,
+        alignSelf: 'center',
+        padding: spacing.md,
+        width: layout.width.form,
+        borderTopWidth: borders.width.base,
+        borderColor: colors.gray[400],
     },
 
     logoutTxt: {
@@ -283,5 +294,131 @@ export const screenStyles = StyleSheet.create({
     // SAFE AREA STYLES
     safeAreaTop: {
         backgroundColor: colors.primary,
+    },
+
+    // CREATE USER SCREEN SPECIFIC
+    fieldsContainer: {
+        marginTop: spacing.lg_pct,
+        ...commonPatterns.horizontalPadding,
+    },
+    CreateUserBtnContainer: {
+        flexDirection: 'column',
+        alignItems: 'center',
+        marginTop: 'auto',
+        padding: spacing.xxl, 
+        gap: spacing.md,
+        backgroundColor: colors.secondary,       
+    },
+    CreateUserBtns: {
+        borderRadius: layout.borderRadius.lg,
+        width: '100%',
+        paddingVertical: spacing.sm,
+        alignItems: 'center',
+    },
+    SearchBar: {
+        height: layout.height.search,
+    },
+
+    // USERS SCREEN SPECIFIC
+    UsersTitleContainer: {
+        ...commonPatterns.transparentSection,
+        marginTop: spacing.sm,
+        marginLeft: spacing.lg_pct,
+    },
+    
+    // LOGS SCREEN SPECIFIC
+    logsTopNavi: {
+        borderRadius: layout.borderRadius.none,
+        width: layout.width.half,
+        borderWidth: borders.width.base,
+        borderColor: colors.gray[700],
+    },
+    logsSprintInfo:{
+        margin: spacing.xl,
+    },
+    logsDropdowns: {
+        width: layout.width.form,
+        alignSelf: 'center',
+    },
+    commentFields: {
+        paddingVertical: spacing.lg_pct,
+    },
+    logsPercentage: {
+        width: layout.width.miniCard,
+        height: layout.icon.profile,
+    },
+    LogsHistoryContainer: {
+        height: layout.height.list,
+    },
+    LogsList: {
+        backgroundColor: colors.background,
+        borderRadius: borders.radius.none,
+        marginVertical: spacing.none,
+        shadowRadius: shadows.radius.lg,
+        borderWidth: borders.width.base,
+        borderColor: colors.gray[400],
+    },
+
+    // CHARTS SCREEN SPECIFIC
+    ChartsTopNaviContainer: {
+        padding: spacing.lg,
+        backgroundColor: colors.secondary,
+    },
+    chartsTopNavi: {
+        width: layout.width.chartsNavi,
+        paddingVertical: spacing.lg,
+        shadowColor: colors.black,
+        shadowOffset: shadows.offset.md,
+        shadowOpacity: shadows.opacity.medium,
+        shadowRadius: shadows.radius.md,
+    },
+    placeholdingChart: {
+        width: layout.width.lg,
+        height: layout.height.chart,
+        marginTop: spacing.sm,
+    },
+    placeholdingChartContainer: {
+        backgroundColor: colors.white,
+        borderRadius: borders.radius.md,
+        marginVertical: spacing.sm,
+        shadowColor: colors.black,
+        shadowOffset: shadows.offset.md,
+        shadowOpacity: shadows.opacity.light,
+        shadowRadius: shadows.radius.sm,
+        marginBottom: spacing.xxl,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    chartContainer: {
+        marginHorizontal: spacing.lg_pct,
+        marginBottom: spacing.xxl_pct,
+    },
+    ChartHeader: {
+        marginTop: spacing.lg,
+        ...commonPatterns.transparentSection,
+    },
+
+    darkLabel: {
+        color: colors.darkText,
+    },
+
+    successHeaderText: {
+        color: colors.success,
+    },
+
+    darkHeaderText: {
+        color: colors.darkText,
+    },
+
+    columnButtons: {
+        flexDirection: 'column',
+    },
+
+    whiteButton: {
+        backgroundColor: colors.white,
+    },
+
+    darkButtonText: {
+        color: colors.darkText,
     },
 });

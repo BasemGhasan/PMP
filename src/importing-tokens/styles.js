@@ -8,4 +8,4 @@ export { screenStyles, commonPatterns } from '../styles/screenStyles';
 
 // THEME TOKENS
 export { colors, primaryColors, backgroundColors, textColors } from '../theme/colors';
-export { spacing, layout, typography, borders, shadows } from '../theme/sizing';
+export { spacing, layout, typography, borders, shadows, opacity } from '../theme/sizing';

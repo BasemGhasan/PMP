@@ -4,8 +4,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { 
     layout, 
     commonStyles, 
-    componentStyles 
-} from '../importing-tokens/component-tokens';
+    componentStyles,
+    opacity
+} from '../importing-tokens';
 
 // This is a reusable card component
 const CustomCard = ({
@@ -20,28 +21,32 @@ const CustomCard = ({
   iconColor,
 }) => {
   return (
-    <TouchableOpacity
-      style={[commonStyles.card, style]}
-      onPress={onPress}
-      activeOpacity={0.7}
-    >
-      <View style={commonStyles.flexRowCenter}>
-        <View style={componentStyles.textContainer}>
-          <Text style={[componentStyles.cardTitle, titleStyle]}>{title}</Text>
-          {subtitle && (
-            <Text style={[componentStyles.cardDescription, subtitleStyle]}>{subtitle}</Text>
-          )}
-        </View>
-        {icon && (
-          <Ionicons
-            name={icon}
-            size={iconSize}
-            color={iconColor || titleStyle?.color || styles.title.color}
-            style={styles.icon}
-          />
+  <TouchableOpacity
+    style={[commonStyles.card, style]}
+    onPress={onPress}
+    activeOpacity={opacity.active}
+  >
+    <View style={commonStyles.flexRowSpaceBetween}>
+      {/* Left side (title + subtitle) */}
+      <View style={[componentStyles.textContainer, commonStyles.flex1]}>
+        <Text style={[componentStyles.cardTitle, titleStyle]}>{title}</Text>
+        {subtitle && (
+          <Text style={[componentStyles.cardDescription, subtitleStyle]}>{subtitle}</Text>
         )}
       </View>
-    </TouchableOpacity>
+
+      {/* Right side (icon) */}
+      {icon && (
+        <Ionicons
+          name={icon}
+          size={layout.icon.sm}
+          color={iconColor || titleStyle?.color || componentStyles.cardTitle.color}
+          style={componentStyles.cardIcon}
+        />
+      )}
+    </View>
+  </TouchableOpacity>
+
   );
 };
 

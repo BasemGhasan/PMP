@@ -11,6 +11,7 @@ export const spacing = {
     lg: 12,          // paddingVertical: 12, right: 12
     xl: 15,          // padding: 15
     xxl: 20,         // paddingHorizontal: 20, paddingBottom: 20, marginTop: 20
+    logo: 26,
     xxxl: 35,        // marginLeft: 35
     large: 40,       // marginTop: 40
     xxxxl: 50,       // paddingRight: 50
@@ -24,6 +25,7 @@ export const spacing = {
     xl_pct: "7%",    // marginTop: "7%"
     xxl_pct: "8%",   // marginTop: "8%"
     xxxl_pct: "15%", // marginTop: "15%"
+    logo_pct: "20%",
     xxxxl_pct: "25%", // marginBottom: "25%"
     mega_pct: "40%", // marginTop: "40%"
 };
@@ -33,8 +35,11 @@ export const layout = {
         full: "100%",     // width: "100%"
         form: "80%",      // Common form width
         xl: "95%",        // width: "95%"
-        lg: "80%",        // width: "80%"
+        lg: "90%",        // width: "80%"
         avatar: 80,       // width: 80 (logo/avatar size)
+        half: "50%",
+        chartsNavi: "47%",
+        miniCard: 160,
     },
 
     height: {
@@ -45,6 +50,9 @@ export const layout = {
         image: 300,       // height: 300 (fixed image height)
         avatar: 80,       // height: 80 (logo/avatar size)
         header: "8%",     // height: "8%" (header/appbar)
+        list: 700,
+        search: 45,
+        chart: 300,
     },
 
     // Border radius values
@@ -146,4 +154,9 @@ export const shadows = {
         medium: 0.15,     // shadowOpacity: 0.15 (standard shadows)
         dark: 0.25,       // shadowOpacity: 0.25 (prominent shadows)
     }
+};
+
+export const opacity = {
+    active: 0.7,
+    active_strong: 0.8,
 };

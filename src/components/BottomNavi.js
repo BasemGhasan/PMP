@@ -1,49 +1,73 @@
 import * as React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { TouchableOpacity, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
-//Screens and STRINGS from navigation-tokens (maintaining importing-tokens architecture)
-import { 
-    UsersScreen,
-    ChartsScreen,
-    LogsScreen,
-    STRINGS
-} from '../importing-tokens/navigation-tokens';
+// Tokens
+import { STRINGS } from '../text/strings';
+import { colors } from '../theme/colors';
+import { layout, spacing, shadows, opacity } from '../theme/sizing';
+import { componentStyles } from '../styles/componentStyles';
 
+// Screens
+import UsersScreen from '../screens/Dashboard/UsersScreen';
+import ChartsScreen from '../screens/Dashboard/ChartsScreen';
+import LogsScreen from '../screens/Dashboard/LogsScreen';
 
 const Tab = createBottomTabNavigator();
 
+function CustomTabBarButton({ children, onPress, accessibilityState }) {
+    const focused = accessibilityState?.selected ?? false;
+
+    return (
+        <View
+            style={componentStyles.tabBarButtonContainer}
+        >
+            <TouchableOpacity
+                onPress={onPress}
+                activeOpacity={opacity.active_strong}
+                style={componentStyles.tabBarButton}
+            >
+                {children}
+            </TouchableOpacity>
+        </View>
+    );
+}
+
 function BottomNavi() {
     return (
-        <NavigationContainer> 
         <Tab.Navigator
             screenOptions={({ route }) => ({
-            headerShown: false,
-            tabBarIcon: ({ focused, color, size }) => {
-                let iconName;
-                let rn = route.name;
+                headerShown: false,
+                tabBarStyle: componentStyles.tabBarStyle,
+                tabBarActiveTintColor: colors.white,
+                tabBarInactiveTintColor: colors.lightText,
+                tabBarButton: (props) => <CustomTabBarButton {...props} />,
+                tabBarIcon: ({ focused, color }) => {
+                    let iconName = '';
 
-                if (rn === STRINGS.USERS_TAB) {
-                iconName = focused ? 'people' : 'people-outline';
+                    if (route.name === STRINGS.USERS_TAB) {
+                        iconName = focused ? STRINGS.ICON_PEOPLE : STRINGS.ICON_PEOPLE_OUTLINE;
+                    } else if (route.name === STRINGS.CHARTS_TAB) {
+                        iconName = focused ? STRINGS.ICON_BAR_CHART : STRINGS.ICON_BAR_CHART_OUTLINE;
+                    } else if (route.name === STRINGS.LOGS_TAB) {
+                        iconName = focused ? STRINGS.ICON_LIST : STRINGS.ICON_LIST_OUTLINE;
+                    }
 
-                } else if (rn === STRINGS.CHARTS_TAB) {
-                iconName = focused ? 'bar-chart' : 'bar-chart-outline';
-
-                } else if (rn === STRINGS.LOGS_TAB) {
-                iconName = focused ? 'list' : 'list-outline';
-                }
-
-                return <Ionicons name={iconName} size={size} color={color} />;
-            },
-            })}>
-
+                    return (
+                        <Ionicons
+                            name={iconName}
+                            size={layout.icon.lg}
+                            color={color}
+                        />
+                    );
+                },
+            })}
+        >
             <Tab.Screen name={STRINGS.USERS_TAB} component={UsersScreen} />
             <Tab.Screen name={STRINGS.CHARTS_TAB} component={ChartsScreen} />
             <Tab.Screen name={STRINGS.LOGS_TAB} component={LogsScreen} />
-
         </Tab.Navigator>
-        </NavigationContainer>
     );
 }
 
