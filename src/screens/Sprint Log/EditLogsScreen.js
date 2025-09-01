@@ -17,7 +17,7 @@ import {
 import useAuthForm from "../../forms/useAuthForm";
 import * as Yup from "yup";
 
-export default function EditLogsScreen() {
+export default function EditLogsScreen({navigation}) {
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
 
     const validationSchema = Yup.object().shape({
@@ -98,6 +98,7 @@ export default function EditLogsScreen() {
                         style={screenStyles.CreateUserBtns}
                         backgroundColor={colors.white}
                         textColor={colors.darkText}
+                        onPress={()=> navigation.goBack()}
                     />
                 </View>
                 <CustomOverlay

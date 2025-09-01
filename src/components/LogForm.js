@@ -17,17 +17,6 @@ import {
 const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
 
-    const userOptions = [
-        { label: "Admin", value: "admin" },
-        { label: "Manager", value: "manager" },
-        { label: "Team Member", value: "team member" },
-    ];
-
-    const complianceOptions = [
-        { label: "Yes", value: "yes" },
-        { label: "No", value: "no" },
-    ]
-
     return (
         <ScrollView
             contentContainerStyle={screenStyles.editProfileScrollContainer}
@@ -53,13 +42,14 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                 label={isEditMode ? STRINGS.EDIT_TEAM_MEMBER_TITLE : STRINGS.TEAM_MEMBER_TITLE}
                 value={formik.values[STRINGS.FIELD_TEAM_MEMBER]}
                 onSelect={value => formik.setFieldValue(STRINGS.FIELD_TEAM_MEMBER, value)}
-                options={userOptions}
+                options={STRINGS.TEAM_MEMBER_OPTIONS}
                 placeholder={STRINGS.TEAM_MEMBER_PLACEHOLDER}
                 style={screenStyles.logsDropdowns}
                 error={formik.errors[STRINGS.FIELD_TEAM_MEMBER]}
                 touched={formik.touched[STRINGS.FIELD_TEAM_MEMBER]}
                 isRequired
             />
+            {/* Section 1: Process Compliance */}
             <View style={commonStyles.card}>
                 <Header
                     style={commonPatterns.transparentSection}
@@ -76,7 +66,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     label={STRINGS.COMPLIANCE_DROPDOWN_TITLE11}
                     value={formik.values[STRINGS.FIELD_COMPLIANCE_PR_CREATION]}
                     onSelect={value => formik.setFieldValue(STRINGS.FIELD_COMPLIANCE_PR_CREATION, value)}
-                    options={complianceOptions}
+                    options={STRINGS.PROCESS_COMPLIANCE_OPTIONS}
                     placeholder={isEditMode ? '' : STRINGS.COMPLIANCE_DROPDOWN_PLACEHOLDER1}
                     style={screenStyles.logsDropdowns}
                     error={formik.errors[STRINGS.FIELD_COMPLIANCE_PR_CREATION]}
@@ -102,7 +92,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     label={STRINGS.COMPLIANCE_DROPDOWN_TITLE12}
                     value={formik.values[STRINGS.FIELD_COMPLIANCE_PR_NOTIFICATION]}
                     onSelect={value => formik.setFieldValue(STRINGS.FIELD_COMPLIANCE_PR_NOTIFICATION, value)}
-                    options={complianceOptions}
+                    options={STRINGS.PROCESS_COMPLIANCE_OPTIONS}
                     placeholder={isEditMode ? '' : STRINGS.COMPLIANCE_DROPDOWN_PLACEHOLDER1}
                     style={screenStyles.logsDropdowns}
                     error={formik.errors[STRINGS.FIELD_COMPLIANCE_PR_NOTIFICATION]}
@@ -128,7 +118,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     label={STRINGS.COMPLIANCE_DROPDOWN_TITLE13}
                     value={formik.values[STRINGS.FIELD_COMPLIANCE_TICKET_CREATION]}
                     onSelect={value => formik.setFieldValue(STRINGS.FIELD_COMPLIANCE_TICKET_CREATION, value)}
-                    options={complianceOptions}
+                    options={STRINGS.PROCESS_COMPLIANCE_OPTIONS}
                     placeholder={isEditMode ? '' : STRINGS.COMPLIANCE_DROPDOWN_PLACEHOLDER1}
                     style={screenStyles.logsDropdowns}
                     error={formik.errors[STRINGS.FIELD_COMPLIANCE_TICKET_CREATION]}
@@ -154,7 +144,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     label={STRINGS.COMPLIANCE_DROPDOWN_TITLE14}
                     value={formik.values[STRINGS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE]}
                     onSelect={value => formik.setFieldValue(STRINGS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE, value)}
-                    options={complianceOptions}
+                    options={STRINGS.PROCESS_COMPLIANCE_OPTIONS}
                     placeholder={isEditMode ? '' : STRINGS.COMPLIANCE_DROPDOWN_PLACEHOLDER1}
                     style={screenStyles.logsDropdowns}
                     error={formik.errors[STRINGS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE]}
@@ -187,6 +177,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     </View>
                 </View>
             </View>
+            {/* Section 2: Code Quality */}
             <View style={commonStyles.card}>
                 <Header
                     style={commonPatterns.transparentSection}
@@ -203,7 +194,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     label={STRINGS.COMPLIANCE_DROPDOWN_TITLE21}
                     value={formik.values[STRINGS.FIELD_QUALITY_UNIT_TEST]}
                     onSelect={value => formik.setFieldValue(STRINGS.FIELD_QUALITY_UNIT_TEST, value)}
-                    options={complianceOptions}
+                    options={STRINGS.CODE_QUALITY_OPTIONS}
                     placeholder={isEditMode ? '' : STRINGS.COMPLIANCE_DROPDOWN_PLACEHOLDER2}
                     style={screenStyles.logsDropdowns}
                     error={formik.errors[STRINGS.FIELD_QUALITY_UNIT_TEST]}
@@ -229,7 +220,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     label={STRINGS.COMPLIANCE_DROPDOWN_TITLE22}
                     value={formik.values[STRINGS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS]}
                     onSelect={value => formik.setFieldValue(STRINGS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS, value)}
-                    options={complianceOptions}
+                    options={STRINGS.CODE_QUALITY_OPTIONS}
                     placeholder={isEditMode ? '' : STRINGS.COMPLIANCE_DROPDOWN_PLACEHOLDER2}
                     style={screenStyles.logsDropdowns}
                     error={formik.errors[STRINGS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS]}
@@ -262,6 +253,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     </View>
                 </View>
             </View>
+            {/* Section 3: Team Player (Engagement) */}
             <View style={commonStyles.card}>
                 <Header
                     style={commonPatterns.transparentSection}
@@ -278,7 +270,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     label={STRINGS.COMPLIANCE_DROPDOWN_TITLE31}
                     value={formik.values[STRINGS.FIELD_ENGAGEMENT_PARTICIPATION]}
                     onSelect={value => formik.setFieldValue(STRINGS.FIELD_ENGAGEMENT_PARTICIPATION, value)}
-                    options={complianceOptions}
+                    options={STRINGS.ENGAGEMENT_OPTIONS}
                     placeholder={isEditMode ? '' : STRINGS.COMPLIANCE_DROPDOWN_PLACEHOLDER3}
                     style={screenStyles.logsDropdowns}
                     error={formik.errors[STRINGS.FIELD_ENGAGEMENT_PARTICIPATION]}
@@ -304,7 +296,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     label={STRINGS.COMPLIANCE_DROPDOWN_TITLE32}
                     value={formik.values[STRINGS.FIELD_ENGAGEMENT_COLLABORATION]}
                     onSelect={value => formik.setFieldValue(STRINGS.FIELD_ENGAGEMENT_COLLABORATION, value)}
-                    options={complianceOptions}
+                    options={STRINGS.ENGAGEMENT_OPTIONS}
                     placeholder={isEditMode ? '' : STRINGS.COMPLIANCE_DROPDOWN_PLACEHOLDER3_2}
                     style={screenStyles.logsDropdowns}
                     error={formik.errors[STRINGS.FIELD_ENGAGEMENT_COLLABORATION]}
@@ -337,6 +329,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     </View>
                 </View>
             </View>
+            {/* Section 4: Team Performance Metrics */}
             <View style={commonStyles.card}>
                 <Header
                     style={commonPatterns.transparentSection}

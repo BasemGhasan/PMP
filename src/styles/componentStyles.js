@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Platform } from 'react-native';
 import { colors } from '../theme/colors';
 import { 
     spacing, 
@@ -155,6 +155,11 @@ export const componentStyles = StyleSheet.create({
         color: colors.darkText,
     },
 
+    dropdownTextContainer: {
+        flex: 1,
+        marginRight: spacing.md,
+    },
+
     placeholderText: {
         color: colors.gray[400],
     },
@@ -163,6 +168,30 @@ export const componentStyles = StyleSheet.create({
         padding: spacing.xl,
         borderBottomWidth: borders.width.base,
         borderBottomColor: colors.gray[100],
+    },
+
+    dropdownModalOverlay: {
+        flex: 1,
+    },
+
+    dropdownList: {
+        position: 'absolute',
+        backgroundColor: colors.white,
+        borderRadius: borders.radius.sm,
+        borderWidth: borders.width.base,
+        borderColor: colors.gray[300],
+        maxHeight: 200,
+        ...Platform.select({
+            ios: {
+                shadowColor: colors.black,
+                shadowOffset: shadows.offset.md,
+                shadowOpacity: shadows.opacity.light,
+                shadowRadius: shadows.radius.sm,
+            },
+            android: {
+                elevation: 5,
+            },
+        }),
     },
 
     // HEADER SPECIFIC

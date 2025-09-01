@@ -21,18 +21,6 @@ import * as Yup from "yup";
 export default function CreateUserScreen({navigation}) {
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
 
-    const userOptions = [
-        { label: "Admin", value: "admin" },
-        { label: "Manager", value: "manager" },
-        { label: "Team Member", value: "team member" },
-    ];
-
-    const teamOptions = [
-        { label: "TeamA", value: "teamA" },
-        { label: "TeamB", value: "teamB" },
-        { label: "TeamC", value: "teamC" },
-    ];
-
     const validationSchema = Yup.object().shape({
         [STRINGS.FIELD_FULL_NAME]: Yup.string().required(STRINGS.FULL_NAME_REQUIRED_MESSAGE),
         [STRINGS.FIELD_EMAIL]: Yup.string().email(STRINGS.INVALID_EMAIL_MESSAGE).required(STRINGS.EMAIL_REQUIRED_MESSAGE),
@@ -100,7 +88,7 @@ export default function CreateUserScreen({navigation}) {
                             label={STRINGS.ROLE_LABEL}
                             value={formik.values[STRINGS.FIELD_ROLE]}
                             onSelect={value => formik.setFieldValue(STRINGS.FIELD_ROLE, value)}
-                            options={userOptions}
+                            options={STRINGS.USER_OPTIONS}
                             placeholder={STRINGS.ROLE_DROPDOWN_PLACEHOLDER}
                             error={formik.errors[STRINGS.FIELD_ROLE]}
                             touched={formik.touched[STRINGS.FIELD_ROLE]}
@@ -109,7 +97,7 @@ export default function CreateUserScreen({navigation}) {
                             label={STRINGS.TEAM_LABEL}
                             value={formik.values[STRINGS.FIELD_TEAM]}
                             onSelect={value => formik.setFieldValue(STRINGS.FIELD_TEAM, value)}
-                            options={teamOptions}
+                            options={STRINGS.TEAM_OPTIONS}
                             placeholder={STRINGS.TEAM_DROPDOWN_PLACEHOLDER}
                             error={formik.errors[STRINGS.FIELD_TEAM]}
                             touched={formik.touched[STRINGS.FIELD_TEAM]}

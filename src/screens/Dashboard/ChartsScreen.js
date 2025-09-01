@@ -29,18 +29,6 @@ export default function ChartsScreen() {
     const [activeButton, setActiveButton] = useState(STRINGS.BUTTON_STATE_MEMBER);
     const [selectedOption, setSelectedOption] = useState("");
 
-    const userOptions = [
-        { label: "Admin", value: "admin" },
-        { label: "Manager", value: "manager" },
-        { label: "Team Member", value: "team member" },
-    ];
-
-    const teamOptions = [
-        { label: "TeamA", value: "teamA" },
-        { label: "TeamB", value: "teamB" },
-        { label: "TeamC", value: "teamC" },
-    ];
-
     useEffect(() => {
         setSelectedOption("");
     }, [activeButton]);
@@ -79,7 +67,7 @@ export default function ChartsScreen() {
                         label={activeButton === STRINGS.BUTTON_STATE_TEAM ? STRINGS.TEAM_DROPDOWN_TITLE : STRINGS.MEMBER_DROPDOWN_TITLE}
                         value={selectedOption}
                         onSelect={setSelectedOption}
-                        options={activeButton === STRINGS.BUTTON_STATE_TEAM ? teamOptions : userOptions}
+                        options={activeButton === STRINGS.BUTTON_STATE_TEAM ? STRINGS.TEAM_OPTIONS : STRINGS.TEAM_MEMBER_OPTIONS}
                         placeholder={activeButton === STRINGS.BUTTON_STATE_TEAM ? STRINGS.TEAM_DROPDOWN_PLACEHOLDER : STRINGS.TEAM_MEMBER_PLACEHOLDER}
                         style={screenStyles.logsDropdowns}
                     />

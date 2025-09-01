@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {
     Text,
@@ -6,6 +6,8 @@ import {
     TouchableOpacity,
     Modal,
     FlatList,
+    Pressable,
+    Platform,
 } from "react-native";
 import { 
     commonStyles, 
@@ -27,10 +29,21 @@ const CustomDropdown = ({
     isRequired,
 }) => {
     const [isVisible, setIsVisible] = useState(false);
+    const dropdownRef = useRef(null);
+    const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
 
     const handleSelect = (selectedValue) => {
         onSelect && onSelect(selectedValue);
         setIsVisible(false);
+    };
+
+    const toggleDropdown = () => {
+        if (dropdownRef.current) {
+            dropdownRef.current.measure((fx, fy, width, height, px, py) => {
+                setDropdownPosition({ top: py + height, left: px, width: width });
+            });
+        }
+        setIsVisible(!isVisible);
     };
 
     const selectedOption = options.find((option) => option.value === value);
@@ -44,28 +57,31 @@ const CustomDropdown = ({
             </Text>
 
             <TouchableOpacity
+                ref={dropdownRef}
                 style={componentStyles.dropdown}
-                onPress={() => setIsVisible(true)}
+                onPress={toggleDropdown}
             >
-                <Text
-                    style={[
-                        componentStyles.dropdownText,
-                        !selectedOption && componentStyles.placeholderText,
-                    ]}
-                >
-                    {displayText}
-                </Text>
-                <Ionicons name={STRINGS.ICON_CHEVRON_DOWN_OUTLINE}/>
+                <View style={componentStyles.dropdownTextContainer}>
+                    <Text
+                        style={[
+                            componentStyles.dropdownText,
+                            !selectedOption && componentStyles.placeholderText,
+                        ]}
+                    >
+                        {displayText}
+                    </Text>
+                </View>
+                <Ionicons name={isVisible ? STRINGS.ICON_CHEVRON_UP_OUTLINE : STRINGS.ICON_CHEVRON_DOWN_OUTLINE}/>
             </TouchableOpacity>
 
             {touched && error && <Text style={commonStyles.errorText}>{error}</Text>}
 
-            <Modal visible={isVisible} transparent animationType="fade">
-                <TouchableOpacity
-                    style={commonStyles.modalOverlay}
+            <Modal visible={isVisible} transparent animationType="none">
+                <Pressable
+                    style={componentStyles.dropdownModalOverlay}
                     onPress={() => setIsVisible(false)}
                 >
-                    <View style={commonStyles.modalContent}>
+                    <View style={[componentStyles.dropdownList, { top: dropdownPosition.top, left: dropdownPosition.left, width: dropdownPosition.width }]}>
                         <FlatList
                             data={options}
                             keyExtractor={(item, index) => index.toString()}
@@ -79,7 +95,7 @@ const CustomDropdown = ({
                             )}
                         />
                     </View>
-                </TouchableOpacity>
+                </Pressable>
             </Modal>
         </View>
     );

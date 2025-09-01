@@ -202,6 +202,45 @@ export const STRINGS = {
     QUALITY_CHART: "Overall Quality",
     COMPLAINCE_CHART: "Overall Compliance",
 
+    // Dropdown Options
+    USER_OPTIONS: [
+        { label: "Admin", value: "admin" },
+        { label: "Manager", value: "manager" },
+        { label: "Team Member", value: "team member" },
+    ],
+    TEAM_OPTIONS: [
+        { label: "TeamA", value: "teamA" },
+        { label: "TeamB", value: "teamB" },
+        { label: "TeamC", value: "teamC" },
+    ],
+    TEAM_MEMBER_OPTIONS: [
+        { label: "Team Member 1", value: "team-member-1" },
+        { label: "Team Member 2", value: "team-member-2" },
+        { label: "Team Member 3", value: "team-member-3" },
+        { label: "Team Member 4", value: "team-member-4" },
+    ],
+    PROCESS_COMPLIANCE_OPTIONS: [
+        { label: "Always Compliant (0-2 incidents)", value: "always-compliant" },
+        { label: "Mostly Compliant (3-5 incidents)", value: "mostly-compliant" },
+        { label: "Sometimes Compliant (6-8 incidents)", value: "sometimes-compliant" },
+        { label: "Rarely Compliant (9-11 incidents)", value: "rarely-compliant" },
+        { label: "Never Compliant (> 11 incidents)", value: "never-compliant" },
+    ],
+    CODE_QUALITY_OPTIONS: [
+        { label: "Exceptional Quality (1-2 revisions)", value: "exceptional-quality" },
+        { label: "High Quality (1-2 revisions)", value: "high-quality" },
+        { label: "Solid Quality (3-4 revisions)", value: "solid-quality" },
+        { label: "Moderate Quality (4-5 revisions)", value: "moderate-quality" },
+        { label: "Low Quality (over 5 revisions)", value: "low-quality" },
+    ],
+    ENGAGEMENT_OPTIONS: [
+        { label: "Exceptional Engagement", value: "exceptional-engagement" },
+        { label: "High Engagement", value: "high-engagement" },
+        { label: "Moderate Engagement", value: "moderate-engagement" },
+        { label: "Low Engagement", value: "low-engagement" },
+        { label: "Minimal Engagement", value: "minimal-engagement" },
+    ],
+
     // Icons
     ICON_EYE: 'eye',
     ICON_EYE_OFF: 'eye-off',
@@ -220,6 +259,7 @@ export const STRINGS = {
     ICON_LIST: 'list',
     ICON_LIST_OUTLINE: 'list-outline',
     ICON_CHEVRON_DOWN_OUTLINE: 'chevron-down-outline',
+    ICON_CHEVRON_UP_OUTLINE: 'chevron-up-outline',
     ICON_CLOSE: 'close',
 
     // Screen Names 
