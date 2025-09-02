@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React, { useState } from 'react';
 import { 
     View, 
     Image, 
@@ -6,16 +6,20 @@ import {
     KeyboardAvoidingView, 
     Platform,
     StatusBar,
+    Text,
 } from 'react-native';
 
 import { Header, CustomInput, CustomButton, CustomLink } from '../../components';
-import { screenStyles, commonPatterns, STRINGS } from '../../importing-tokens';
+import { screenStyles, commonPatterns, STRINGS, commonStyles } from '../../importing-tokens';
 import { logoPlaceholder } from '../../importing-tokens/assets';
+import { auth } from '../../../firebaseConfig';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
 import useAuthForm from '../../forms/useAuthForm';
 import * as Yup from 'yup';
 
 export default function LoginScreen({navigation}) {
+    const [error, setError] = useState(null);
     const loginValidationSchema = Yup.object().shape({
         [STRINGS.FIELD_EMAIL]: Yup.string()
             .email(STRINGS.INVALID_EMAIL_MESSAGE)
@@ -28,9 +32,13 @@ export default function LoginScreen({navigation}) {
     const formik = useAuthForm({
         initialValues: { [STRINGS.FIELD_EMAIL]: '', [STRINGS.FIELD_PASSWORD]: '' },
         validationSchema: loginValidationSchema,
-        onSubmit: (values) => {
-            console.log(values);
-            navigation.navigate(STRINGS.SCREEN_MAIN);
+        onSubmit: async (values) => {
+            setError(null);
+            try {
+                await signInWithEmailAndPassword(auth, values[STRINGS.FIELD_EMAIL], values[STRINGS.FIELD_PASSWORD]);
+            } catch (error) {
+                setError(error.message);
+            }
         },
     });
 
@@ -94,6 +102,7 @@ export default function LoginScreen({navigation}) {
                         style={commonPatterns.standardButton}
                         onPress={formik.handleSubmit}
                     />
+                    {error && <Text style={commonStyles.errorText}>{error}</Text>}
                 </View>
             </ScrollView>
         </KeyboardAvoidingView>

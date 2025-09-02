@@ -15,7 +15,7 @@ import {
     STRINGS,
     commonStyles
 } from '../../importing-tokens';
-import useAuthForm from "../../forms/useAuthForm";
+import useAuthForm from "../../Hooks/useAuthForm";
 import * as Yup from "yup";
 
 export default function CreateUserScreen({navigation}) {

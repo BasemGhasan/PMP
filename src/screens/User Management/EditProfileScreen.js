@@ -21,6 +21,8 @@ import {
     STRINGS
 } from '../../importing-tokens';
 import { Ionicons } from "@expo/vector-icons";
+import { auth } from '../../../firebaseConfig';
+import { signOut } from 'firebase/auth';
 
 export default function EditProfileScreen({ navigation }) {
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
@@ -197,9 +199,13 @@ export default function EditProfileScreen({ navigation }) {
                 headerTitleStyle={screenStyles.darkHeaderText}
                 buttonsContainerStyle={screenStyles.columnButtons}
                 button1Title={STRINGS.OVERLAY_LOGOUT_BUTTON}
-                button1OnPress={() => {
-                    navigation.navigate(STRINGS.SCREEN_LOGIN);
-                    setLogoutOverlayVisible(false);
+                button1OnPress={async () => {
+                    try {
+                        await signOut(auth);
+                        setLogoutOverlayVisible(false);
+                    } catch (error) {
+                        console.error("Error signing out: ", error);
+                    }
                 }}
                 button2Title={STRINGS.OVERLAY_CANCEL_BUTTON}
                 button2OnPress={() => setLogoutOverlayVisible(false)}

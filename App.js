@@ -1,8 +1,10 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
+import { View, ActivityIndicator } from 'react-native';
 
 import { STRINGS } from './src/text/strings';
+import useAuth from './src/Hooks/useAuth';
 
 import LoginScreen from './src/screens/Authentication/LoginScreen';
 import ForgotPasswordScreen from './src/screens/Authentication/ForgotPasswordScreen';
@@ -15,24 +17,49 @@ import EditLogsScreen from './src/screens/Sprint Log/EditLogsScreen';
 
 const Stack = createStackNavigator();
 
-export default function App() {
+function AuthStack() {
   return (
-    <NavigationContainer>
-      <Stack.Navigator 
-        initialRouteName={STRINGS.SCREEN_ONBOARDING}
-        screenOptions={{
-          headerShown: false
-        }}
-      >
-        <Stack.Screen name={STRINGS.SCREEN_LOGIN} component={LoginScreen} />
-        <Stack.Screen name={STRINGS.SCREEN_FORGOT_PASSWORD} component={ForgotPasswordScreen} />
-        <Stack.Screen name={STRINGS.SCREEN_ONBOARDING} component={OnboardingScreen} />
+    <Stack.Navigator 
+      initialRouteName={STRINGS.SCREEN_ONBOARDING}
+      screenOptions={{ headerShown: false }}
+    >
+      <Stack.Screen name={STRINGS.SCREEN_ONBOARDING} component={OnboardingScreen} />
+      <Stack.Screen name={STRINGS.SCREEN_LOGIN} component={LoginScreen} />
+      <Stack.Screen name={STRINGS.SCREEN_FORGOT_PASSWORD} component={ForgotPasswordScreen} />
+    </Stack.Navigator>
+  );
+}
+
+function MainStack() {
+  return (
+    <Stack.Navigator 
+      initialRouteName={STRINGS.SCREEN_MAIN}
+      screenOptions={{ headerShown: false }}
+    >
         <Stack.Screen name={STRINGS.SCREEN_MAIN} component={BottomNavi} />
         <Stack.Screen name={STRINGS.SCREEN_EDIT_PROFILE} component={EditProfileScreen} />
         <Stack.Screen name={STRINGS.SCREEN_CREATE_USER} component={CreateUserScreen} />
         <Stack.Screen name={STRINGS.SCREEN_EDIT_USER} component={EditUserScreen} />
         <Stack.Screen name={STRINGS.SCREEN_EDIT_LOG} component={EditLogsScreen} />
-      </Stack.Navigator>
+    </Stack.Navigator>
+  );
+}
+
+
+export default function App() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+        <ActivityIndicator size="large" color="#0000ff" />
+      </View>
+    );
+  }
+
+  return (
+    <NavigationContainer>
+      {user ? <MainStack /> : <AuthStack />}
     </NavigationContainer>
   );
 }
