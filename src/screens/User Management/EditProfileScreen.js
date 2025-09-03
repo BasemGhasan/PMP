@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 // Import components, styles, theme tokens, and patterns from their respective sources
 import { Header, CustomInput, CustomButton, CustomLink, CustomAppbar, CustomOverlay } from '../../components';
-import useAuthForm from '../../forms/useAuthForm';
+import useAuthForm from '../../Hooks/useAuthForm';
 import * as Yup from 'yup';
 import { 
     colors,

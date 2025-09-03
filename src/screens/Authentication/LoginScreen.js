@@ -15,7 +15,7 @@ import { logoPlaceholder } from '../../importing-tokens/assets';
 import { auth } from '../../../firebaseConfig';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 
-import useAuthForm from '../../forms/useAuthForm';
+import useAuthForm from '../../Hooks/useAuthForm';
 import * as Yup from 'yup';
 
 export default function LoginScreen({navigation}) {

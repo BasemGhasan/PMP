@@ -17,6 +17,10 @@ export const componentStyles = StyleSheet.create({
         justifyContent: 'center',
     },
 
+    buttonLoading: {
+        opacity: 0.7,
+    },
+
     iconMargin: {
         marginRight: 6,
     },

@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, Text, View } from 'react-native';
+import { TouchableOpacity, Text, View, ActivityIndicator } from 'react-native';
 import { 
   colors, 
   commonStyles, 
@@ -14,11 +14,13 @@ const CustomButton = ({
   textColor, 
   textStyle, 
   style,
-  icon 
+  icon,
+  loading = false,
 }) => {
   const containerStyle = [
     commonStyles.formButton, 
-    { backgroundColor: backgroundColor }
+    { backgroundColor: backgroundColor },
+    loading && componentStyles.buttonLoading,
   ].concat(style);
 
   const combinedTextStyle = [
@@ -30,12 +32,19 @@ const CustomButton = ({
     <TouchableOpacity 
       style={containerStyle} 
       onPress={onPress}
+      disabled={loading}
     >
       <View style={componentStyles.buttonContentContainer}>
-        {icon ? <View style={componentStyles.iconMargin}>{icon}</View> : null}
-        <Text style={combinedTextStyle}>
-          {title}
-        </Text>
+        {loading ? (
+          <ActivityIndicator color={textColor || colors.white} />
+        ) : (
+          <>
+            {icon ? <View style={componentStyles.iconMargin}>{icon}</View> : null}
+            <Text style={combinedTextStyle}>
+              {title}
+            </Text>
+          </>
+        )}
       </View>
     </TouchableOpacity>
   );

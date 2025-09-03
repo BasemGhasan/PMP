@@ -1,11 +1,12 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
     View,
     ScrollView,
     KeyboardAvoidingView,
     Platform,
     StatusBar,
-    SafeAreaView
+    SafeAreaView,
+    ActivityIndicator
 } from 'react-native';
 import CustomInput from '../../components/CustomInput';
 import CustomAppbar from '../../components/CustomAppbar';
@@ -24,8 +25,27 @@ import {
     layout
 } from '../../importing-tokens';
 import { Ionicons } from "@expo/vector-icons";
+import { getUsers } from "../../firebase/users";
 
-export default function EditUserScreen({navigation}) {
+export default function UsersScreen({navigation}) {
+    const [users, setUsers] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchUsers = async () => {
+            try {
+                const usersData = await getUsers();
+                setUsers(usersData);
+            } catch (error) {
+                console.error("Error fetching users: ", error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchUsers();
+    }, []);
+
     return (
         <View style={commonPatterns.screenContainer}>
             <StatusBar
@@ -60,40 +80,31 @@ export default function EditUserScreen({navigation}) {
                         onPress={()=> navigation.navigate(STRINGS.SCREEN_CREATE_USER)}
                     />
                 </View>
-                <ScrollView
-                    contentContainerStyle={screenStyles.editProfileScrollContainer}
-                    showsVerticalScrollIndicator={true}
-                    keyboardShouldPersistTaps="handled"
-                >
-                    <View
-                        style={commonPatterns.horizontalPadding}
-                    >
-                        <CustomCard
-                            title={STRINGS.User1Name}
-                            subtitle={STRINGS.User1Email}
-                            icon={STRINGS.ICON_CHEVRON_FORWARD}
-                            onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_USER)}
-                        />
-                        <CustomCard
-                            title={STRINGS.User2Name}
-                            subtitle={STRINGS.User2Email}
-                            icon={STRINGS.ICON_CHEVRON_FORWARD}
-                            onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_USER)}
-                        />
-                        <CustomCard
-                            title={STRINGS.User3Name}
-                            subtitle={STRINGS.User3Email}
-                            icon={STRINGS.ICON_CHEVRON_FORWARD}
-                            onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_USER)}
-                        />
-                        <CustomCard
-                            title={STRINGS.User4Name}
-                            subtitle={STRINGS.User4Email}
-                            icon={STRINGS.ICON_CHEVRON_FORWARD}
-                            onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_USER)}
-                        />
+                {isLoading ? (
+                    <View style={commonStyles.loadingContainer}>
+                        <ActivityIndicator size="large" color={colors.primary} />
                     </View>
-                </ScrollView>
+                ) : (
+                    <ScrollView
+                        contentContainerStyle={screenStyles.editProfileScrollContainer}
+                        showsVerticalScrollIndicator={true}
+                        keyboardShouldPersistTaps="handled"
+                    >
+                        <View
+                            style={commonPatterns.horizontalPadding}
+                        >
+                            {users.map((user) => (
+                                <CustomCard
+                                    key={user.id}
+                                    title={user.fullName}
+                                    subtitle={user.email}
+                                    icon={STRINGS.ICON_CHEVRON_FORWARD}
+                                    onPress={() => navigation.navigate(STRINGS.SCREEN_EDIT_USER, { user })}
+                                />
+                            ))}
+                        </View>
+                    </ScrollView>
+                )}
             </KeyboardAvoidingView>
         </View>
     );

@@ -17,15 +17,21 @@ import {
 } from '../../importing-tokens';
 import useAuthForm from "../../Hooks/useAuthForm";
 import * as Yup from "yup";
+import { createUser } from "../../firebase/users";
 
 export default function CreateUserScreen({navigation}) {
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
+    const [isLoading, setIsLoading] = React.useState(false);
 
     const validationSchema = Yup.object().shape({
         [STRINGS.FIELD_FULL_NAME]: Yup.string().required(STRINGS.FULL_NAME_REQUIRED_MESSAGE),
         [STRINGS.FIELD_EMAIL]: Yup.string().email(STRINGS.INVALID_EMAIL_MESSAGE).required(STRINGS.EMAIL_REQUIRED_MESSAGE),
         [STRINGS.FIELD_ROLE]: Yup.string().required(STRINGS.ROLE_REQUIRED_MESSAGE),
-        [STRINGS.FIELD_TEAM]: Yup.string().required(STRINGS.TEAM_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_TEAM]: Yup.string().when(STRINGS.FIELD_ROLE, {
+            is: (role) => role !== 'admin',
+            then: () => Yup.string().required(STRINGS.TEAM_REQUIRED_MESSAGE),
+            otherwise: () => Yup.string().notRequired(),
+        }),
         [STRINGS.FIELD_PASSWORD]: Yup.string().min(8, STRINGS.PASSWORD_MIN_LENGTH_MESSAGE).required(STRINGS.PASSWORD_REQUIRED_MESSAGE),
     });
 
@@ -38,9 +44,28 @@ export default function CreateUserScreen({navigation}) {
             [STRINGS.FIELD_PASSWORD]: "",
         },
         validationSchema: validationSchema,
-        onSubmit: (values) => {
-            console.log(values);
-            setOverlayVisible(true);
+        onSubmit: async (values, { resetForm, setFieldError }) => {
+            setIsLoading(true);
+            try {
+                await createUser({
+                    email: values[STRINGS.FIELD_EMAIL],
+                    password: values[STRINGS.FIELD_PASSWORD],
+                    fullName: values[STRINGS.FIELD_FULL_NAME],
+                    role: values[STRINGS.FIELD_ROLE],
+                    team: values[STRINGS.FIELD_TEAM],
+                });
+                setOverlayVisible(true);
+                resetForm();
+            } catch (error) {
+                if (error.code === 'auth/email-already-in-use') {
+                    setFieldError(STRINGS.FIELD_EMAIL, 'That email address is already in use!');
+                } else {
+                    console.error("Error creating user: ", error);
+                    // Optionally, show a generic error message to the user
+                }
+            } finally {
+                setIsLoading(false);
+            }
         },
     });
 
@@ -87,21 +112,28 @@ export default function CreateUserScreen({navigation}) {
                         <CustomDropdown
                             label={STRINGS.ROLE_LABEL}
                             value={formik.values[STRINGS.FIELD_ROLE]}
-                            onSelect={value => formik.setFieldValue(STRINGS.FIELD_ROLE, value)}
+                            onSelect={value => {
+                                formik.setFieldValue(STRINGS.FIELD_ROLE, value);
+                                if (value === 'admin') {
+                                    formik.setFieldValue(STRINGS.FIELD_TEAM, '');
+                                }
+                            }}
                             options={STRINGS.USER_OPTIONS}
                             placeholder={STRINGS.ROLE_DROPDOWN_PLACEHOLDER}
                             error={formik.errors[STRINGS.FIELD_ROLE]}
                             touched={formik.touched[STRINGS.FIELD_ROLE]}
                         />
-                        <CustomDropdown
-                            label={STRINGS.TEAM_LABEL}
-                            value={formik.values[STRINGS.FIELD_TEAM]}
-                            onSelect={value => formik.setFieldValue(STRINGS.FIELD_TEAM, value)}
-                            options={STRINGS.TEAM_OPTIONS}
-                            placeholder={STRINGS.TEAM_DROPDOWN_PLACEHOLDER}
-                            error={formik.errors[STRINGS.FIELD_TEAM]}
-                            touched={formik.touched[STRINGS.FIELD_TEAM]}
-                        />
+                        {formik.values[STRINGS.FIELD_ROLE] !== 'admin' && (
+                            <CustomDropdown
+                                label={STRINGS.TEAM_LABEL}
+                                value={formik.values[STRINGS.FIELD_TEAM]}
+                                onSelect={value => formik.setFieldValue(STRINGS.FIELD_TEAM, value)}
+                                options={STRINGS.TEAM_OPTIONS}
+                                placeholder={STRINGS.TEAM_DROPDOWN_PLACEHOLDER}
+                                error={formik.errors[STRINGS.FIELD_TEAM]}
+                                touched={formik.touched[STRINGS.FIELD_TEAM]}
+                            />
+                        )}
                         <CustomInput
                             label={STRINGS.PASSWORD_LABEL}
                             placeholder={STRINGS.PASSWORD_PLACEHOLDER}
@@ -131,6 +163,7 @@ export default function CreateUserScreen({navigation}) {
                         style={screenStyles.CreateUserBtns}
                         backgroundColor={colors.primary}
                         onPress={formik.handleSubmit}
+                        loading={isLoading}
                     />
                     <CustomButton
                         title={STRINGS.OVERLAY_CANCEL_BUTTON}
@@ -138,6 +171,10 @@ export default function CreateUserScreen({navigation}) {
                         style={screenStyles.CreateUserBtns}
                         backgroundColor={colors.white}
                         textColor={colors.darkText}
+                        onPress={() => {
+                            navigation.goBack();
+                            formik.resetForm();
+                        }}
                     />
                 </View>
             </KeyboardAvoidingView>
