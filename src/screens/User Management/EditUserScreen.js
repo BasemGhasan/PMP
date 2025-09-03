@@ -60,6 +60,7 @@ export default function EditUserScreen({navigation}) {
                 email: values.email,
                 role: values.role,
                 team: values.team,
+                password: values.password,
             };
 
             // Don't include the team if the user is an admin

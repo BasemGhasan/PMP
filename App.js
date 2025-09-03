@@ -4,7 +4,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { View, ActivityIndicator } from 'react-native';
 
 import { STRINGS } from './src/text/strings';
-import useAuth from './src/Hooks/useAuth';
+import { useAuth, AuthProvider } from './src/Hooks/useAuth';
 
 import LoginScreen from './src/screens/Authentication/LoginScreen';
 import ForgotPasswordScreen from './src/screens/Authentication/ForgotPasswordScreen';
@@ -45,8 +45,7 @@ function MainStack() {
   );
 }
 
-
-export default function App() {
+function RootNavigator() {
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -61,5 +60,13 @@ export default function App() {
     <NavigationContainer>
       {user ? <MainStack /> : <AuthStack />}
     </NavigationContainer>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <RootNavigator />
+    </AuthProvider>
   );
 }

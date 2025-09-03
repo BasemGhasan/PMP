@@ -6,7 +6,8 @@ import {
     Platform,
     StatusBar,
     SafeAreaView,
-    ActivityIndicator
+    ActivityIndicator,
+    RefreshControl
 } from 'react-native';
 import CustomInput from '../../components/CustomInput';
 import CustomAppbar from '../../components/CustomAppbar';
@@ -26,24 +27,34 @@ import {
 } from '../../importing-tokens';
 import { Ionicons } from "@expo/vector-icons";
 import { getUsers } from "../../firebase/users";
+import { useAuth } from "../../Hooks/useAuth";
 
 export default function UsersScreen({navigation}) {
+    const { user: currentUser } = useAuth();
     const [users, setUsers] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [isRefreshing, setIsRefreshing] = useState(false);
+
+    const fetchUsers = async () => {
+        try {
+            const usersData = await getUsers();
+            // Filter out the current user from the list
+            const filteredUsers = usersData.filter(user => user.id !== currentUser.id);
+            setUsers(filteredUsers);
+        } catch (error) {
+            console.error("Error fetching users: ", error);
+        }
+    };
 
     useEffect(() => {
-        const fetchUsers = async () => {
-            try {
-                const usersData = await getUsers();
-                setUsers(usersData);
-            } catch (error) {
-                console.error("Error fetching users: ", error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
+        setIsLoading(true);
+        fetchUsers().finally(() => setIsLoading(false));
+    }, []);
 
-        fetchUsers();
+    const onRefresh = React.useCallback(async () => {
+        setIsRefreshing(true);
+        await fetchUsers();
+        setIsRefreshing(false);
     }, []);
 
     return (
@@ -89,6 +100,9 @@ export default function UsersScreen({navigation}) {
                         contentContainerStyle={screenStyles.editProfileScrollContainer}
                         showsVerticalScrollIndicator={true}
                         keyboardShouldPersistTaps="handled"
+                        refreshControl={
+                            <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
+                        }
                     >
                         <View
                             style={commonPatterns.horizontalPadding}

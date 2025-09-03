@@ -12,14 +12,14 @@ import {
 import { Header, CustomInput, CustomButton, CustomLink } from '../../components';
 import { screenStyles, commonPatterns, STRINGS, commonStyles } from '../../importing-tokens';
 import { logoPlaceholder } from '../../importing-tokens/assets';
-import { auth } from '../../../firebaseConfig';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-
 import useAuthForm from '../../Hooks/useAuthForm';
+import { useAuth } from '../../Hooks/useAuth';
 import * as Yup from 'yup';
 
 export default function LoginScreen({navigation}) {
     const [error, setError] = useState(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const { login } = useAuth();
     const loginValidationSchema = Yup.object().shape({
         [STRINGS.FIELD_EMAIL]: Yup.string()
             .email(STRINGS.INVALID_EMAIL_MESSAGE)
@@ -34,10 +34,13 @@ export default function LoginScreen({navigation}) {
         validationSchema: loginValidationSchema,
         onSubmit: async (values) => {
             setError(null);
+            setIsLoading(true);
             try {
-                await signInWithEmailAndPassword(auth, values[STRINGS.FIELD_EMAIL], values[STRINGS.FIELD_PASSWORD]);
+                await login(values[STRINGS.FIELD_EMAIL], values[STRINGS.FIELD_PASSWORD]);
             } catch (error) {
                 setError(error.message);
+            } finally {
+                setIsLoading(false);
             }
         },
     });
@@ -101,6 +104,7 @@ export default function LoginScreen({navigation}) {
                         title={STRINGS.LOGIN_BUTTON} 
                         style={commonPatterns.standardButton}
                         onPress={formik.handleSubmit}
+                        loading={isLoading}
                     />
                     {error && <Text style={commonStyles.errorText}>{error}</Text>}
                 </View>
