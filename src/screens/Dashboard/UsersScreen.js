@@ -11,9 +11,7 @@ import {
 } from 'react-native';
 import CustomInput from '../../components/CustomInput';
 import CustomAppbar from '../../components/CustomAppbar';
-import CustomDropdown from '../../components/CustomDropdown';
 import CustomButton from '../../components/CustomButton';
-import CustomOverlay from '../../components/CustomOverlay';
 import CustomCard from '../../components/CustomCard';
 import Header from '../../components/Header';
 import {
@@ -21,41 +19,18 @@ import {
     screenStyles,
     commonPatterns,
     STRINGS,
-    componentStyles,
     commonStyles,
     layout
 } from '../../importing-tokens';
 import { Ionicons } from "@expo/vector-icons";
-import { getUsers } from "../../firebase/users";
 import { useAuth } from "../../Hooks/useAuth";
+import { useUsers } from "../../Hooks/useUsers";
 
 export default function UsersScreen({navigation}) {
     const { user: currentUser } = useAuth();
-    const [users, setUsers] = useState([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [isRefreshing, setIsRefreshing] = useState(false);
+    const { users, loading, refreshUsers } = useUsers();
 
-    const fetchUsers = async () => {
-        try {
-            const usersData = await getUsers();
-            // Filter out the current user from the list
-            const filteredUsers = usersData.filter(user => user.id !== currentUser.id);
-            setUsers(filteredUsers);
-        } catch (error) {
-            console.error("Error fetching users: ", error);
-        }
-    };
-
-    useEffect(() => {
-        setIsLoading(true);
-        fetchUsers().finally(() => setIsLoading(false));
-    }, []);
-
-    const onRefresh = React.useCallback(async () => {
-        setIsRefreshing(true);
-        await fetchUsers();
-        setIsRefreshing(false);
-    }, []);
+    const filteredUsers = users.filter(user => user.id !== currentUser.id);
 
     return (
         <View style={commonPatterns.screenContainer}>
@@ -91,7 +66,7 @@ export default function UsersScreen({navigation}) {
                         onPress={()=> navigation.navigate(STRINGS.SCREEN_CREATE_USER)}
                     />
                 </View>
-                {isLoading ? (
+                {loading ? (
                     <View style={commonStyles.loadingContainer}>
                         <ActivityIndicator size="large" color={colors.primary} />
                     </View>
@@ -101,13 +76,13 @@ export default function UsersScreen({navigation}) {
                         showsVerticalScrollIndicator={true}
                         keyboardShouldPersistTaps="handled"
                         refreshControl={
-                            <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
+                            <RefreshControl refreshing={loading} onRefresh={refreshUsers} />
                         }
                     >
                         <View
                             style={commonPatterns.horizontalPadding}
                         >
-                            {users.map((user) => (
+                            {filteredUsers.map((user) => (
                                 <CustomCard
                                     key={user.id}
                                     title={user.fullName}

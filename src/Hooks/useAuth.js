@@ -1,6 +1,7 @@
 import React, { useEffect, useState, createContext, useContext, useMemo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { loginUser as apiLogin } from '../functions/auth';
+import { getUser } from '../firebase/users';
 
 const AuthContext = createContext(null);
 
@@ -38,12 +39,22 @@ export const AuthProvider = ({ children }) => {
         await AsyncStorage.removeItem('user');
     };
 
+    const refreshUser = async (userId) => {
+        const refreshedUser = await getUser(userId);
+        if (refreshedUser) {
+            setUser(refreshedUser);
+            await AsyncStorage.setItem('user', JSON.stringify(refreshedUser));
+        }
+        return refreshedUser;
+    };
+
     const value = useMemo(
         () => ({
             user,
             loading,
             login,
             logout,
+            refreshUser,
         }),
         [user, loading]
     );

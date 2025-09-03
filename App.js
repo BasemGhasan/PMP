@@ -5,6 +5,7 @@ import { View, ActivityIndicator } from 'react-native';
 
 import { STRINGS } from './src/text/strings';
 import { useAuth, AuthProvider } from './src/Hooks/useAuth';
+import { UsersProvider } from './src/Hooks/useUsers';
 
 import LoginScreen from './src/screens/Authentication/LoginScreen';
 import ForgotPasswordScreen from './src/screens/Authentication/ForgotPasswordScreen';
@@ -66,7 +67,9 @@ function RootNavigator() {
 export default function App() {
   return (
     <AuthProvider>
-      <RootNavigator />
+      <UsersProvider>
+        <RootNavigator />
+      </UsersProvider>
     </AuthProvider>
   );
 }

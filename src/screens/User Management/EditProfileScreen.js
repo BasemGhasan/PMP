@@ -22,11 +22,14 @@ import {
 } from '../../importing-tokens';
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from '../../Hooks/useAuth';
+import { updateUser, isEmailInUse } from '../../firebase/users';
+import { reauthenticate } from '../../functions/auth';
 
 export default function EditProfileScreen({ navigation }) {
-    const { logout } = useAuth();
+    const { user, logout, refreshUser } = useAuth();
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
     const [isLogoutOverlayVisible, setLogoutOverlayVisible] = React.useState(false);
+    const [isLoading, setIsLoading] = React.useState(false);
 
     const editProfileValidationSchema = Yup.lazy(values => {
         const { currentPassword, newPassword, confirmPassword } = values;
@@ -58,16 +61,57 @@ export default function EditProfileScreen({ navigation }) {
 
     const formik = useAuthForm({
         initialValues: {
-            [STRINGS.FIELD_FULL_NAME]: '',
-            [STRINGS.FIELD_EMAIL]: '',
+            [STRINGS.FIELD_FULL_NAME]: user.fullName || '',
+            [STRINGS.FIELD_EMAIL]: user.email || '',
             [STRINGS.FIELD_CURRENT_PASSWORD]: '',
             [STRINGS.FIELD_NEW_PASSWORD]: '',
             [STRINGS.FIELD_CONFIRM_PASSWORD]: '',
         },
         validationSchema: editProfileValidationSchema,
-        onSubmit: (values) => {
-            console.log(values);
-            setOverlayVisible(true);
+        enableReinitialize: true,
+        onSubmit: async (values) => {
+            setIsLoading(true);
+            const { fullName, email, currentPassword, newPassword } = values;
+            const updatedData = {
+                fullName,
+                email,
+            };
+
+            if (email !== user.email) {
+                const emailInUse = await isEmailInUse(email, user.id);
+                if (emailInUse) {
+                    formik.setFieldError(STRINGS.FIELD_EMAIL, STRINGS.EMAIL_IN_USE_MESSAGE);
+                    setIsLoading(false);
+                    return;
+                }
+            }
+
+            if (currentPassword && newPassword) {
+                try {
+                    const isValid = await reauthenticate(user.id, currentPassword);
+                    if (isValid) {
+                        updatedData.password = newPassword;
+                    } else {
+                        formik.setFieldError(STRINGS.FIELD_CURRENT_PASSWORD, STRINGS.INVALID_PASSWORD_MESSAGE);
+                        setIsLoading(false);
+                        return;
+                    }
+                } catch (error) {
+                    console.error("Error reauthenticating: ", error);
+                    setIsLoading(false);
+                    return;
+                }
+            }
+
+            try {
+                await updateUser(user.id, updatedData);
+                await refreshUser(user.id);
+                setOverlayVisible(true);
+            } catch (error) {
+                console.error("Error updating user: ", error);
+            } finally {
+                setIsLoading(false);
+            }
         },
     });
 
@@ -164,10 +208,11 @@ export default function EditProfileScreen({ navigation }) {
                                 error={formik.errors[STRINGS.FIELD_CONFIRM_PASSWORD]}
                             />
                         </View>
-                        <CustomButton 
-                            title={STRINGS.SAVE_BUTTON} 
+                        <CustomButton
+                            title={STRINGS.SAVE_BUTTON}
                             style={screenStyles.saveBtn}
                             onPress={formik.handleSubmit}
+                            loading={isLoading}
                         />
                     </View>
                     <CustomLink 

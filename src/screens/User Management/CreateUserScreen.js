@@ -20,8 +20,10 @@ import * as Yup from "yup";
 import { createUser } from "../../firebase/users";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
+import { useUsers } from "../../Hooks/useUsers";
 
 export default function CreateUserScreen({navigation}) {
+    const { refreshUsers } = useUsers();
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
 
@@ -66,7 +68,6 @@ export default function CreateUserScreen({navigation}) {
                     team: values[STRINGS.FIELD_TEAM],
                 });
                 setOverlayVisible(true);
-                resetForm();
             } catch (error) {
                 console.error("Error creating user: ", error);
                 // Optionally, show a generic error message to the user
@@ -157,7 +158,11 @@ export default function CreateUserScreen({navigation}) {
                         onClose={() => setOverlayVisible(false)}
                         headerTitle={STRINGS.SUCCESS_CREATION_TITLE}
                         button1Title={STRINGS.CONTINUE_LABEL}
-                        button1OnPress={() => setOverlayVisible(false)}
+                        button1OnPress={async () => {
+                            await refreshUsers();
+                            navigation.navigate(STRINGS.SCREEN_MAIN, { screen: STRINGS.USERS_TAB });
+                            setOverlayVisible(false);
+                        }}
                     >
                     </CustomOverlay>
                 </ScrollView>

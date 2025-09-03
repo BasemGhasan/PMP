@@ -34,6 +34,7 @@ export const STRINGS = {
     
     // Edit Profile Screen
     MANAGE_PROFILE_TITLE: "Manage Profile",
+    EMAIL_IN_USE_MESSAGE: "That email address is already in use!",
     CHANGE_LINK: "Change",
     FULL_NAME_LABEL: "Full Name",
     FULL_NAME_REQUIRED_MESSAGE: "Full name is required.",
@@ -69,6 +70,7 @@ export const STRINGS = {
 
     // Create User Screen
     CREATE_USER_TITLE: "Create User",
+    INVALID_PASSWORD_MESSAGE: 'Invalid current password',
     ENTER_FULL_NAME_PLACEHOLDER: "Enter Full Name",
     ROLE_LABEL: "Role",
     ROLE_DROPDOWN_PLACEHOLDER: "Select Role",

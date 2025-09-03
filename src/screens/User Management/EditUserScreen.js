@@ -20,9 +20,11 @@ import { Ionicons } from "@expo/vector-icons";
 import useAuthForm from "../../Hooks/useAuthForm";
 import * as Yup from "yup";
 import { useRoute } from "@react-navigation/native";
-import { updateUser } from "../../firebase/users";
+import { updateUser, deleteUser } from "../../firebase/users";
+import { useUsers } from "../../Hooks/useUsers";
 
 export default function EditUserScreen({navigation}) {
+    const { refreshUsers } = useUsers();
     const route = useRoute();
     const { user } = route.params;
 
@@ -178,7 +180,11 @@ export default function EditUserScreen({navigation}) {
                         headerTitle={STRINGS.SUCCESS_LOG_UPDATE_TITLE}
                         headerTitleStyle={screenStyles.successHeaderText}
                         button1Title={STRINGS.CONTINUE_LABEL}
-                        button1OnPress={() => setOverlayVisible(false)}
+                        button1OnPress={async () => {
+                            await refreshUsers();
+                            navigation.navigate(STRINGS.SCREEN_MAIN, { screen: STRINGS.USERS_TAB });
+                            setOverlayVisible(false);
+                        }}
                     >
                     </CustomOverlay>
                     <CustomOverlay
@@ -188,7 +194,18 @@ export default function EditUserScreen({navigation}) {
                         headerTitleStyle={screenStyles.darkHeaderText}
                         buttonsContainerStyle={screenStyles.columnButtons}
                         button1Title={STRINGS.OVERLAY_DELETE_BUTTON}
-                        button1OnPress={() => setDeleteOverlayVisible(false)}
+                        button1OnPress={async () => {
+                            setIsLoading(true);
+                            try {
+                                await deleteUser(user.id);
+                                await refreshUsers();
+                                navigation.navigate(STRINGS.SCREEN_MAIN, { screen: STRINGS.USERS_TAB });
+                            } catch (error) {
+                                console.error("Error deleting user: ", error);
+                            } finally {
+                                setIsLoading(false);
+                            }
+                        }}
                         button2Title={STRINGS.OVERLAY_CANCEL_BUTTON}
                         button2OnPress={() => setDeleteOverlayVisible(false)}
                         button2Style={screenStyles.whiteButton}
