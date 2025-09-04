@@ -12,7 +12,7 @@ import {
 import { Header, CustomInput, CustomButton, CustomLink, CustomAppbar, CustomOverlay } from '../../components';
 import useAuthForm from '../../Hooks/useAuthForm';
 import * as Yup from 'yup';
-import { 
+import {
     colors,
     layout,
     spacing,
@@ -165,10 +165,10 @@ export default function EditProfileScreen({ navigation }) {
                         />
                     </View>
                     <View style={screenStyles.passwordContainer}>
-                        <Header 
-                        title={STRINGS.CHANGE_PASSWORD_TITLE} 
-                        style={commonPatterns.transparentSection}
-                        titleStyle={screenStyles.passwordTitle}
+                        <Header
+                            title={STRINGS.CHANGE_PASSWORD_TITLE}
+                            style={commonPatterns.transparentSection}
+                            titleStyle={screenStyles.passwordTitle}
                         />
                         <View style={commonPatterns.horizontalPadding}>
                             <CustomInput
@@ -215,13 +215,13 @@ export default function EditProfileScreen({ navigation }) {
                             loading={isLoading}
                         />
                     </View>
-                    <CustomLink 
-                    text={STRINGS.LOGOUT_LINK} 
-                    icon={STRINGS.ICON_LOG_OUT_OUTLINE}
-                    style={commonPatterns.linkedLabelContainer}
-                    textStyle={screenStyles.logoutTxt}
-                    iconSize={layout.icon.lg}
-                    onPress={() => setLogoutOverlayVisible(true)}
+                    <CustomLink
+                        text={STRINGS.LOGOUT_LINK}
+                        icon={STRINGS.ICON_LOG_OUT_OUTLINE}
+                        style={commonPatterns.linkedLabelContainer}
+                        textStyle={screenStyles.logoutTxt}
+                        iconSize={layout.icon.lg}
+                        onPress={() => setLogoutOverlayVisible(true)}
                     />
                 </ScrollView>
             </KeyboardAvoidingView>
@@ -232,7 +232,10 @@ export default function EditProfileScreen({ navigation }) {
                 headerTitle={STRINGS.OVERLAY_SUCCESS_TITLE}
                 headerTitleStyle={screenStyles.successHeaderText}
                 button1Title={STRINGS.OVERLAY_OK_BUTTON}
-                button1OnPress={() => setOverlayVisible(false)}
+                button1OnPress={() => {
+                    setOverlayVisible(false)
+                    navigation.goBack()
+                }}
             >
                 <Text>{STRINGS.OVERLAY_SUCCESS_BODY}</Text>
             </CustomOverlay>
@@ -259,4 +262,4 @@ export default function EditProfileScreen({ navigation }) {
             />
         </View>
     );
-}
+View}

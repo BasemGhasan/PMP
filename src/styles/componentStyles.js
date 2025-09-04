@@ -124,6 +124,13 @@ export const componentStyles = StyleSheet.create({
         lineHeight: typography.lineHeight.relaxed,
     },
 
+    cardRole: {
+        fontSize: typography.size.sm,
+        color: colors.gray[500],
+        marginLeft: spacing.sm,
+        textTransform: 'capitalize',
+    },
+
     textContainer: {
         flex: 1,
     },

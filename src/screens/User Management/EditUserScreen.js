@@ -22,9 +22,10 @@ import * as Yup from "yup";
 import { useRoute } from "@react-navigation/native";
 import { updateUser, deleteUser } from "../../firebase/users";
 import { useUsers } from "../../Hooks/useUsers";
+import { deleteField } from "firebase/firestore";
 
 export default function EditUserScreen({navigation}) {
-    const { refreshUsers } = useUsers();
+    const { refreshUsers, users } = useUsers();
     const route = useRoute();
     const { user } = route.params;
 
@@ -38,8 +39,25 @@ export default function EditUserScreen({navigation}) {
         [STRINGS.FIELD_ROLE]: Yup.string().required(STRINGS.ROLE_REQUIRED_MESSAGE),
         [STRINGS.FIELD_TEAM]: Yup.string().when(STRINGS.FIELD_ROLE, {
             is: (role) => role !== 'admin',
-            then: () => Yup.string().required(STRINGS.TEAM_REQUIRED_MESSAGE),
-            otherwise: () => Yup.string().notRequired(),
+            then: (schema) =>
+                schema.required(STRINGS.TEAM_REQUIRED_MESSAGE).test(
+                    'is-team-managed',
+                    STRINGS.TEAM_HAS_MANAGER_MESSAGE,
+                    function (value) {
+                        const { role } = this.parent;
+                        if (role !== 'manager') {
+                            return true;
+                        }
+                        const teamHasManager = users.some(
+                            (u) =>
+                                u.id !== user.id &&
+                                u.team === value &&
+                                u.role === 'manager'
+                        );
+                        return !teamHasManager;
+                    }
+                ),
+            otherwise: (schema) => schema.notRequired(),
         }),
         [STRINGS.FIELD_PASSWORD]: Yup.string().min(8, STRINGS.PASSWORD_MIN_LENGTH_MESSAGE),
     });
@@ -65,9 +83,9 @@ export default function EditUserScreen({navigation}) {
                 password: values.password,
             };
 
-            // Don't include the team if the user is an admin
+            // If the user is an admin, remove the team field.
             if (updatedData.role === 'admin') {
-                delete updatedData.team;
+                updatedData.team = deleteField();
             }
 
             try {

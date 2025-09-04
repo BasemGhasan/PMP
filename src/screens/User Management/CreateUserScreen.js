@@ -23,7 +23,7 @@ import { db } from "../../../firebaseConfig";
 import { useUsers } from "../../Hooks/useUsers";
 
 export default function CreateUserScreen({navigation}) {
-    const { refreshUsers } = useUsers();
+    const { refreshUsers, users } = useUsers();
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
 
@@ -33,8 +33,22 @@ export default function CreateUserScreen({navigation}) {
         [STRINGS.FIELD_ROLE]: Yup.string().required(STRINGS.ROLE_REQUIRED_MESSAGE),
         [STRINGS.FIELD_TEAM]: Yup.string().when(STRINGS.FIELD_ROLE, {
             is: (role) => role !== 'admin',
-            then: () => Yup.string().required(STRINGS.TEAM_REQUIRED_MESSAGE),
-            otherwise: () => Yup.string().notRequired(),
+            then: (schema) =>
+                schema.required(STRINGS.TEAM_REQUIRED_MESSAGE).test(
+                    'is-team-managed',
+                    STRINGS.TEAM_HAS_MANAGER_MESSAGE,
+                    function (value) {
+                        const { role } = this.parent;
+                        if (role !== 'manager') {
+                            return true;
+                        }
+                        const teamHasManager = users.some(
+                            (user) => user.team === value && user.role === 'manager'
+                        );
+                        return !teamHasManager;
+                    }
+                ),
+            otherwise: (schema) => schema.notRequired(),
         }),
         [STRINGS.FIELD_PASSWORD]: Yup.string().min(8, STRINGS.PASSWORD_MIN_LENGTH_MESSAGE).required(STRINGS.PASSWORD_REQUIRED_MESSAGE),
     });

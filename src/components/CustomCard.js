@@ -19,7 +19,20 @@ const CustomCard = ({
   icon,
   iconSize = layout.icon.sm,
   iconColor,
+  user,
 }) => {
+    const getRoleTeamText = () => {
+        if (!user) return null;
+
+        const { role, team } = user;
+        if (role === 'admin') {
+            return `(Admin)`;
+        }
+        if (role && team) {
+            return `(${role} - ${team})`;
+        }
+        return null;
+    };
   return (
   <TouchableOpacity
     style={[commonStyles.card, style]}
@@ -28,12 +41,15 @@ const CustomCard = ({
   >
     <View style={commonStyles.flexRowSpaceBetween}>
       {/* Left side (title + subtitle) */}
-      <View style={[componentStyles.textContainer, commonStyles.flex1]}>
-        <Text style={[componentStyles.cardTitle, titleStyle]}>{title}</Text>
-        {subtitle && (
-          <Text style={[componentStyles.cardDescription, subtitleStyle]}>{subtitle}</Text>
-        )}
-      </View>
+        <View style={[componentStyles.textContainer, commonStyles.flex1]}>
+            <View style={commonStyles.flexRow}>
+                <Text style={[componentStyles.cardTitle, titleStyle]}>{title}</Text>
+                {user && <Text style={componentStyles.cardRole}>{getRoleTeamText()}</Text>}
+            </View>
+            {subtitle && (
+            <Text style={[componentStyles.cardDescription, subtitleStyle]}>{subtitle}</Text>
+            )}
+        </View>
 
       {/* Right side (icon) */}
       {icon && (

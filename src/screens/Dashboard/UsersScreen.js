@@ -30,7 +30,12 @@ export default function UsersScreen({navigation}) {
     const { user: currentUser } = useAuth();
     const { users, loading, refreshUsers } = useUsers();
 
-    const filteredUsers = users.filter(user => user.id !== currentUser.id);
+    const filteredUsers = users.filter(user => {
+        if (currentUser.role === 'admin') {
+            return user.id !== currentUser.id;
+        }
+        return user.team === currentUser.team && user.id !== currentUser.id;
+    });
 
     return (
         <View style={commonPatterns.screenContainer}>
@@ -57,14 +62,16 @@ export default function UsersScreen({navigation}) {
                             style={[commonPatterns.horizontalPadding, screenStyles.SearchBar]}
                         />
                     </View>
-                    <CustomButton
-                        title={STRINGS.ADD_NEW_USER_LABEL}
-                        icon={<Ionicons name={STRINGS.ICON_ADD} size={layout.icon.sm} color={colors.white} />}
-                        textStyle={commonStyles.labelStyle}
-                        style={screenStyles.CreateUserBtns}
-                        backgroundColor={colors.primary}
-                        onPress={()=> navigation.navigate(STRINGS.SCREEN_CREATE_USER)}
-                    />
+                    {currentUser.role === 'admin' && (
+                        <CustomButton
+                            title={STRINGS.ADD_NEW_USER_LABEL}
+                            icon={<Ionicons name={STRINGS.ICON_ADD} size={layout.icon.sm} color={colors.white} />}
+                            textStyle={commonStyles.labelStyle}
+                            style={screenStyles.CreateUserBtns}
+                            backgroundColor={colors.primary}
+                            onPress={()=> navigation.navigate(STRINGS.SCREEN_CREATE_USER)}
+                        />
+                    )}
                 </View>
                 {loading ? (
                     <View style={commonStyles.loadingContainer}>
@@ -88,7 +95,8 @@ export default function UsersScreen({navigation}) {
                                     title={user.fullName}
                                     subtitle={user.email}
                                     icon={STRINGS.ICON_CHEVRON_FORWARD}
-                                    onPress={() => navigation.navigate(STRINGS.SCREEN_EDIT_USER, { user })}
+                                    onPress={currentUser.role === 'admin' ? () => navigation.navigate(STRINGS.SCREEN_EDIT_USER, { user }) : undefined}
+                                    user={user}
                                 />
                             ))}
                         </View>

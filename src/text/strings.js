@@ -78,6 +78,7 @@ export const STRINGS = {
     TEAM_LABEL: "Team Assignment",
     TEAM_DROPDOWN_PLACEHOLDER: "Select Team",
     TEAM_REQUIRED_MESSAGE: "Team is required.",
+    TEAM_HAS_MANAGER_MESSAGE: "This team already has a manager.",
     SUCCESS_CREATION_TITLE: "User Was Created Successfully!",
     CONTINUE_LABEL: "Continue",
 

@@ -101,6 +101,10 @@ export const commonStyles = StyleSheet.create({
         maxHeight: layout.height.image,
         minWidth: layout.minWidth.dropdown,
     },
+    flexRow: {
+        flexDirection: "row",
+        alignItems: "center",
+    },
     flexRowSpaceBetween: {
     flexDirection: "row",
     alignItems: "center",
