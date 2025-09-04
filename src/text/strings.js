@@ -207,12 +207,6 @@ export const STRINGS = {
         { label: "TeamB", value: "teamB" },
         { label: "TeamC", value: "teamC" },
     ],
-    TEAM_MEMBER_OPTIONS: [
-        { label: "Team Member 1", value: "team-member-1" },
-        { label: "Team Member 2", value: "team-member-2" },
-        { label: "Team Member 3", value: "team-member-3" },
-        { label: "Team Member 4", value: "team-member-4" },
-    ],
     PROCESS_COMPLIANCE_OPTIONS: [
         { label: "Always Compliant (0-2 incidents)", value: "always-compliant" },
         { label: "Mostly Compliant (3-5 incidents)", value: "mostly-compliant" },
@@ -267,7 +261,7 @@ export const STRINGS = {
     SCREEN_EDIT_LOG: 'EditLog',
 
     // Log Form Validation
-    METRICS_INPUT_TYPE_ERROR_MESSAGE: 'Must be a number.',
+    DUPLICATE_LOG_ERROR_MESSAGE: 'A log for this team member has already been submitted for the current sprint.',
 
     // Form Field Names
     FIELD_EMAIL: 'email',

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
     View,
     KeyboardAvoidingView,
@@ -18,9 +18,38 @@ import {
 } from '../../importing-tokens';
 import useAuthForm from "../../Hooks/useAuthForm";
 import * as Yup from "yup";
+import { useAuth } from "../../Hooks/useAuth";
+import { getUsersByRole, getUsersInTeam } from "../../firebase/users";
+import { createLog, getLogForUserInSprint } from "../../firebase/logs";
 
 export default function SubmitLogsScreen() {
-    const [isOverlayVisible, setOverlayVisible] = React.useState(false);
+    const { user } = useAuth();
+    const [isOverlayVisible, setOverlayVisible] = useState(false);
+    const [memberOptions, setMemberOptions] = useState([]);
+
+    const sprint = STRINGS.SPRINT_NUM.split(' ')[1];
+    const formattedDate = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).replace(',', '');
+
+    useEffect(() => {
+        if (user) {
+            const fetchUsers = async () => {
+                try {
+                    let users = [];
+                    if (user.role === 'admin') {
+                        users = await getUsersByRole('team member');
+                    } else if (user.role === 'manager') {
+                        const teamMembers = await getUsersInTeam(user.team);
+                        users = teamMembers.filter(member => member.id !== user.id);
+                    }
+                    const options = users.map(u => ({ label: u.fullName, value: u.id }));
+                    setMemberOptions(options);
+                } catch (error) {
+                    console.error("Failed to fetch users:", error);
+                }
+            };
+            fetchUsers();
+        }
+    }, [user]);
 
     const validationSchema = Yup.object().shape({
         [STRINGS.FIELD_TEAM_MEMBER]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
@@ -32,9 +61,6 @@ export default function SubmitLogsScreen() {
         [STRINGS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
         [STRINGS.FIELD_ENGAGEMENT_PARTICIPATION]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
         [STRINGS.FIELD_ENGAGEMENT_COLLABORATION]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        [STRINGS.FIELD_METRICS_STORY_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        [STRINGS.FIELD_METRICS_STORY_POINT_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        [STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
     });
 
     const formik = useAuthForm({
@@ -61,11 +87,36 @@ export default function SubmitLogsScreen() {
             [STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]: '',
         },
         validationSchema: validationSchema,
-        onSubmit: (values) => {
-            console.log(values);
-            setOverlayVisible(true);
+        onSubmit: async (values, { resetForm }) => {
+            try {
+                await createLog({
+                    ...values,
+                    sprint: sprint,
+                    submittedBy: user.id,
+                    createdAt: new Date(),
+                });
+                setOverlayVisible(true);
+                resetForm();
+            } catch (error) {
+                console.error("Error submitting log:", error);
+            }
         },
     });
+
+    useEffect(() => {
+        const checkDuplicate = async () => {
+            const selectedUserId = formik.values[STRINGS.FIELD_TEAM_MEMBER];
+            if (selectedUserId) {
+                const isDuplicate = await getLogForUserInSprint(sprint, selectedUserId);
+                if (isDuplicate) {
+                    formik.setFieldError(STRINGS.FIELD_TEAM_MEMBER, STRINGS.DUPLICATE_LOG_ERROR_MESSAGE);
+                } else {
+                    formik.setFieldError(STRINGS.FIELD_TEAM_MEMBER, undefined);
+                }
+            }
+        };
+        checkDuplicate();
+    }, [formik.values[STRINGS.FIELD_TEAM_MEMBER]]);
 
     return (
         <View style={commonPatterns.screenContainer}>
@@ -77,7 +128,7 @@ export default function SubmitLogsScreen() {
                 style={screenStyles.keyboardAvoidingView}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             >
-                <LogForm showSprintInfo={true} isEditMode={false} formik={formik} />
+                <LogForm showSprintInfo={true} isEditMode={false} formik={formik} memberOptions={memberOptions} sprintDate={formattedDate} />
                 <View
                     style={screenStyles.CreateUserBtnContainer}
                 >

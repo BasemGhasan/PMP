@@ -14,7 +14,7 @@ import {
     colors
 } from '../importing-tokens';
 
-const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
+const LogForm = ({ showSprintInfo = false, isEditMode = false, formik, memberOptions = [], sprintDate }) => {
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
 
     return (
@@ -33,7 +33,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     />
                     <Header
                         style={commonPatterns.transparentSection}
-                        title={STRINGS.SPRINT_DATE}
+                        title={sprintDate}
                         titleStyle={commonStyles.labelStyle}
                     />
                 </View>
@@ -42,7 +42,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                 label={isEditMode ? STRINGS.EDIT_TEAM_MEMBER_TITLE : STRINGS.TEAM_MEMBER_TITLE}
                 value={formik.values[STRINGS.FIELD_TEAM_MEMBER]}
                 onSelect={value => formik.setFieldValue(STRINGS.FIELD_TEAM_MEMBER, value)}
-                options={STRINGS.TEAM_MEMBER_OPTIONS}
+                options={memberOptions}
                 placeholder={STRINGS.TEAM_MEMBER_PLACEHOLDER}
                 style={screenStyles.logsDropdowns}
                 error={formik.errors[STRINGS.FIELD_TEAM_MEMBER]}
@@ -346,7 +346,6 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     error={formik.errors[STRINGS.FIELD_METRICS_STORY_COMPLETION]}
                     touched={formik.touched[STRINGS.FIELD_METRICS_STORY_COMPLETION]}
                     isRequired
-                    keyboardType="numeric"
                 />
                 <CustomInput
                     label={STRINGS.METRICS_INPUT_TITLE42}
@@ -358,7 +357,6 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     error={formik.errors[STRINGS.FIELD_METRICS_STORY_POINT_COMPLETION]}
                     touched={formik.touched[STRINGS.FIELD_METRICS_STORY_POINT_COMPLETION]}
                     isRequired
-                    keyboardType="numeric"
                 />
                 <CustomInput
                     label={STRINGS.METRICS_INPUT_TITLE43}
@@ -370,7 +368,6 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     error={formik.errors[STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
                     touched={formik.touched[STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
                     isRequired
-                    keyboardType="numeric"
                 />
             </View>
             {isEditMode && (

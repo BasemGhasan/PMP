@@ -88,3 +88,19 @@ export const isEmailInUse = async (email, userId = null) => {
 
     return true;
 };
+
+export const getUsersByRole = async (role) => {
+    const usersCollection = collection(db, "users");
+    const q = query(usersCollection, where("role", "==", role));
+    const usersSnapshot = await getDocs(q);
+    const usersList = usersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    return usersList;
+};
+
+export const getUsersInTeam = async (team) => {
+    const usersCollection = collection(db, "users");
+    const q = query(usersCollection, where("team", "==", team));
+    const usersSnapshot = await getDocs(q);
+    const usersList = usersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    return usersList;
+};
