@@ -28,10 +28,14 @@ export default function LogsHistoryScreen() {
             try {
                 let logs = await getAllLogs();
 
-                if (user && user.role === 'manager') {
-                    const teamMembers = await getUsersInTeam(user.team);
-                    const teamMemberIds = teamMembers.map(member => member.id);
-                    logs = logs.filter(log => teamMemberIds.includes(log.teamMember));
+                if (user) {
+                    if (user.role === 'manager') {
+                        const teamMembers = await getUsersInTeam(user.team);
+                        const teamMemberIds = teamMembers.map(member => member.id);
+                        logs = logs.filter(log => teamMemberIds.includes(log.teamMember));
+                    } else if (user.role === 'team member') {
+                        logs = logs.filter(log => log.teamMember === user.id);
+                    }
                 }
 
                 const sprintsMap = new Map();

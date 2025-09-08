@@ -38,7 +38,7 @@ export const componentStyles = StyleSheet.create({
     },
 
     errorColor: {
-        color: 'red',
+        color: colors.error,
     },
 
     optionalText: {
@@ -262,7 +262,7 @@ export const componentStyles = StyleSheet.create({
     },
 
     overlayHeader: {
-        backgroundColor: 'transparent',
+        backgroundColor: colors.transparent,
         borderBottomWidth: borders.width.none,
     },
 

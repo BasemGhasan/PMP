@@ -97,6 +97,7 @@ export const STRINGS = {
     SEND_LOG: "Send Log",
     HISTORY: "History",
     EDIT_LOG: "Edit Sprint Review",
+    SPRINT_REVIEW_TITLE: "Sprint Review - Sprint #%s",
     CURRENT_SPRINT_LABEL: "Current Sprint",
     SPRINT_CARD_TITLE: "Sprint #%s",
     SPRINT_CARD_SUBTITLE: "Submitted on %s",
@@ -265,10 +266,12 @@ export const STRINGS = {
     FIELD_CURRENT_PASSWORD: 'currentPassword',
     FIELD_NEW_PASSWORD: 'newPassword',
     FIELD_CONFIRM_PASSWORD: 'confirmPassword',
+    OPTIONAL_LABEL: ' (optional)',
 
     // Button States
     BUTTON_STATE_MEMBER: 'member',
     BUTTON_STATE_TEAM: 'team',
+    ADMIN_ROLE_LABEL: '(Admin)',
 
     // Log Form Field Names
     FIELD_TEAM_MEMBER: 'teamMember',

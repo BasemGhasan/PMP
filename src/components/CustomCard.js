@@ -5,7 +5,8 @@ import {
     layout, 
     commonStyles, 
     componentStyles,
-    opacity
+    opacity,
+    STRINGS
 } from '../importing-tokens';
 
 // This is a reusable card component
@@ -26,7 +27,7 @@ const CustomCard = ({
 
         const { role, team } = user;
         if (role === 'admin') {
-            return `(Admin)`;
+            return STRINGS.ADMIN_ROLE_LABEL;
         }
         if (role && team) {
             return `(${role} - ${team})`;

@@ -27,6 +27,7 @@ const CustomDropdown = ({
     touched,
     error,
     isRequired,
+    disabled = false,
 }) => {
     const [isVisible, setIsVisible] = useState(false);
     const dropdownRef = useRef(null);
@@ -58,8 +59,12 @@ const CustomDropdown = ({
 
             <TouchableOpacity
                 ref={dropdownRef}
-                style={componentStyles.dropdown}
+                style={[
+                    componentStyles.dropdown,
+                    disabled && componentStyles.disabledInput,
+                ]}
                 onPress={toggleDropdown}
+                disabled={disabled}
             >
                 <View style={componentStyles.dropdownTextContainer}>
                     <Text

@@ -20,7 +20,7 @@ import {
 import useAuthForm from "../../Hooks/useAuthForm";
 import * as Yup from "yup";
 import { calculateScoreAndPercentage } from "../../functions/logCalculations";
-import { getLogsInSprint } from '../../firebase/logs';
+import { getLogsInSprint, deleteLog } from '../../firebase/logs';
 import { getUser, getUsersInTeam } from '../../firebase/users';
 import { useAuth } from '../../Hooks/useAuth';
 
@@ -28,6 +28,7 @@ export default function EditLogsScreen({ navigation }) {
     const route = useRoute();
     const { user } = useAuth();
     const { sprintNumber } = route.params;
+    const isTeamMember = user?.role === 'team member';
     const [isOverlayVisible, setOverlayVisible] = useState(false);
     const [logs, setLogs] = useState([]);
     const [teamMemberOptions, setTeamMemberOptions] = useState([]);
@@ -134,15 +135,23 @@ export default function EditLogsScreen({ navigation }) {
                 
                 setLogs(sprintLogs);
 
-                const userIds = [...new Set(sprintLogs.map(log => log.teamMember))];
-                const usersPromises = userIds.map(userId => getUser(userId));
-                const users = await Promise.all(usersPromises);
+                if (isTeamMember) {
+                    const userLog = sprintLogs.find(log => log.teamMember === user.id);
+                    if (userLog) {
+                        formik.setValues(userLog);
+                    }
+                    setTeamMemberOptions([{ label: user.fullName, value: user.id }]);
+                } else {
+                    const userIds = [...new Set(sprintLogs.map(log => log.teamMember))];
+                    const usersPromises = userIds.map(userId => getUser(userId));
+                    const users = await Promise.all(usersPromises);
 
-                const options = users.filter(user => user).map(user => ({
-                    label: user.fullName,
-                    value: user.id,
-                }));
-                setTeamMemberOptions(options);
+                    const options = users.filter(user => user).map(user => ({
+                        label: user.fullName,
+                        value: user.id,
+                    }));
+                    setTeamMemberOptions(options);
+                }
             } catch (error) {
                 console.error("Error fetching data for EditLogsScreen:", error);
             } finally {
@@ -156,11 +165,13 @@ export default function EditLogsScreen({ navigation }) {
     }, [sprintNumber, user]);
 
     useEffect(() => {
-        const selectedLog = logs.find(log => log.teamMember === formik.values[STRINGS.FIELD_TEAM_MEMBER]);
-        if (selectedLog) {
-            formik.setValues(selectedLog);
+        if (!isTeamMember) {
+            const selectedLog = logs.find(log => log.teamMember === formik.values[STRINGS.FIELD_TEAM_MEMBER]);
+            if (selectedLog) {
+                formik.setValues(selectedLog);
+            }
         }
-    }, [formik.values[STRINGS.FIELD_TEAM_MEMBER]]);
+    }, [formik.values[STRINGS.FIELD_TEAM_MEMBER], isTeamMember, logs]);
 
     if (loading) {
         return (
@@ -181,7 +192,7 @@ export default function EditLogsScreen({ navigation }) {
             >
                 <View style={commonStyles.flexRowSpaceBetween}>
                     <CustomAppbar
-                        title={`${STRINGS.EDIT_LOG} - Sprint #${sprintNumber}`}
+                        title={isTeamMember ? `Sprint Review - Sprint #${sprintNumber}` : `${STRINGS.EDIT_LOG} - Sprint #${sprintNumber}`}
                         backIcon={STRINGS.ICON_CHEVRON_BACK}
                         onBackPress={() => navigation.goBack()}
                     />
@@ -191,24 +202,35 @@ export default function EditLogsScreen({ navigation }) {
                     isEditMode={true}
                     formik={formik}
                     memberOptions={teamMemberOptions}
+                    onDelete={async () => {
+                        const selectedLog = logs.find(log => log.teamMember === formik.values[STRINGS.FIELD_TEAM_MEMBER]);
+                        if (selectedLog) {
+                            await deleteLog(selectedLog.id);
+                            navigation.goBack();
+                        }
+                    }}
+                    readOnly={isTeamMember}
+                    hideUserDropdown={isTeamMember}
                 />
-                <View style={screenStyles.CreateUserBtnContainer}>
-                    <CustomButton
-                        title={STRINGS.SAVE_CHANGES}
-                        textStyle={commonStyles.labelStyle}
-                        style={screenStyles.CreateUserBtns}
-                        backgroundColor={colors.primary}
-                        onPress={formik.handleSubmit}
-                    />
-                    <CustomButton
-                        title={STRINGS.OVERLAY_CANCEL_BUTTON}
-                        textStyle={commonStyles.labelStyle}
-                        style={screenStyles.CreateUserBtns}
-                        backgroundColor={colors.white}
-                        textColor={colors.darkText}
-                        onPress={() => navigation.goBack()}
-                    />
-                </View>
+                {!isTeamMember && (
+                    <View style={screenStyles.CreateUserBtnContainer}>
+                        <CustomButton
+                            title={STRINGS.SAVE_CHANGES}
+                            textStyle={commonStyles.labelStyle}
+                            style={screenStyles.CreateUserBtns}
+                            backgroundColor={colors.primary}
+                            onPress={formik.handleSubmit}
+                        />
+                        <CustomButton
+                            title={STRINGS.OVERLAY_CANCEL_BUTTON}
+                            textStyle={commonStyles.labelStyle}
+                            style={screenStyles.CreateUserBtns}
+                            backgroundColor={colors.white}
+                            textColor={colors.darkText}
+                            onPress={() => navigation.goBack()}
+                        />
+                    </View>
+                )}
                 <CustomOverlay
                     visible={isOverlayVisible}
                     onClose={() => setOverlayVisible(false)}
