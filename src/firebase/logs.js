@@ -16,3 +16,10 @@ export const getLogsInSprint = async (sprint) => {
     const logsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     return logsList;
 };
+
+export const getAllLogs = async () => {
+    const logsCollection = collection(db, "logs");
+    const querySnapshot = await getDocs(logsCollection);
+    const logsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    return logsList;
+};

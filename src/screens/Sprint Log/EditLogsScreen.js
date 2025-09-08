@@ -1,11 +1,14 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
     View,
     KeyboardAvoidingView,
     Platform,
     StatusBar,
-    SafeAreaView
+    SafeAreaView,
+    ActivityIndicator,
+    Text
 } from 'react-native';
+import { useRoute } from '@react-navigation/native';
 import { CustomButton, CustomAppbar, LogForm, CustomOverlay } from '../../components';
 import {
     colors,
@@ -17,9 +20,18 @@ import {
 import useAuthForm from "../../Hooks/useAuthForm";
 import * as Yup from "yup";
 import { calculateScoreAndPercentage } from "../../functions/logCalculations";
+import { getLogsInSprint } from '../../firebase/logs';
+import { getUser, getUsersInTeam } from '../../firebase/users';
+import { useAuth } from '../../Hooks/useAuth';
 
-export default function EditLogsScreen({navigation}) {
-    const [isOverlayVisible, setOverlayVisible] = React.useState(false);
+export default function EditLogsScreen({ navigation }) {
+    const route = useRoute();
+    const { user } = useAuth();
+    const { sprintNumber } = route.params;
+    const [isOverlayVisible, setOverlayVisible] = useState(false);
+    const [logs, setLogs] = useState([]);
+    const [teamMemberOptions, setTeamMemberOptions] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     const validationSchema = Yup.object().shape({
         [STRINGS.FIELD_TEAM_MEMBER]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
@@ -61,7 +73,6 @@ export default function EditLogsScreen({navigation}) {
         },
         validationSchema: validationSchema,
         onSubmit: (values) => {
-            // Calculate scores and percentages
             const section1Values = [
                 values[STRINGS.FIELD_COMPLIANCE_PR_CREATION],
                 values[STRINGS.FIELD_COMPLIANCE_PR_NOTIFICATION],
@@ -104,17 +115,65 @@ export default function EditLogsScreen({navigation}) {
                 engagementPercentage: section3Percentage,
             };
 
-            // TODO: Replace console.log with a call to an 'updateLog' function
             console.log("Updated log data:", logData);
             setOverlayVisible(true);
         },
     });
 
+    useEffect(() => {
+        const fetchData = async () => {
+            setLoading(true);
+            try {
+                let sprintLogs = await getLogsInSprint(sprintNumber);
+
+                if (user && user.role === 'manager') {
+                    const teamMembers = await getUsersInTeam(user.team);
+                    const teamMemberIds = teamMembers.map(member => member.id);
+                    sprintLogs = sprintLogs.filter(log => teamMemberIds.includes(log.teamMember));
+                }
+                
+                setLogs(sprintLogs);
+
+                const userIds = [...new Set(sprintLogs.map(log => log.teamMember))];
+                const usersPromises = userIds.map(userId => getUser(userId));
+                const users = await Promise.all(usersPromises);
+
+                const options = users.filter(user => user).map(user => ({
+                    label: user.fullName,
+                    value: user.id,
+                }));
+                setTeamMemberOptions(options);
+            } catch (error) {
+                console.error("Error fetching data for EditLogsScreen:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        if (user) {
+            fetchData();
+        }
+    }, [sprintNumber, user]);
+
+    useEffect(() => {
+        const selectedLog = logs.find(log => log.teamMember === formik.values[STRINGS.FIELD_TEAM_MEMBER]);
+        if (selectedLog) {
+            formik.setValues(selectedLog);
+        }
+    }, [formik.values[STRINGS.FIELD_TEAM_MEMBER]]);
+
+    if (loading) {
+        return (
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background }}>
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text style={commonStyles.labelStyle}>{STRINGS.LOADING_SPRINT_DETAILS}</Text>
+            </View>
+        );
+    }
+
     return (
         <View style={commonPatterns.screenContainer}>
-            <StatusBar
-                barStyle="light-content"
-            />
+            <StatusBar barStyle="light-content" />
             <SafeAreaView style={screenStyles.safeAreaTop} />
             <KeyboardAvoidingView
                 style={screenStyles.keyboardAvoidingView}
@@ -122,14 +181,18 @@ export default function EditLogsScreen({navigation}) {
             >
                 <View style={commonStyles.flexRowSpaceBetween}>
                     <CustomAppbar
-                        title={STRINGS.EDIT_LOG}
+                        title={`${STRINGS.EDIT_LOG} - Sprint #${sprintNumber}`}
                         backIcon={STRINGS.ICON_CHEVRON_BACK}
+                        onBackPress={() => navigation.goBack()}
                     />
                 </View>
-                <LogForm showSprintInfo={false} isEditMode={true} formik={formik} />
-                <View
-                    style={screenStyles.CreateUserBtnContainer}
-                >
+                <LogForm
+                    showSprintInfo={false}
+                    isEditMode={true}
+                    formik={formik}
+                    memberOptions={teamMemberOptions}
+                />
+                <View style={screenStyles.CreateUserBtnContainer}>
                     <CustomButton
                         title={STRINGS.SAVE_CHANGES}
                         textStyle={commonStyles.labelStyle}
@@ -143,7 +206,7 @@ export default function EditLogsScreen({navigation}) {
                         style={screenStyles.CreateUserBtns}
                         backgroundColor={colors.white}
                         textColor={colors.darkText}
-                        onPress={()=> navigation.goBack()}
+                        onPress={() => navigation.goBack()}
                     />
                 </View>
                 <CustomOverlay

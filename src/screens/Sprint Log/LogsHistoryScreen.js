@@ -1,13 +1,14 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
     View,
-    ScrollView
+    ActivityIndicator,
+    FlatList
 } from 'react-native';
-
 import { useNavigation } from '@react-navigation/native';
-import CustomButton from '../../components/CustomButton';
-import LogForm from '../../components/LogForm';
 import CustomCard from '../../components/CustomCard';
+import { getAllLogs } from '../../firebase/logs';
+import { getUsersInTeam } from '../../firebase/users';
+import { useAuth } from '../../Hooks/useAuth';
 import {
     colors,
     screenStyles,
@@ -18,46 +19,84 @@ import {
 
 export default function LogsHistoryScreen() {
     const navigation = useNavigation();
+    const { user } = useAuth();
+    const [sprints, setSprints] = useState([]);
+    const [loading, setLoading] = useState(true);
 
-    // This is the main render function for the LogsHistoryScreen component
+    useEffect(() => {
+        const fetchLogs = async () => {
+            try {
+                let logs = await getAllLogs();
+
+                if (user && user.role === 'manager') {
+                    const teamMembers = await getUsersInTeam(user.team);
+                    const teamMemberIds = teamMembers.map(member => member.id);
+                    logs = logs.filter(log => teamMemberIds.includes(log.teamMember));
+                }
+
+                const sprintsMap = new Map();
+
+                logs.forEach(log => {
+                    const { sprint, createdAt } = log;
+                    const date = createdAt.toDate();
+
+                    if (sprintsMap.has(sprint)) {
+                        const existing = sprintsMap.get(sprint);
+                        if (date > existing.latestDate) {
+                            sprintsMap.set(sprint, { ...existing, latestDate: date });
+                        }
+                    } else {
+                        sprintsMap.set(sprint, {
+                            sprintNumber: sprint,
+                            latestDate: date,
+                            logCount: 1,
+                        });
+                    }
+                });
+
+                const sprintsData = Array.from(sprintsMap.values()).sort((a, b) => b.sprintNumber - a.sprintNumber);
+                setSprints(sprintsData);
+            } catch (error) {
+                console.error("Error fetching logs:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        if (user) {
+            fetchLogs();
+        }
+    }, [user]);
+
+    const formatDate = (date) => {
+        const options = { year: 'numeric', month: 'short', day: 'numeric' };
+        return date.toLocaleDateString(undefined, options);
+    };
+
+    if (loading) {
+        return (
+            <View style={commonStyles.loadingContainer}>
+                <ActivityIndicator size="large" color={colors.primary} />
+            </View>
+        );
+    }
+
     return (
         <View style={commonPatterns.screenContainer}>
-            <ScrollView
-                contentContainerStyle={screenStyles.editProfileScrollContainer}
-                showsVerticalScrollIndicator={true}
-                keyboardShouldPersistTaps="handled"
-            >
-                <View style={screenStyles.LogsHistoryContainer}>
+            <FlatList
+                data={sprints}
+                keyExtractor={(item) => item.sprintNumber.toString()}
+                renderItem={({ item }) => (
                     <CustomCard
                         style={screenStyles.LogsList}
-                        title={STRINGS.SPRINT_NUM24}
-                        subtitle={STRINGS.SPRINT24_TIME}
+                        title={STRINGS.SPRINT_CARD_TITLE.replace('%s', item.sprintNumber)}
+                        subtitle={STRINGS.SPRINT_CARD_SUBTITLE.replace('%s', formatDate(item.latestDate))}
                         icon="chevron-forward"
-                        onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_LOG)}
+                        onPress={() => navigation.navigate(STRINGS.SCREEN_EDIT_LOG, { sprintNumber: item.sprintNumber })}
                     />
-                    <CustomCard
-                        style={screenStyles.LogsList}
-                        title={STRINGS.SPRINT_NUM23}
-                        subtitle={STRINGS.SPRINT23_TIME}
-                        icon="chevron-forward"
-                        onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_LOG)}
-                    />
-                    <CustomCard
-                        style={screenStyles.LogsList}
-                        title={STRINGS.SPRINT_NUM22}
-                        subtitle={STRINGS.SPRINT22_TIME}
-                        icon="chevron-forward"
-                        onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_LOG)}
-                    />
-                    <CustomCard
-                        style={screenStyles.LogsList}
-                        title={STRINGS.SPRINT_NUM21}
-                        subtitle={STRINGS.SPRINT21_TIME}
-                        icon="chevron-forward"
-                        onPress={()=> navigation.navigate(STRINGS.SCREEN_EDIT_LOG)}
-                    />
-                </View>
-            </ScrollView>
+                )}
+                contentContainerStyle={screenStyles.LogsHistoryContainer}
+            />
         </View>
     );
 }

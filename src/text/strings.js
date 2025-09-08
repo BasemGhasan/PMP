@@ -98,6 +98,9 @@ export const STRINGS = {
     HISTORY: "History",
     EDIT_LOG: "Edit Sprint Review",
     CURRENT_SPRINT_LABEL: "Current Sprint",
+    SPRINT_CARD_TITLE: "Sprint #%s",
+    SPRINT_CARD_SUBTITLE: "Submitted on %s",
+    LOADING_SPRINT_DETAILS: "Loading sprint details...",
     // Logs Sprint Dummy Data
     SPRINT_NUM: "Sprint 22",
     SPRINT_DATE: "Sep 2 2025",
@@ -170,16 +173,6 @@ export const STRINGS = {
     SUBMIT_LOG_LABEL: "Submit Sprint Log",
     SAVE_CHANGES: "Save Changes",
     SUCCESS_LOG_SUBMIT_TITLE : "Sprint log was submitted successfully !",
-
-    // Logs History Dummy Data
-    SPRINT_NUM24: "Sprint #24",
-    SPRINT24_TIME: "Submitted on Jan 15, 2025",
-    SPRINT_NUM23: "Sprint #23",
-    SPRINT23_TIME: "Submitted on Jan 1, 2025",
-    SPRINT_NUM22: "Sprint #22",
-    SPRINT22_TIME: "Submitted on Dec 18, 2024",
-    SPRINT_NUM21: "Sprint #21",
-    SPRINT21_TIME: "Submitted on Dec 5, 2024",
 
     SUCCESS_LOG_UPDATE_TITLE: "User info updated successfully !",
     OVERLAY_DELETE_LOG_TITLE: "Delete this log permanently?",
