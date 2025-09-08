@@ -21,6 +21,7 @@ import * as Yup from "yup";
 import { useAuth } from "../../Hooks/useAuth";
 import { getUsersByRole, getUsersInTeam } from "../../firebase/users";
 import { createLog, getLogsInSprint } from "../../firebase/logs";
+import { calculateScoreAndPercentage } from "../../functions/logCalculations";
 
 export default function SubmitLogsScreen() {
     const { user } = useAuth();
@@ -98,12 +99,53 @@ export default function SubmitLogsScreen() {
         validationSchema: validationSchema,
         onSubmit: async (values, { resetForm }) => {
             try {
-                await createLog({
+                // Calculate scores and percentages
+                const section1Values = [
+                    values[STRINGS.FIELD_COMPLIANCE_PR_CREATION],
+                    values[STRINGS.FIELD_COMPLIANCE_PR_NOTIFICATION],
+                    values[STRINGS.FIELD_COMPLIANCE_TICKET_CREATION],
+                    values[STRINGS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE],
+                ];
+                const { score: section1Score, percentage: section1Percentage } = calculateScoreAndPercentage(
+                    section1Values,
+                    STRINGS.PROCESS_COMPLIANCE_OPTIONS,
+                    5
+                );
+
+                const section2Values = [
+                    values[STRINGS.FIELD_QUALITY_UNIT_TEST],
+                    values[STRINGS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS],
+                ];
+                const { score: section2Score, percentage: section2Percentage } = calculateScoreAndPercentage(
+                    section2Values,
+                    STRINGS.CODE_QUALITY_OPTIONS,
+                    5
+                );
+
+                const section3Values = [
+                    values[STRINGS.FIELD_ENGAGEMENT_PARTICIPATION],
+                    values[STRINGS.FIELD_ENGAGEMENT_COLLABORATION],
+                ];
+                const { score: section3Score, percentage: section3Percentage } = calculateScoreAndPercentage(
+                    section3Values,
+                    STRINGS.ENGAGEMENT_OPTIONS,
+                    5
+                );
+
+                const logData = {
                     ...values,
                     sprint: sprint,
                     submittedBy: user.id,
                     createdAt: new Date(),
-                });
+                    complianceScore: section1Score,
+                    compliancePercentage: section1Percentage,
+                    qualityScore: section2Score,
+                    qualityPercentage: section2Percentage,
+                    engagementScore: section3Score,
+                    engagementPercentage: section3Percentage,
+                };
+
+                await createLog(logData);
                 setOverlayVisible(true);
                 resetForm();
                 await fetchUsersAndLogs();

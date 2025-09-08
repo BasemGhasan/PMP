@@ -16,6 +16,7 @@ import {
 } from '../../importing-tokens';
 import useAuthForm from "../../Hooks/useAuthForm";
 import * as Yup from "yup";
+import { calculateScoreAndPercentage } from "../../functions/logCalculations";
 
 export default function EditLogsScreen({navigation}) {
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
@@ -60,7 +61,51 @@ export default function EditLogsScreen({navigation}) {
         },
         validationSchema: validationSchema,
         onSubmit: (values) => {
-            console.log(values);
+            // Calculate scores and percentages
+            const section1Values = [
+                values[STRINGS.FIELD_COMPLIANCE_PR_CREATION],
+                values[STRINGS.FIELD_COMPLIANCE_PR_NOTIFICATION],
+                values[STRINGS.FIELD_COMPLIANCE_TICKET_CREATION],
+                values[STRINGS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE],
+            ];
+            const { score: section1Score, percentage: section1Percentage } = calculateScoreAndPercentage(
+                section1Values,
+                STRINGS.PROCESS_COMPLIANCE_OPTIONS,
+                5
+            );
+
+            const section2Values = [
+                values[STRINGS.FIELD_QUALITY_UNIT_TEST],
+                values[STRINGS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS],
+            ];
+            const { score: section2Score, percentage: section2Percentage } = calculateScoreAndPercentage(
+                section2Values,
+                STRINGS.CODE_QUALITY_OPTIONS,
+                5
+            );
+
+            const section3Values = [
+                values[STRINGS.FIELD_ENGAGEMENT_PARTICIPATION],
+                values[STRINGS.FIELD_ENGAGEMENT_COLLABORATION],
+            ];
+            const { score: section3Score, percentage: section3Percentage } = calculateScoreAndPercentage(
+                section3Values,
+                STRINGS.ENGAGEMENT_OPTIONS,
+                5
+            );
+
+            const logData = {
+                ...values,
+                complianceScore: section1Score,
+                compliancePercentage: section1Percentage,
+                qualityScore: section2Score,
+                qualityPercentage: section2Percentage,
+                engagementScore: section3Score,
+                engagementPercentage: section3Percentage,
+            };
+
+            // TODO: Replace console.log with a call to an 'updateLog' function
+            console.log("Updated log data:", logData);
             setOverlayVisible(true);
         },
     });
