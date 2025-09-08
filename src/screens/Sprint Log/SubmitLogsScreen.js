@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
     View,
     KeyboardAvoidingView,
@@ -20,7 +20,7 @@ import useAuthForm from "../../Hooks/useAuthForm";
 import * as Yup from "yup";
 import { useAuth } from "../../Hooks/useAuth";
 import { getUsersByRole, getUsersInTeam } from "../../firebase/users";
-import { createLog, getLogForUserInSprint } from "../../firebase/logs";
+import { createLog, getLogsInSprint } from "../../firebase/logs";
 
 export default function SubmitLogsScreen() {
     const { user } = useAuth();
@@ -30,26 +30,32 @@ export default function SubmitLogsScreen() {
     const sprint = STRINGS.SPRINT_NUM.split(' ')[1];
     const formattedDate = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).replace(',', '');
 
-    useEffect(() => {
+    const fetchUsersAndLogs = useCallback(async () => {
         if (user) {
-            const fetchUsers = async () => {
-                try {
-                    let users = [];
-                    if (user.role === 'admin') {
-                        users = await getUsersByRole('team member');
-                    } else if (user.role === 'manager') {
-                        const teamMembers = await getUsersInTeam(user.team);
-                        users = teamMembers.filter(member => member.id !== user.id);
-                    }
-                    const options = users.map(u => ({ label: u.fullName, value: u.id }));
-                    setMemberOptions(options);
-                } catch (error) {
-                    console.error("Failed to fetch users:", error);
+            try {
+                let users = [];
+                if (user.role === 'admin') {
+                    users = await getUsersByRole('team member');
+                } else if (user.role === 'manager') {
+                    const teamMembers = await getUsersInTeam(user.team);
+                    users = teamMembers.filter(member => member.id !== user.id);
                 }
-            };
-            fetchUsers();
+
+                const logs = await getLogsInSprint(sprint);
+                const submittedUserIds = logs.map(log => log[STRINGS.FIELD_TEAM_MEMBER]);
+                const availableUsers = users.filter(u => !submittedUserIds.includes(u.id));
+
+                const options = availableUsers.map(u => ({ label: u.fullName, value: u.id }));
+                setMemberOptions(options);
+            } catch (error) {
+                console.error("Failed to fetch users:", error);
+            }
         }
-    }, [user]);
+    }, [user, sprint]);
+
+    useEffect(() => {
+        fetchUsersAndLogs();
+    }, [fetchUsersAndLogs]);
 
     const validationSchema = Yup.object().shape({
         [STRINGS.FIELD_TEAM_MEMBER]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
@@ -61,6 +67,9 @@ export default function SubmitLogsScreen() {
         [STRINGS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
         [STRINGS.FIELD_ENGAGEMENT_PARTICIPATION]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
         [STRINGS.FIELD_ENGAGEMENT_COLLABORATION]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_METRICS_STORY_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_METRICS_STORY_POINT_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
     });
 
     const formik = useAuthForm({
@@ -97,26 +106,12 @@ export default function SubmitLogsScreen() {
                 });
                 setOverlayVisible(true);
                 resetForm();
+                await fetchUsersAndLogs();
             } catch (error) {
                 console.error("Error submitting log:", error);
             }
         },
     });
-
-    useEffect(() => {
-        const checkDuplicate = async () => {
-            const selectedUserId = formik.values[STRINGS.FIELD_TEAM_MEMBER];
-            if (selectedUserId) {
-                const isDuplicate = await getLogForUserInSprint(sprint, selectedUserId);
-                if (isDuplicate) {
-                    formik.setFieldError(STRINGS.FIELD_TEAM_MEMBER, STRINGS.DUPLICATE_LOG_ERROR_MESSAGE);
-                } else {
-                    formik.setFieldError(STRINGS.FIELD_TEAM_MEMBER, undefined);
-                }
-            }
-        };
-        checkDuplicate();
-    }, [formik.values[STRINGS.FIELD_TEAM_MEMBER]]);
 
     return (
         <View style={commonPatterns.screenContainer}>
@@ -128,7 +123,13 @@ export default function SubmitLogsScreen() {
                 style={screenStyles.keyboardAvoidingView}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             >
-                <LogForm showSprintInfo={true} isEditMode={false} formik={formik} memberOptions={memberOptions} sprintDate={formattedDate} />
+                <LogForm
+                    showSprintInfo={true}
+                    isEditMode={false}
+                    formik={formik}
+                    memberOptions={memberOptions}
+                    sprintDate={formattedDate}
+                />
                 <View
                     style={screenStyles.CreateUserBtnContainer}
                 >
@@ -138,6 +139,7 @@ export default function SubmitLogsScreen() {
                         style={screenStyles.CreateUserBtns}
                         backgroundColor={colors.primary}
                         onPress={formik.handleSubmit}
+                        loading={formik.isSubmitting}
                     />
                 </View>
                 <CustomOverlay

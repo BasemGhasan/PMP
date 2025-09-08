@@ -29,6 +29,7 @@ import { useUsers } from "../../Hooks/useUsers";
 export default function UsersScreen({navigation}) {
     const { user: currentUser } = useAuth();
     const { users, loading, refreshUsers } = useUsers();
+    const [searchQuery, setSearchQuery] = useState('');
 
     const filteredUsers = users.filter(user => {
         if (currentUser.role === 'admin') {
@@ -36,6 +37,10 @@ export default function UsersScreen({navigation}) {
         }
         return user.team === currentUser.team && user.id !== currentUser.id;
     });
+
+    const searchedUsers = filteredUsers.filter(user =>
+        user.fullName.toLowerCase().startsWith(searchQuery.toLowerCase())
+    );
 
     return (
         <View style={commonPatterns.screenContainer}>
@@ -60,6 +65,8 @@ export default function UsersScreen({navigation}) {
                         <CustomInput
                             placeholder={STRINGS.SEARCH_PLACEHOLDER}
                             style={[commonPatterns.horizontalPadding, screenStyles.SearchBar]}
+                            value={searchQuery}
+                            onChangeText={setSearchQuery}
                         />
                     </View>
                     {currentUser.role === 'admin' && (
@@ -89,7 +96,7 @@ export default function UsersScreen({navigation}) {
                         <View
                             style={commonPatterns.horizontalPadding}
                         >
-                            {filteredUsers.map((user) => (
+                            {searchedUsers.map((user) => (
                                 <CustomCard
                                     key={user.id}
                                     title={user.fullName}

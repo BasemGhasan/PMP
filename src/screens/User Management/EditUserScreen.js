@@ -218,6 +218,7 @@ export default function EditUserScreen({navigation}) {
                                 await deleteUser(user.id);
                                 await refreshUsers();
                                 navigation.navigate(STRINGS.SCREEN_MAIN, { screen: STRINGS.USERS_TAB });
+                                setDeleteOverlayVisible(false)
                             } catch (error) {
                                 console.error("Error deleting user: ", error);
                             } finally {

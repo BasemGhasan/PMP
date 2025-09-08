@@ -9,9 +9,10 @@ export const createLog = async (logData) => {
     return { id: newLogRef.id, ...logData };
 };
 
-export const getLogForUserInSprint = async (sprint, userId) => {
+export const getLogsInSprint = async (sprint) => {
     const logsCollection = collection(db, "logs");
-    const q = query(logsCollection, where("sprint", "==", sprint), where(STRINGS.FIELD_TEAM_MEMBER, "==", userId));
+    const q = query(logsCollection, where("sprint", "==", sprint));
     const querySnapshot = await getDocs(q);
-    return !querySnapshot.empty;
+    const logsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    return logsList;
 };
