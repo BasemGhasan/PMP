@@ -411,7 +411,6 @@ const LogForm = ({
                     value={formik.values[STRINGS.FIELD_METRICS_STORY_COMPLETION]}
                     error={formik.errors[STRINGS.FIELD_METRICS_STORY_COMPLETION]}
                     touched={formik.touched[STRINGS.FIELD_METRICS_STORY_COMPLETION]}
-                    isRequired
                     disabled={readOnly}
                 />
                 <CustomInput
@@ -423,7 +422,6 @@ const LogForm = ({
                     value={formik.values[STRINGS.FIELD_METRICS_STORY_POINT_COMPLETION]}
                     error={formik.errors[STRINGS.FIELD_METRICS_STORY_POINT_COMPLETION]}
                     touched={formik.touched[STRINGS.FIELD_METRICS_STORY_POINT_COMPLETION]}
-                    isRequired
                     disabled={readOnly}
                 />
                 <CustomInput
@@ -435,7 +433,6 @@ const LogForm = ({
                     value={formik.values[STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
                     error={formik.errors[STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
                     touched={formik.touched[STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
-                    isRequired
                     disabled={readOnly}
                 />
             </View>
