@@ -17,6 +17,10 @@ export const componentStyles = StyleSheet.create({
         justifyContent: 'center',
     },
 
+    buttonLoading: {
+        opacity: 0.7,
+    },
+
     iconMargin: {
         marginRight: 6,
     },
@@ -34,7 +38,7 @@ export const componentStyles = StyleSheet.create({
     },
 
     errorColor: {
-        color: 'red',
+        color: colors.error,
     },
 
     optionalText: {
@@ -118,6 +122,13 @@ export const componentStyles = StyleSheet.create({
         fontSize: typography.fontSize.base,
         color: colors.gray[600],
         lineHeight: typography.lineHeight.relaxed,
+    },
+
+    cardRole: {
+        fontSize: typography.size.sm,
+        color: colors.gray[500],
+        marginLeft: spacing.sm,
+        textTransform: 'capitalize',
     },
 
     textContainer: {
@@ -251,7 +262,7 @@ export const componentStyles = StyleSheet.create({
     },
 
     overlayHeader: {
-        backgroundColor: 'transparent',
+        backgroundColor: colors.transparent,
         borderBottomWidth: borders.width.none,
     },
 

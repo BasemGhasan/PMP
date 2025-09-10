@@ -65,7 +65,7 @@ const commonPatterns = {
     },
 
     transparentSection: {
-        backgroundColor: 'transparent',
+        backgroundColor: colors.transparent,
         borderBottomWidth: borders.width.none,
         alignItems: 'flex-start',
         padding: spacing.none,

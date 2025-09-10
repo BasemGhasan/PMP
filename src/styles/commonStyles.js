@@ -7,7 +7,6 @@ import {
     shadows, 
     borders 
 } from '../theme/sizing';
-import { commonPatterns } from './screenStyles';
 
 // Shared style patterns used across multiple components and screens
 export const commonStyles = StyleSheet.create({
@@ -102,6 +101,10 @@ export const commonStyles = StyleSheet.create({
         maxHeight: layout.height.image,
         minWidth: layout.minWidth.dropdown,
     },
+    flexRow: {
+        flexDirection: "row",
+        alignItems: "center",
+    },
     flexRowSpaceBetween: {
     flexDirection: "row",
     alignItems: "center",
@@ -120,5 +123,10 @@ export const commonStyles = StyleSheet.create({
 
     flex1: {
         flex: 1,
+    },
+    loadingContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center'
     },
 });

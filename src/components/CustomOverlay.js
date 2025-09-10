@@ -22,6 +22,7 @@ export default function CustomOverlay({
     button1Style,
     button1TextStyle,
     button1OnPress,
+    button1Loading,
     button2Title,
     button2Style,
     button2TextStyle,
@@ -88,6 +89,7 @@ export default function CustomOverlay({
                                     onPress={button1OnPress}
                                     style={[componentStyles.overlayButton, button1Style]}
                                     textStyle={button1TextStyle}
+                                    loading={button1Loading}
                                 />
                             )}
                             {button2Title && (

@@ -26,6 +26,7 @@ const CustomInput = ({
   error,
   isRequired,
   isOptional,
+  disabled = false,
   ...props
 }) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -45,12 +46,17 @@ const CustomInput = ({
       ) : null}
       <View style={[commonStyles.flexRowCenter, style]}>
         <TextInput
-          style={[commonStyles.inputField, showPasswordToggle && componentStyles.inputWithIcon]}
+          style={[
+            commonStyles.inputField,
+            showPasswordToggle && componentStyles.inputWithIcon,
+            disabled && componentStyles.disabledInput,
+          ]}
           autoCorrect={false}
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
           secureTextEntry={showPasswordToggle ? !isPasswordVisible : secureTextEntry}
+          editable={!disabled}
           {...props}
         />
         {showPasswordToggle && (

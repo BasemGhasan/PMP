@@ -5,6 +5,8 @@ import CustomDropdown from './CustomDropdown';
 import Header from './Header';
 import CustomLink from './CustomLink';
 import CustomOverlay from './CustomOverlay';
+import CustomCard from './CustomCard';
+import { calculateScoreAndPercentage } from '../functions/logCalculations';
 import {
     screenStyles,
     commonPatterns,
@@ -14,8 +16,59 @@ import {
     colors
 } from '../importing-tokens';
 
-const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
+const LogForm = ({
+    showSprintInfo = false,
+    isEditMode = false,
+    formik,
+    memberOptions = [],
+    sprintDate,
+    onDelete,
+    readOnly = false,
+    hideUserDropdown = false,
+}) => {
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
+    const [isDeleting, setDeleting] = React.useState(false);
+
+    const section1Values = [
+        formik.values[STRINGS.FIELD_COMPLIANCE_PR_CREATION],
+        formik.values[STRINGS.FIELD_COMPLIANCE_PR_NOTIFICATION],
+        formik.values[STRINGS.FIELD_COMPLIANCE_TICKET_CREATION],
+        formik.values[STRINGS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE],
+    ];
+
+    const { score: section1Score, percentage: section1Percentage } = React.useMemo(() => {
+        return calculateScoreAndPercentage(
+            section1Values,
+            STRINGS.PROCESS_COMPLIANCE_OPTIONS,
+            5
+        );
+    }, [section1Values]);
+
+    const section2Values = [
+        formik.values[STRINGS.FIELD_QUALITY_UNIT_TEST],
+        formik.values[STRINGS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS],
+    ];
+
+    const { score: section2Score, percentage: section2Percentage } = React.useMemo(() => {
+        return calculateScoreAndPercentage(
+            section2Values,
+            STRINGS.CODE_QUALITY_OPTIONS,
+            5
+        );
+    }, [section2Values]);
+
+    const section3Values = [
+        formik.values[STRINGS.FIELD_ENGAGEMENT_PARTICIPATION],
+        formik.values[STRINGS.FIELD_ENGAGEMENT_COLLABORATION],
+    ];
+
+    const { score: section3Score, percentage: section3Percentage } = React.useMemo(() => {
+        return calculateScoreAndPercentage(
+            section3Values,
+            STRINGS.ENGAGEMENT_OPTIONS,
+            5
+        );
+    }, [section3Values]);
 
     return (
         <ScrollView
@@ -33,22 +86,25 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     />
                     <Header
                         style={commonPatterns.transparentSection}
-                        title={STRINGS.SPRINT_DATE}
+                        title={sprintDate}
                         titleStyle={commonStyles.labelStyle}
                     />
                 </View>
             )}
-            <CustomDropdown
-                label={isEditMode ? STRINGS.EDIT_TEAM_MEMBER_TITLE : STRINGS.TEAM_MEMBER_TITLE}
-                value={formik.values[STRINGS.FIELD_TEAM_MEMBER]}
-                onSelect={value => formik.setFieldValue(STRINGS.FIELD_TEAM_MEMBER, value)}
-                options={STRINGS.TEAM_MEMBER_OPTIONS}
-                placeholder={STRINGS.TEAM_MEMBER_PLACEHOLDER}
-                style={screenStyles.logsDropdowns}
-                error={formik.errors[STRINGS.FIELD_TEAM_MEMBER]}
-                touched={formik.touched[STRINGS.FIELD_TEAM_MEMBER]}
-                isRequired
-            />
+            {!hideUserDropdown && (
+                <CustomDropdown
+                    label={isEditMode ? STRINGS.EDIT_TEAM_MEMBER_TITLE : STRINGS.TEAM_MEMBER_TITLE}
+                    value={formik.values[STRINGS.FIELD_TEAM_MEMBER]}
+                    onSelect={value => formik.setFieldValue(STRINGS.FIELD_TEAM_MEMBER, value)}
+                    options={memberOptions}
+                    placeholder={STRINGS.TEAM_MEMBER_PLACEHOLDER}
+                    style={screenStyles.logsDropdowns}
+                    error={formik.errors[STRINGS.FIELD_TEAM_MEMBER]}
+                    touched={formik.touched[STRINGS.FIELD_TEAM_MEMBER]}
+                    isRequired
+                    disabled={readOnly}
+                />
+            )}
             {/* Section 1: Process Compliance */}
             <View style={commonStyles.card}>
                 <Header
@@ -72,6 +128,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     error={formik.errors[STRINGS.FIELD_COMPLIANCE_PR_CREATION]}
                     touched={formik.touched[STRINGS.FIELD_COMPLIANCE_PR_CREATION]}
                     isRequired
+                    disabled={readOnly}
                 />
                 <CustomInput
                     label={STRINGS.COMMENTS_TITLE}
@@ -81,6 +138,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     onBlur={formik.handleBlur(STRINGS.FIELD_NOTES_PR_CREATION)}
                     value={formik.values[STRINGS.FIELD_NOTES_PR_CREATION]}
                     isOptional
+                    disabled={readOnly}
                 />
                 <Header
                     style={commonPatterns.transparentSection}
@@ -98,6 +156,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     error={formik.errors[STRINGS.FIELD_COMPLIANCE_PR_NOTIFICATION]}
                     touched={formik.touched[STRINGS.FIELD_COMPLIANCE_PR_NOTIFICATION]}
                     isRequired
+                    disabled={readOnly}
                 />
                 <CustomInput
                     label={STRINGS.COMMENTS_TITLE}
@@ -107,6 +166,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     onBlur={formik.handleBlur(STRINGS.FIELD_NOTES_PR_NOTIFICATION)}
                     value={formik.values[STRINGS.FIELD_NOTES_PR_NOTIFICATION]}
                     isOptional
+                    disabled={readOnly}
                 />
                 <Header
                     style={commonPatterns.transparentSection}
@@ -124,6 +184,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     error={formik.errors[STRINGS.FIELD_COMPLIANCE_TICKET_CREATION]}
                     touched={formik.touched[STRINGS.FIELD_COMPLIANCE_TICKET_CREATION]}
                     isRequired
+                    disabled={readOnly}
                 />
                 <CustomInput
                     label={STRINGS.COMMENTS_TITLE}
@@ -133,6 +194,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     onBlur={formik.handleBlur(STRINGS.FIELD_NOTES_TICKET_CREATION)}
                     value={formik.values[STRINGS.FIELD_NOTES_TICKET_CREATION]}
                     isOptional
+                    disabled={readOnly}
                 />
                 <Header
                     style={commonPatterns.transparentSection}
@@ -150,6 +212,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     error={formik.errors[STRINGS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE]}
                     touched={formik.touched[STRINGS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE]}
                     isRequired
+                    disabled={readOnly}
                 />
                 <CustomInput
                     label={STRINGS.COMMENTS_TITLE}
@@ -159,22 +222,21 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     onBlur={formik.handleBlur(STRINGS.FIELD_NOTES_TICKET_DAY_END_UPDATE)}
                     value={formik.values[STRINGS.FIELD_NOTES_TICKET_DAY_END_UPDATE]}
                     isOptional
+                    disabled={readOnly}
                 />
                 <View style={commonStyles.flexRowSpaceBetween}>
-                    <View style={[commonStyles.card, screenStyles.logsPercentage]}>
-                        <Header
-                            style={commonPatterns.transparentSection}
-                            title={STRINGS.SCORE1}
-                            titleStyle={commonStyles.subtitle}
-                        />
-                    </View>
-                    <View style={[commonStyles.card, screenStyles.logsPercentage]}>
-                        <Header
-                            style={commonPatterns.transparentSection}
-                            title={STRINGS.PERCENTAGE1}
-                            titleStyle={commonStyles.subtitle}
-                        />
-                    </View>
+                    <CustomCard
+                        style={screenStyles.logsPercentage}
+                        title={STRINGS.SCORE1}
+                        titleStyle={commonStyles.subtitle}
+                        subtitle={String(section1Score)}
+                    />
+                    <CustomCard
+                        style={screenStyles.logsPercentage}
+                        title={STRINGS.PERCENTAGE1}
+                        titleStyle={commonStyles.subtitle}
+                        subtitle={section1Percentage}
+                    />
                 </View>
             </View>
             {/* Section 2: Code Quality */}
@@ -200,6 +262,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     error={formik.errors[STRINGS.FIELD_QUALITY_UNIT_TEST]}
                     touched={formik.touched[STRINGS.FIELD_QUALITY_UNIT_TEST]}
                     isRequired
+                    disabled={readOnly}
                 />
                 <CustomInput
                     label={STRINGS.COMMENTS_TITLE}
@@ -209,6 +272,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     onBlur={formik.handleBlur(STRINGS.FIELD_NOTES_UNIT_TEST)}
                     value={formik.values[STRINGS.FIELD_NOTES_UNIT_TEST]}
                     isOptional
+                    disabled={readOnly}
                 />
                 <Header
                     style={commonPatterns.transparentSection}
@@ -226,6 +290,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     error={formik.errors[STRINGS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS]}
                     touched={formik.touched[STRINGS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS]}
                     isRequired
+                    disabled={readOnly}
                 />
                 <CustomInput
                     label={STRINGS.COMMENTS_TITLE}
@@ -235,22 +300,21 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     onBlur={formik.handleBlur(STRINGS.FIELD_NOTES_FREE_FORM_CODE_SMELLS)}
                     value={formik.values[STRINGS.FIELD_NOTES_FREE_FORM_CODE_SMELLS]}
                     isOptional
+                    disabled={readOnly}
                 />
                 <View style={commonStyles.flexRowSpaceBetween}>
-                    <View style={[commonStyles.card, screenStyles.logsPercentage]}>
-                        <Header
-                            style={commonPatterns.transparentSection}
-                            title={STRINGS.SCORE2}
-                            titleStyle={commonStyles.subtitle}
-                        />
-                    </View>
-                    <View style={[commonStyles.card, screenStyles.logsPercentage]}>
-                        <Header
-                            style={commonPatterns.transparentSection}
-                            title={STRINGS.PERCENTAGE2}
-                            titleStyle={commonStyles.subtitle}
-                        />
-                    </View>
+                    <CustomCard
+                        style={screenStyles.logsPercentage}
+                        title={STRINGS.SCORE2}
+                        titleStyle={commonStyles.subtitle}
+                        subtitle={String(section2Score)}
+                    />
+                    <CustomCard
+                        style={screenStyles.logsPercentage}
+                        title={STRINGS.PERCENTAGE2}
+                        titleStyle={commonStyles.subtitle}
+                        subtitle={section2Percentage}
+                    />
                 </View>
             </View>
             {/* Section 3: Team Player (Engagement) */}
@@ -276,6 +340,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     error={formik.errors[STRINGS.FIELD_ENGAGEMENT_PARTICIPATION]}
                     touched={formik.touched[STRINGS.FIELD_ENGAGEMENT_PARTICIPATION]}
                     isRequired
+                    disabled={readOnly}
                 />
                 <CustomInput
                     label={STRINGS.COMMENTS_TITLE}
@@ -285,6 +350,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     onBlur={formik.handleBlur(STRINGS.FIELD_NOTES_PARTICIPATION)}
                     value={formik.values[STRINGS.FIELD_NOTES_PARTICIPATION]}
                     isOptional
+                    disabled={readOnly}
                 />
                 <Header
                     style={commonPatterns.transparentSection}
@@ -302,6 +368,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     error={formik.errors[STRINGS.FIELD_ENGAGEMENT_COLLABORATION]}
                     touched={formik.touched[STRINGS.FIELD_ENGAGEMENT_COLLABORATION]}
                     isRequired
+                    disabled={readOnly}
                 />
                 <CustomInput
                     label={STRINGS.COMMENTS_TITLE}
@@ -311,22 +378,21 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     onBlur={formik.handleBlur(STRINGS.FIELD_NOTES_COLLABORATION)}
                     value={formik.values[STRINGS.FIELD_NOTES_COLLABORATION]}
                     isOptional
+                    disabled={readOnly}
                 />
                 <View style={commonStyles.flexRowSpaceBetween}>
-                    <View style={[commonStyles.card, screenStyles.logsPercentage]}>
-                        <Header
-                            style={commonPatterns.transparentSection}
-                            title={STRINGS.SCORE3}
-                            titleStyle={commonStyles.subtitle}
-                        />
-                    </View>
-                    <View style={[commonStyles.card, screenStyles.logsPercentage]}>
-                        <Header
-                            style={commonPatterns.transparentSection}
-                            title={STRINGS.PERCENTAGE3}
-                            titleStyle={commonStyles.subtitle}
-                        />
-                    </View>
+                    <CustomCard
+                        style={screenStyles.logsPercentage}
+                        title={STRINGS.SCORE3}
+                        titleStyle={commonStyles.subtitle}
+                        subtitle={String(section3Score)}
+                    />
+                    <CustomCard
+                        style={screenStyles.logsPercentage}
+                        title={STRINGS.PERCENTAGE3}
+                        titleStyle={commonStyles.subtitle}
+                        subtitle={section3Percentage}
+                    />
                 </View>
             </View>
             {/* Section 4: Team Performance Metrics */}
@@ -345,8 +411,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     value={formik.values[STRINGS.FIELD_METRICS_STORY_COMPLETION]}
                     error={formik.errors[STRINGS.FIELD_METRICS_STORY_COMPLETION]}
                     touched={formik.touched[STRINGS.FIELD_METRICS_STORY_COMPLETION]}
-                    isRequired
-                    keyboardType="numeric"
+                    disabled={readOnly}
                 />
                 <CustomInput
                     label={STRINGS.METRICS_INPUT_TITLE42}
@@ -357,8 +422,7 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     value={formik.values[STRINGS.FIELD_METRICS_STORY_POINT_COMPLETION]}
                     error={formik.errors[STRINGS.FIELD_METRICS_STORY_POINT_COMPLETION]}
                     touched={formik.touched[STRINGS.FIELD_METRICS_STORY_POINT_COMPLETION]}
-                    isRequired
-                    keyboardType="numeric"
+                    disabled={readOnly}
                 />
                 <CustomInput
                     label={STRINGS.METRICS_INPUT_TITLE43}
@@ -369,11 +433,10 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                     value={formik.values[STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
                     error={formik.errors[STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
                     touched={formik.touched[STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
-                    isRequired
-                    keyboardType="numeric"
+                    disabled={readOnly}
                 />
             </View>
-            {isEditMode && (
+            {isEditMode && !readOnly && (
                 <CustomLink
                     text={STRINGS.DELETE_LINK}
                     icon={STRINGS.ICON_TRASH_OUTLINE}
@@ -390,7 +453,13 @@ const LogForm = ({ showSprintInfo = false, isEditMode = false, formik }) => {
                 headerTitleStyle={{ color: colors.darkText }}
                 buttonsContainerStyle={{ flexDirection: 'column' }}
                 button1Title={STRINGS.OVERLAY_DELETE_BUTTON}
-                button1OnPress={() => setDeleteOverlayVisible(false)}
+                button1OnPress={async () => {
+                    setDeleting(true);
+                    await onDelete();
+                    setDeleting(false);
+                    setDeleteOverlayVisible(false);
+                }}
+                button1Loading={isDeleting}
                 button2Title={STRINGS.OVERLAY_CANCEL_BUTTON}
                 button2OnPress={() => setDeleteOverlayVisible(false)}
                 button2Style={{ backgroundColor: colors.white }}

@@ -34,6 +34,7 @@ export const STRINGS = {
     
     // Edit Profile Screen
     MANAGE_PROFILE_TITLE: "Manage Profile",
+    EMAIL_IN_USE_MESSAGE: "That email address is already in use!",
     CHANGE_LINK: "Change",
     FULL_NAME_LABEL: "Full Name",
     FULL_NAME_REQUIRED_MESSAGE: "Full name is required.",
@@ -69,6 +70,7 @@ export const STRINGS = {
 
     // Create User Screen
     CREATE_USER_TITLE: "Create User",
+    INVALID_PASSWORD_MESSAGE: 'Invalid current password',
     ENTER_FULL_NAME_PLACEHOLDER: "Enter Full Name",
     ROLE_LABEL: "Role",
     ROLE_DROPDOWN_PLACEHOLDER: "Select Role",
@@ -76,6 +78,7 @@ export const STRINGS = {
     TEAM_LABEL: "Team Assignment",
     TEAM_DROPDOWN_PLACEHOLDER: "Select Team",
     TEAM_REQUIRED_MESSAGE: "Team is required.",
+    TEAM_HAS_MANAGER_MESSAGE: "This team already has a manager.",
     SUCCESS_CREATION_TITLE: "User Was Created Successfully!",
     CONTINUE_LABEL: "Continue",
 
@@ -89,21 +92,16 @@ export const STRINGS = {
     USERS_TITLE: "Users",
     SEARCH_PLACEHOLDER: "Search Users...",
     ADD_NEW_USER_LABEL: "Add New User",
-    // Users Dummy Data
-    User1Name: "Sarah Johnson",
-    User1Email: "sarah.johnson@email.com",
-    User2Name: "Michael Chen",
-    User2Email: "michael.chen@example.com",
-    User3Name: "Priya Kapoor",
-    User3Email: "priya.kapoor@example.com",
-    User4Name: "Alex Martínez",
-    User4Email: "alex.martinez@example.com",
 
     // Logs Screen
     SEND_LOG: "Send Log",
     HISTORY: "History",
     EDIT_LOG: "Edit Sprint Review",
+    SPRINT_REVIEW_TITLE: "Sprint Review - Sprint #%s",
     CURRENT_SPRINT_LABEL: "Current Sprint",
+    SPRINT_CARD_TITLE: "Sprint #%s",
+    SPRINT_CARD_SUBTITLE: "Submitted on %s",
+    LOADING_SPRINT_DETAILS: "Loading sprint details...",
     // Logs Sprint Dummy Data
     SPRINT_NUM: "Sprint 22",
     SPRINT_DATE: "Sep 2 2025",
@@ -177,16 +175,6 @@ export const STRINGS = {
     SAVE_CHANGES: "Save Changes",
     SUCCESS_LOG_SUBMIT_TITLE : "Sprint log was submitted successfully !",
 
-    // Logs History Dummy Data
-    SPRINT_NUM24: "Sprint #24",
-    SPRINT24_TIME: "Submitted on Jan 15, 2025",
-    SPRINT_NUM23: "Sprint #23",
-    SPRINT23_TIME: "Submitted on Jan 1, 2025",
-    SPRINT_NUM22: "Sprint #22",
-    SPRINT22_TIME: "Submitted on Dec 18, 2024",
-    SPRINT_NUM21: "Sprint #21",
-    SPRINT21_TIME: "Submitted on Dec 5, 2024",
-
     SUCCESS_LOG_UPDATE_TITLE: "User info updated successfully !",
     OVERLAY_DELETE_LOG_TITLE: "Delete this log permanently?",
 
@@ -212,12 +200,6 @@ export const STRINGS = {
         { label: "TeamA", value: "teamA" },
         { label: "TeamB", value: "teamB" },
         { label: "TeamC", value: "teamC" },
-    ],
-    TEAM_MEMBER_OPTIONS: [
-        { label: "Team Member 1", value: "team-member-1" },
-        { label: "Team Member 2", value: "team-member-2" },
-        { label: "Team Member 3", value: "team-member-3" },
-        { label: "Team Member 4", value: "team-member-4" },
     ],
     PROCESS_COMPLIANCE_OPTIONS: [
         { label: "Always Compliant (0-2 incidents)", value: "always-compliant" },
@@ -273,7 +255,7 @@ export const STRINGS = {
     SCREEN_EDIT_LOG: 'EditLog',
 
     // Log Form Validation
-    METRICS_INPUT_TYPE_ERROR_MESSAGE: 'Must be a number.',
+    DUPLICATE_LOG_ERROR_MESSAGE: 'A log for this team member has already been submitted for the current sprint.',
 
     // Form Field Names
     FIELD_EMAIL: 'email',
@@ -284,10 +266,12 @@ export const STRINGS = {
     FIELD_CURRENT_PASSWORD: 'currentPassword',
     FIELD_NEW_PASSWORD: 'newPassword',
     FIELD_CONFIRM_PASSWORD: 'confirmPassword',
+    OPTIONAL_LABEL: ' (optional)',
 
     // Button States
     BUTTON_STATE_MEMBER: 'member',
     BUTTON_STATE_TEAM: 'team',
+    ADMIN_ROLE_LABEL: '(Admin)',
 
     // Log Form Field Names
     FIELD_TEAM_MEMBER: 'teamMember',

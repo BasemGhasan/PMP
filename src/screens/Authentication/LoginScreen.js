@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React, { useState } from 'react';
 import { 
     View, 
     Image, 
@@ -6,16 +6,20 @@ import {
     KeyboardAvoidingView, 
     Platform,
     StatusBar,
+    Text,
 } from 'react-native';
 
 import { Header, CustomInput, CustomButton, CustomLink } from '../../components';
-import { screenStyles, commonPatterns, STRINGS } from '../../importing-tokens';
+import { screenStyles, commonPatterns, STRINGS, commonStyles } from '../../importing-tokens';
 import { logoPlaceholder } from '../../importing-tokens/assets';
-
-import useAuthForm from '../../forms/useAuthForm';
+import useAuthForm from '../../Hooks/useAuthForm';
+import { useAuth } from '../../Hooks/useAuth';
 import * as Yup from 'yup';
 
 export default function LoginScreen({navigation}) {
+    const [error, setError] = useState(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const { login } = useAuth();
     const loginValidationSchema = Yup.object().shape({
         [STRINGS.FIELD_EMAIL]: Yup.string()
             .email(STRINGS.INVALID_EMAIL_MESSAGE)
@@ -28,9 +32,16 @@ export default function LoginScreen({navigation}) {
     const formik = useAuthForm({
         initialValues: { [STRINGS.FIELD_EMAIL]: '', [STRINGS.FIELD_PASSWORD]: '' },
         validationSchema: loginValidationSchema,
-        onSubmit: (values) => {
-            console.log(values);
-            navigation.navigate(STRINGS.SCREEN_MAIN);
+        onSubmit: async (values) => {
+            setError(null);
+            setIsLoading(true);
+            try {
+                await login(values[STRINGS.FIELD_EMAIL], values[STRINGS.FIELD_PASSWORD]);
+            } catch (error) {
+                setError(error.message);
+            } finally {
+                setIsLoading(false);
+            }
         },
     });
 
@@ -93,7 +104,9 @@ export default function LoginScreen({navigation}) {
                         title={STRINGS.LOGIN_BUTTON} 
                         style={commonPatterns.standardButton}
                         onPress={formik.handleSubmit}
+                        loading={isLoading}
                     />
+                    {error && <Text style={commonStyles.errorText}>{error}</Text>}
                 </View>
             </ScrollView>
         </KeyboardAvoidingView>

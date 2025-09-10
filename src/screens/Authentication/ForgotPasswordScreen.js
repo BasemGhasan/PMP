@@ -14,7 +14,7 @@ import {
 import { CustomInput, CustomButton, CustomAppbar,CustomOverlay } from '../../components';
 import { screenStyles, commonPatterns, STRINGS, colors } from '../../importing-tokens';
 import { forgotPasswordImage } from '../../importing-tokens/assets';
-import useAuthForm from '../../forms/useAuthForm';
+import useAuthForm from '../../Hooks/useAuthForm';
 
 export default function ForgotPasswordScreen() {
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
