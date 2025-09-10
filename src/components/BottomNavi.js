@@ -11,7 +11,7 @@ import { componentStyles } from '../styles/componentStyles';
 
 // Screens
 import UsersScreen from '../screens/Dashboard/UsersScreen';
-import ChartsScreen from '../screens/Dashboard/ChartsScreen';
+import ChartsContainer from './ChartsContainer';
 import LogsScreen from '../screens/Dashboard/LogsScreen';
 
 const Tab = createBottomTabNavigator();
@@ -65,7 +65,7 @@ function BottomNavi() {
             })}
         >
             <Tab.Screen name={STRINGS.USERS_TAB} component={UsersScreen} />
-            <Tab.Screen name={STRINGS.CHARTS_TAB} component={ChartsScreen} />
+            <Tab.Screen name={STRINGS.CHARTS_TAB} component={ChartsContainer} />
             <Tab.Screen name={STRINGS.LOGS_TAB} component={LogsScreen} />
         </Tab.Navigator>
     );

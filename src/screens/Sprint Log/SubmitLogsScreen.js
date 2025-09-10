@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 import {
     View,
     KeyboardAvoidingView,
@@ -19,44 +19,43 @@ import {
 import useAuthForm from "../../Hooks/useAuthForm";
 import * as Yup from "yup";
 import { useAuth } from "../../Hooks/useAuth";
-import { getUsersByRole, getUsersInTeam } from "../../firebase/users";
+import useMemberOptions from "../../Hooks/useMemberOptions"; // Import the new hook
 import { createLog, getLogsInSprint } from "../../firebase/logs";
 import { calculateScoreAndPercentage } from "../../functions/logCalculations";
 
 export default function SubmitLogsScreen() {
     const { user } = useAuth();
     const [isOverlayVisible, setOverlayVisible] = useState(false);
-    const [memberOptions, setMemberOptions] = useState([]);
+    const [availableMemberOptions, setAvailableMemberOptions] = useState([]);
+    const [submissionCount, setSubmissionCount] = useState(0); // To trigger re-fetch
+    
+    // 1. Get the base list of members from our new hook
+    const allMemberOptions = useMemberOptions({ includeSelf: false });
 
     const sprint = STRINGS.SPRINT_NUM.split(' ')[1];
     const formattedDate = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).replace(',', '');
 
-    const fetchUsersAndLogs = useCallback(async () => {
-        if (user) {
-            try {
-                let users = [];
-                if (user.role === 'admin') {
-                    users = await getUsersByRole('team member');
-                } else if (user.role === 'manager') {
-                    const teamMembers = await getUsersInTeam(user.team);
-                    users = teamMembers.filter(member => member.id !== user.id);
-                }
-
-                const logs = await getLogsInSprint(sprint);
-                const submittedUserIds = logs.map(log => log[STRINGS.FIELD_TEAM_MEMBER]);
-                const availableUsers = users.filter(u => !submittedUserIds.includes(u.id));
-
-                const options = availableUsers.map(u => ({ label: u.fullName, value: u.id }));
-                setMemberOptions(options);
-            } catch (error) {
-                console.error("Failed to fetch users:", error);
-            }
-        }
-    }, [user, sprint]);
-
+    // 2. Filter out already-submitted members inside a useEffect
     useEffect(() => {
-        fetchUsersAndLogs();
-    }, [fetchUsersAndLogs]);
+        const filterSubmittedUsers = async () => {
+            if (allMemberOptions.length > 0) {
+                try {
+                    const logs = await getLogsInSprint(sprint);
+                    const submittedUserIds = logs.map(log => log[STRINGS.FIELD_TEAM_MEMBER]);
+                    const availableUsers = allMemberOptions.filter(u => !submittedUserIds.includes(u.value));
+                    setAvailableMemberOptions(availableUsers);
+                } catch (error) {
+                    console.error(STRINGS.FILTER_SUBMITTED_USERS_ERROR, error);
+                }
+            } else if (user && user.role !== 'admin' && user.role !== 'manager') {
+                setAvailableMemberOptions([]);
+            } else {
+                setAvailableMemberOptions(allMemberOptions);
+            }
+        };
+
+        filterSubmittedUsers();
+    }, [allMemberOptions, sprint, user?.role, submissionCount]); // Depend on data and submissionCount
 
     const validationSchema = Yup.object().shape({
         [STRINGS.FIELD_TEAM_MEMBER]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
@@ -148,9 +147,10 @@ export default function SubmitLogsScreen() {
                 await createLog(logData);
                 setOverlayVisible(true);
                 resetForm();
-                await fetchUsersAndLogs();
+                // Manually trigger the useEffect to re-filter the user list
+                setSubmissionCount(count => count + 1); 
             } catch (error) {
-                console.error("Error submitting log:", error);
+                console.error(STRINGS.SUBMIT_LOG_ERROR, error);
             }
         },
     });
@@ -169,7 +169,7 @@ export default function SubmitLogsScreen() {
                     showSprintInfo={true}
                     isEditMode={false}
                     formik={formik}
-                    memberOptions={memberOptions}
+                    memberOptions={availableMemberOptions} // Pass the filtered list
                     sprintDate={formattedDate}
                 />
                 <View

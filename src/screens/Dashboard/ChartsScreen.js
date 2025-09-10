@@ -1,37 +1,31 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import {
     View,
     ScrollView,
-    KeyboardAvoidingView,
-    Platform,
     StatusBar,
     SafeAreaView
 } from 'react-native';
-import CustomInput from '../../components/CustomInput';
 import CustomAppbar from '../../components/CustomAppbar';
 import CustomDropdown from '../../components/CustomDropdown';
 import CustomButton from '../../components/CustomButton';
-import CustomOverlay from '../../components/CustomOverlay';
-import CustomCard from '../../components/CustomCard';
-import Header from '../../components/Header';
+import ChartsForm from "../../components/ChartsForm";
 import {
     colors,
     screenStyles,
     commonPatterns,
     STRINGS,
-    componentStyles,
     commonStyles,
-    layout
 } from '../../importing-tokens';
-import ChartsForm from "../../components/ChartsForm";
 
-export default function ChartsScreen() {
-    const [activeButton, setActiveButton] = useState(STRINGS.BUTTON_STATE_MEMBER);
-    const [selectedOption, setSelectedOption] = useState("");
-
-    useEffect(() => {
-        setSelectedOption("");
-    }, [activeButton]);
+export default function ChartsScreen({
+    formik,
+    memberOptions = [],
+    activeButton,
+    setActiveButton,
+    user,
+}) {
+    const isAdmin = user?.role === 'admin';
+    const isTeamMember = user?.role === 'team member';
 
     return (
         <View style={commonPatterns.screenContainer}>
@@ -41,6 +35,7 @@ export default function ChartsScreen() {
                 notificationIcon={STRINGS.ICON_NOTIFICATIONS_OUTLINE}
                 profileIcon={STRINGS.ICON_PERSON_CIRCLE}
             />
+            {!isAdmin ? null : (
                 <View style={[commonStyles.flexRowSpaceBetween, screenStyles.ChartsTopNaviContainer]}>
                     <CustomButton
                         style={screenStyles.chartsTopNavi}
@@ -57,30 +52,35 @@ export default function ChartsScreen() {
                         onPress={() => setActiveButton(STRINGS.BUTTON_STATE_TEAM)}
                     />
                 </View>
-                <ScrollView
-                    style={commonStyles.flex1}
-                    contentContainerStyle={screenStyles.editProfileScrollContainer}
-                    showsVerticalScrollIndicator={true}
-                    keyboardShouldPersistTaps="handled"
-                >
+            )}
+            <ScrollView
+                style={commonStyles.flex1}
+                contentContainerStyle={screenStyles.editProfileScrollContainer}
+                showsVerticalScrollIndicator={true}
+                keyboardShouldPersistTaps="handled"
+            >
+                {isTeamMember ? null : (
                     <CustomDropdown
                         label={activeButton === STRINGS.BUTTON_STATE_TEAM ? STRINGS.TEAM_DROPDOWN_TITLE : STRINGS.MEMBER_DROPDOWN_TITLE}
-                        value={selectedOption}
-                        onSelect={setSelectedOption}
-                        options={activeButton === STRINGS.BUTTON_STATE_TEAM ? STRINGS.TEAM_OPTIONS : STRINGS.TEAM_MEMBER_OPTIONS}
+                        value={formik.values[STRINGS.FIELD_TEAM_MEMBER]}
+                        onSelect={value => formik.setFieldValue(STRINGS.FIELD_TEAM_MEMBER, value)}
+                        options={activeButton === STRINGS.BUTTON_STATE_TEAM ? STRINGS.TEAM_OPTIONS : memberOptions}
                         placeholder={activeButton === STRINGS.BUTTON_STATE_TEAM ? STRINGS.TEAM_DROPDOWN_PLACEHOLDER : STRINGS.TEAM_MEMBER_PLACEHOLDER}
                         style={screenStyles.logsDropdowns}
+                        error={formik.errors[STRINGS.FIELD_TEAM_MEMBER]}
+                        touched={formik.touched[STRINGS.FIELD_TEAM_MEMBER]}
                     />
-                    <ChartsForm
-                        label={STRINGS.COMPLAINCE_CHART}
-                    />
-                    <ChartsForm
-                        label={STRINGS.COMPLAINCE_CHART}
-                    />
-                    <ChartsForm
-                        label={STRINGS.COMPLAINCE_CHART}
-                    />
-                </ScrollView>
+                )}
+                <ChartsForm
+                    label={STRINGS.COMPLAINCE_CHART}
+                />
+                <ChartsForm
+                    label={STRINGS.COMPLAINCE_CHART}
+                />
+                <ChartsForm
+                    label={STRINGS.COMPLAINCE_CHART}
+                />
+            </ScrollView>
         </View>
     );
 }

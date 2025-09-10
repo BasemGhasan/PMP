@@ -257,6 +257,15 @@ export const STRINGS = {
     // Log Form Validation
     DUPLICATE_LOG_ERROR_MESSAGE: 'A log for this team member has already been submitted for the current sprint.',
 
+    // Error Messages
+    FETCH_USERS_ERROR: "Failed to fetch users: ",
+    FETCH_MEMBER_OPTIONS_ERROR: "Failed to fetch member options: ",
+    FILTER_SUBMITTED_USERS_ERROR: "Failed to filter submitted users: ",
+    SUBMIT_LOG_ERROR: "Error submitting log: ",
+
+    // Log Messages
+    FETCHING_CHART_DATA_LOG: "Fetching chart data for: ",
+
     // Form Field Names
     FIELD_EMAIL: 'email',
     FIELD_PASSWORD: 'password',

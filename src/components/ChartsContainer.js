@@ -1,0 +1,49 @@
+import React, { useState, useEffect } from 'react';
+import * as Yup from "yup";
+import { useAuth } from '../Hooks/useAuth';
+import useAuthForm from '../Hooks/useAuthForm';
+import useMemberOptions from '../Hooks/useMemberOptions'; 
+import { STRINGS } from '../importing-tokens';
+import ChartsScreen from '../screens/Dashboard/ChartsScreen';
+
+export default function ChartsContainer() {
+  const { user } = useAuth();
+  const [activeButton, setActiveButton] = useState(STRINGS.BUTTON_STATE_MEMBER);
+  
+  // Use the new custom hook to get member options
+  const memberOptions = useMemberOptions({includeSelf: false }); 
+
+  const validationSchema = Yup.object().shape({
+    // Only require selection if the dropdown is visible
+    [STRINGS.FIELD_TEAM_MEMBER]: user?.role !== 'team member' 
+      ? Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE)
+      : Yup.string(),
+  });
+
+  const formik = useAuthForm({
+    initialValues: {
+      [STRINGS.FIELD_TEAM_MEMBER]: '',
+    },
+    validationSchema: validationSchema,
+    onSubmit: (values) => {
+      // Handle form submission for charts, e.g., fetching chart data
+      console.log(STRINGS.FETCHING_CHART_DATA_LOG, values[STRINGS.FIELD_TEAM_MEMBER]);
+    },
+  });
+  
+  const { setFieldValue } = formik;
+  // Reset dropdown when switching between Member/Team view
+  useEffect(() => {
+    setFieldValue(STRINGS.FIELD_TEAM_MEMBER, "");
+  }, [activeButton, setFieldValue]);
+
+  return (
+    <ChartsScreen
+      formik={formik}
+      memberOptions={memberOptions}
+      activeButton={activeButton}
+      setActiveButton={setActiveButton}
+      user={user}
+    />
+  );
+}
