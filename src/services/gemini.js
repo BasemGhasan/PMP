@@ -1,49 +1,58 @@
 // src/services/gemini.js
 
+// WARNING: Do not hardcode your API key in production.
+// Use environment variables or a secure secret management solution.
+// For React Native, you can use a library like 'react-native-dotenv'.
+// Replace "YOUR_GEMINI_API_KEY" with your actual key.
 const GEMINI_API_KEY = "AIzaSyCo3W56NzYJ0MayfCsBT9Axy0xWfQhPW4c";
 
-const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent";
+
+// Helper map to link chart titles to their specific data keys and friendly names.
+const chartMetricMapping = {
+    "Overall Compliance": { key: 'compliance_score', name: 'Process Compliance' },
+    "Overall Quality": { key: 'quality_score', name: 'Code Quality' },
+    "Overall Engagement": { key: 'engagement_score', name: 'Engagement' },
+};
 
 /**
  * A centralized client to interact with the Google Gemini API.
  */
 const geminiApiClient = {
     /**
-     * Generates an insight from sprint data using the Google Gemini API.
+     * Generates a focused insight for a specific metric from sprint data.
      *
-     * @param {object[]} sprintData - An array of sprint data objects.
-     * @param {string} chartType - The type of chart for context (e.g., "compliance_over_time").
+     * @param {object[]} sprintData - An array of sprint data objects, each must contain all scores.
+     * @param {string} chartType - The title of the chart (e.g., "Process Compliance").
      * @returns {Promise<string>} A promise that resolves to the AI-generated insight text.
-     * @throws {Error} Throws an error if validation fails or the API call fails.
      */
     generateInsight: async (sprintData, chartType) => {
-        // 1. Client-side validation (mimicking 422 Unprocessable Entity)
-        if (!chartType || typeof chartType !== 'string') {
-            throw new Error("Validation Error: 'chartType' must be a non-empty string.");
+        const metric = chartMetricMapping[chartType];
+
+        // 1. Client-side validation
+        if (!metric) {
+            throw new Error(`Validation Error: Invalid 'chartType' provided: ${chartType}.`);
         }
         if (!Array.isArray(sprintData) || sprintData.length === 0) {
             throw new Error("Validation Error: 'sprintData' must be a non-empty array.");
         }
-        if (sprintData.length > 5) {
-            throw new Error("Validation Error: 'sprintData' cannot contain more than 5 sprints.");
-        }
         for (const sprint of sprintData) {
-            if (sprint.sprint_number == null || sprint.compliance_score == null || sprint.quality_score == null) {
-                throw new Error(`Validation Error: Sprint object is missing required fields (sprint_number, compliance_score, quality_score).`);
+            if (sprint.sprint_number == null || sprint.compliance_score == null || sprint.quality_score == null || sprint.engagement_score == null) {
+                throw new Error(`Validation Error: Sprint object is missing required fields (sprint_number, compliance_score, quality_score, engagement_score).`);
             }
         }
 
-        // 2. Construct a detailed prompt from the input data.
+        // 2. Construct a detailed and FOCUSED prompt.
         const prompt = `
-You are an expert project management analyst. Your task is to analyze the following sprint data for a '${chartType}' chart and generate a single, concise, and non-obvious insight.
+You are an expert project management analyst. Your task is to analyze the following sprint data for the '${metric.name}' metric and generate a single, concise, and non-obvious insight.
 
-**Data:**
-- User's Data: ${sprintData.map(s => `Sprint ${s.sprint_number} (Compliance: ${s.compliance_score}, Quality: ${s.quality_score})`).join(', ')}
+**Data for ${metric.name}:**
+- ${sprintData.map(s => `Sprint ${s.sprint_number}: ${s[metric.key]}`).join(', ')}
 
 **Example of a good insight:**
-"Insight: While your compliance score is trending upwards, your quality score saw a slight dip in the last sprint."
+"Your ${metric.name} score shows a consistent upward trend, indicating strong performance in this area."
 
-**Now, generate a new insight based on the provided data.**
+**Now, generate a new insight based ONLY on the provided data for ${metric.name}.**
     `.trim();
 
         const requestBody = {
@@ -59,36 +68,33 @@ You are an expert project management analyst. Your task is to analyze the follow
         };
 
         try {
-            // 3. Make the API call using fetch.
-            const response = await fetch(API_URL, {
+            // 3. Make the API call.
+            const response = await fetch(`${API_URL}?key=${GEMINI_API_KEY}`, {
                 method: "POST",
                 headers: {
-                    "x-goog-api-key": GEMINI_API_KEY,
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify(requestBody),
             });
 
+            const responseData = await response.json();
+
             if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                console.error("Gemini API Error:", errorData);
-                const errorMessage = errorData?.error?.message || `API call failed with status: ${response.status}`;
+                const errorMessage = responseData?.error?.message || `API call failed with status: ${response.status}`;
+                console.error("API Error Details:", JSON.stringify(responseData, null, 2));
                 throw new Error(errorMessage);
             }
 
-            // 4. Parse the successful response and extract the text.
-            const responseData = await response.json();
-
+            // 4. Parse the successful response.
             if (!responseData.candidates || responseData.candidates.length === 0) {
+                console.warn("API response was successful but contained no candidates:", responseData);
                 throw new Error("No insight was generated by the API.");
             }
-
             const insightText = responseData.candidates[0].content.parts[0].text;
-
             return insightText;
 
         } catch (error) {
-            console.error("Failed to generate insight:", error);
+            console.error(`Failed to generate insight for ${chartType}:`, error);
             throw new Error(`Failed to get insight from AI: ${error.message}`);
         }
     },

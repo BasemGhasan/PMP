@@ -347,6 +347,11 @@ export const screenStyles = StyleSheet.create({
         width: layout.width.miniCard,
         height: layout.icon.profile,
     },
+    insightCard: {
+        width: layout.width.full,
+        minHeight: layout.icon.profile, // Use minHeight to allow the card to grow
+        justifyContent: 'center', // Center content vertically when it's small
+    },
     LogsHistoryContainer: {
         height: layout.height.list,
     },

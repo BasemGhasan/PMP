@@ -201,6 +201,7 @@ export const STRINGS = {
     MEMBER_DROPDOWN_TITLE: "Select Member to Visualize",
     TEAM_DROPDOWN_TITLE: "Select Team to Visualize",
     AVG_STATUS: "Average",
+    AI_INSIGHT: "Insight:",
     PREFORMANCE_STATUS: "Top Performer",
     ENGAGEMENT_CHART: "Overall Engagement",
     QUALITY_CHART: "Overall Quality",

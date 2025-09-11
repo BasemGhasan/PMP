@@ -10,7 +10,6 @@ import CustomDropdown from '../../components/CustomDropdown';
 import CustomButton from '../../components/CustomButton';
 import ChartsForm from "../../components/ChartsForm";
 import { getLogsByUser } from "../../firebase/logs";
-import { calculateScoreAndPercentage } from "../../functions/logCalculations";
 import {
     colors,
     screenStyles,
@@ -34,6 +33,7 @@ export default function ChartsScreen({
     const [complianceData, setComplianceData] = useState(initialChartData);
     const [qualityData, setQualityData] = useState(initialChartData);
     const [engagementData, setEngagementData] = useState(initialChartData);
+    const [fullSprintData, setFullSprintData] = useState([]);
     const isAdmin = user?.role === 'admin';
     const isTeamMember = user?.role === 'team member';
     const selectedUser = formik.values[STRINGS.FIELD_TEAM_MEMBER];
@@ -47,49 +47,56 @@ export default function ChartsScreen({
                 logs.forEach(log => {
                     const sprintName = log.sprint;
                     if (!sprints[sprintName]) {
-                        sprints[sprintName] = [];
+                        sprints[sprintName] = {
+                            compliance_score: 0,
+                            quality_score: 0,
+                            engagement_score: 0,
+                            count: 0,
+                        };
                     }
-                    sprints[sprintName].push(log);
+                    sprints[sprintName].compliance_score += log.complianceScore || 0;
+                    sprints[sprintName].quality_score += log.qualityScore || 0;
+                    sprints[sprintName].engagement_score += log.engagementScore || 0;
+                    sprints[sprintName].count++;
                 });
 
-                const sortedSprints = Object.keys(sprints).sort((a, b) => {
-                    const sprintA = parseInt(a.split(' ')[1]);
-                    const sprintB = parseInt(b.split(' ')[1]);
-                    return sprintB - sprintA;
+                const latestSprints = Object.keys(sprints)
+                    .sort((a, b) => parseInt(b.split(' ')[1]) - parseInt(a.split(' ')[1]))
+                    .slice(0, 6)
+                    .reverse();
+
+                const formattedSprintData = latestSprints.map(sprintName => {
+                    const sprint = sprints[sprintName];
+                    return {
+                        sprint_number: parseInt(sprintName.replace('Sprint ', '')),
+                        compliance_score: sprint.count > 0 ? sprint.compliance_score / sprint.count : 0,
+                        quality_score: sprint.count > 0 ? sprint.quality_score / sprint.count : 0,
+                        engagement_score: sprint.count > 0 ? sprint.engagement_score / sprint.count : 0,
+                    };
                 });
 
-                const latestSprints = sortedSprints.slice(0, 6).reverse();
-
-                const getScoresForCategory = (categoryScoreField) => {
-                    return latestSprints.map(sprint => {
-                        const sprintLogs = sprints[sprint];
-                        return sprintLogs.reduce((total, log) => total + (log[categoryScoreField] || 0), 0);
-                    });
-                };
-
-                const complianceScores = getScoresForCategory('complianceScore');
-                const qualityScores = getScoresForCategory('qualityScore');
-                const engagementScores = getScoresForCategory('engagementScore');
+                setFullSprintData(formattedSprintData);
 
                 setComplianceData({
                     labels: latestSprints,
-                    datasets: [{ data: complianceScores, }],
+                    datasets: [{ data: formattedSprintData.map(s => s.compliance_score) }],
                 });
 
                 setQualityData({
                     labels: latestSprints,
-                    datasets: [{ data: qualityScores, }],
+                    datasets: [{ data: formattedSprintData.map(s => s.quality_score) }],
                 });
 
                 setEngagementData({
                     labels: latestSprints,
-                    datasets: [{ data: engagementScores, }],
+                    datasets: [{ data: formattedSprintData.map(s => s.engagement_score) }],
                 });
 
             } else {
                 setComplianceData(initialChartData);
                 setQualityData(initialChartData);
                 setEngagementData(initialChartData);
+                setFullSprintData([]);
             }
         };
 
@@ -143,14 +150,17 @@ export default function ChartsScreen({
                 <ChartsForm
                     label={STRINGS.COMPLIANCE_CHART}
                     data={complianceData}
+                    fullSprintData={fullSprintData}
                 />
                 <ChartsForm
                     label={STRINGS.QUALITY_CHART}
                     data={qualityData}
+                    fullSprintData={fullSprintData}
                 />
                 <ChartsForm
                     label={STRINGS.ENGAGEMENT_CHART}
                     data={engagementData}
+                    fullSprintData={fullSprintData}
                 />
             </ScrollView>
         </View>
