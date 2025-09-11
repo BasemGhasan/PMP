@@ -2,6 +2,23 @@
 // This makes text editing and future internationalization easy
 //Just adding a comment to check git
 //checking commit from personal laptop
+
+const generateSprintOptions = () => {
+    const currentYear = new Date().getFullYear().toString().slice(-2);
+    const quarters = [1, 2, 3, 4];
+    const sprintsPerQuarter = 6;
+    const options = [];
+
+    quarters.forEach(q => {
+        for (let i = 1; i <= sprintsPerQuarter; i++) {
+            const sprintName = `${currentYear}Q${q}.${i}`;
+            options.push({ label: sprintName, value: sprintName });
+        }
+    });
+
+    return options;
+};
+
 export const STRINGS = {
     // App Branding
     APP_NAME: "Smart PMP",
@@ -103,7 +120,6 @@ export const STRINGS = {
     SPRINT_CARD_SUBTITLE: "Submitted on %s",
     LOADING_SPRINT_DETAILS: "Loading sprint details...",
     // Logs Sprint Dummy Data
-    SPRINT_NUM: "Sprint 22",
     SPRINT_DATE: "Sep 2 2025",
     TEAM_MEMBER_TITLE: "Team Member",
     EDIT_TEAM_MEMBER_TITLE: "Which member’s sprint to edit?",
@@ -222,6 +238,7 @@ export const STRINGS = {
         { label: "Low Engagement", value: "low-engagement" },
         { label: "Minimal Engagement", value: "minimal-engagement" },
     ],
+    SPRINT_OPTIONS: generateSprintOptions(),
 
     // Icons
     ICON_EYE: 'eye',
@@ -283,6 +300,7 @@ export const STRINGS = {
     ADMIN_ROLE_LABEL: '(Admin)',
 
     // Log Form Field Names
+    FIELD_SPRINT_NUM: 'sprintNum',
     FIELD_TEAM_MEMBER: 'teamMember',
     FIELD_COMPLIANCE_PR_CREATION: 'compliance_prCreation',
     FIELD_NOTES_PR_CREATION: 'notes_prCreation',

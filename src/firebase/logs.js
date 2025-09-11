@@ -22,6 +22,14 @@ export const getLogsInSprint = async (sprint) => {
     return logsList;
 };
 
+export const getLogsByUser = async (userId) => {
+    const logsCollection = collection(db, "logs");
+    const q = query(logsCollection, where(STRINGS.FIELD_TEAM_MEMBER, "==", userId));
+    const querySnapshot = await getDocs(q);
+    const logsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    return logsList;
+};
+
 export const getAllLogs = async () => {
     const logsCollection = collection(db, "logs");
     const querySnapshot = await getDocs(logsCollection);
