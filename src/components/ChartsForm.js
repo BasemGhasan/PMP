@@ -1,6 +1,7 @@
 import React from 'react';
-import { ScrollView, View, Image } from 'react-native';
+import { ScrollView, View, Text } from 'react-native';
 import Header from './Header';
+import LineChart from './LineChart';
 import {
     screenStyles,
     commonPatterns,
@@ -9,10 +10,9 @@ import {
     commonStyles,
     layout,
     colors,
-    chartsPlaceholder
 } from '../importing-tokens';
 
-const ChartsForm = ({ label }) => {
+const ChartsForm = ({ label, data }) => {
 
     return (
             <View style={screenStyles.chartContainer}>
@@ -21,10 +21,11 @@ const ChartsForm = ({ label }) => {
                     style={screenStyles.ChartHeader}
                 />
                 <View style={screenStyles.placeholdingChartContainer}>
-                    <Image
-                        source={chartsPlaceholder}
-                        style={screenStyles.placeholdingChart}
-                    />
+                    {data.labels.length > 0 ? (
+                        <LineChart data={data} />
+                    ) : (
+                        <Text>{STRINGS.NO_DATA_AVAILABLE}</Text>
+                    )}
                 </View>
                 <View style={commonStyles.flexRowSpaceBetween}>
                     <View style={[commonStyles.card, screenStyles.logsPercentage]}>

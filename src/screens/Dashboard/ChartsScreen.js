@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
     View,
     ScrollView,
@@ -9,6 +9,8 @@ import CustomAppbar from '../../components/CustomAppbar';
 import CustomDropdown from '../../components/CustomDropdown';
 import CustomButton from '../../components/CustomButton';
 import ChartsForm from "../../components/ChartsForm";
+import { getLogsByUser } from "../../firebase/logs";
+import { calculateScoreAndPercentage } from "../../functions/logCalculations";
 import {
     colors,
     screenStyles,
@@ -17,6 +19,11 @@ import {
     commonStyles,
 } from '../../importing-tokens';
 
+const initialChartData = {
+    labels: [],
+    datasets: [{ data: [] }],
+};
+
 export default function ChartsScreen({
     formik,
     memberOptions = [],
@@ -24,8 +31,70 @@ export default function ChartsScreen({
     setActiveButton,
     user,
 }) {
+    const [complianceData, setComplianceData] = useState(initialChartData);
+    const [qualityData, setQualityData] = useState(initialChartData);
+    const [engagementData, setEngagementData] = useState(initialChartData);
     const isAdmin = user?.role === 'admin';
     const isTeamMember = user?.role === 'team member';
+    const selectedUser = formik.values[STRINGS.FIELD_TEAM_MEMBER];
+
+    useEffect(() => {
+        const fetchLogs = async () => {
+            if (selectedUser) {
+                const logs = await getLogsByUser(selectedUser);
+                const sprints = {};
+
+                logs.forEach(log => {
+                    const sprintName = log.sprint;
+                    if (!sprints[sprintName]) {
+                        sprints[sprintName] = [];
+                    }
+                    sprints[sprintName].push(log);
+                });
+
+                const sortedSprints = Object.keys(sprints).sort((a, b) => {
+                    const sprintA = parseInt(a.split(' ')[1]);
+                    const sprintB = parseInt(b.split(' ')[1]);
+                    return sprintB - sprintA;
+                });
+
+                const latestSprints = sortedSprints.slice(0, 6).reverse();
+
+                const getScoresForCategory = (categoryScoreField) => {
+                    return latestSprints.map(sprint => {
+                        const sprintLogs = sprints[sprint];
+                        return sprintLogs.reduce((total, log) => total + (log[categoryScoreField] || 0), 0);
+                    });
+                };
+
+                const complianceScores = getScoresForCategory('complianceScore');
+                const qualityScores = getScoresForCategory('qualityScore');
+                const engagementScores = getScoresForCategory('engagementScore');
+
+                setComplianceData({
+                    labels: latestSprints,
+                    datasets: [{ data: complianceScores, }],
+                });
+
+                setQualityData({
+                    labels: latestSprints,
+                    datasets: [{ data: qualityScores, }],
+                });
+
+                setEngagementData({
+                    labels: latestSprints,
+                    datasets: [{ data: engagementScores, }],
+                });
+
+            } else {
+                setComplianceData(initialChartData);
+                setQualityData(initialChartData);
+                setEngagementData(initialChartData);
+            }
+        };
+
+        fetchLogs();
+    }, [selectedUser]);
 
     return (
         <View style={commonPatterns.screenContainer}>
@@ -72,13 +141,16 @@ export default function ChartsScreen({
                     />
                 )}
                 <ChartsForm
-                    label={STRINGS.COMPLAINCE_CHART}
+                    label={STRINGS.COMPLIANCE_CHART}
+                    data={complianceData}
                 />
                 <ChartsForm
-                    label={STRINGS.COMPLAINCE_CHART}
+                    label={STRINGS.QUALITY_CHART}
+                    data={qualityData}
                 />
                 <ChartsForm
-                    label={STRINGS.COMPLAINCE_CHART}
+                    label={STRINGS.ENGAGEMENT_CHART}
+                    data={engagementData}
                 />
             </ScrollView>
         </View>

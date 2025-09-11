@@ -204,7 +204,7 @@ export const STRINGS = {
     PREFORMANCE_STATUS: "Top Performer",
     ENGAGEMENT_CHART: "Overall Engagement",
     QUALITY_CHART: "Overall Quality",
-    COMPLAINCE_CHART: "Overall Compliance",
+    COMPLIANCE_CHART: "Overall Compliance",
 
     // Dropdown Options
     USER_OPTIONS: [
