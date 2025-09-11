@@ -279,6 +279,7 @@ export const STRINGS = {
     FETCH_MEMBER_OPTIONS_ERROR: "Failed to fetch member options: ",
     FILTER_SUBMITTED_USERS_ERROR: "Failed to filter submitted users: ",
     SUBMIT_LOG_ERROR: "Error submitting log: ",
+    NO_DATA_AVAILABLE: "No Data Available",
 
     // Log Messages
     FETCHING_CHART_DATA_LOG: "Fetching chart data for: ",

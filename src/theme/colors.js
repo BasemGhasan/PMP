@@ -49,7 +49,10 @@ export const colors = {
         background: 'rgba(0, 0, 0, 0.5)',      // Modal backdrop
         surface: '#DCE6F2',                     // Overlay content background
         closeIconBg: 'rgba(255, 255, 255, 0.1)' // Close icon background
-    }
+    },
+
+    // Chart Colors
+    chartColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
 };
 
 // Export individual color groups

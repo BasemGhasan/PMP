@@ -1,38 +1,42 @@
 import React from 'react';
 import { LineChart } from 'react-native-chart-kit';
 import { Dimensions } from 'react-native';
+import { colors, layout, spacing, borders } from '../importing-tokens';
 
 const screenWidth = Dimensions.get('window').width;
 
 const Chart = ({ data }) => {
+    const chartWidth = screenWidth * 0.9;
+
     return (
         <LineChart
             data={data}
-            width={screenWidth - 48} // from react-native
-            height={220}
+            width={chartWidth}
+            height={layout.height.chart}
             yAxisLabel=""
             yAxisSuffix=""
-            yAxisInterval={1} // optional, defaults to 1
+            yAxisInterval={1}
+            fromZero={true}
             chartConfig={{
-                backgroundColor: '#e26a00',
-                backgroundGradientFrom: '#fb8c00',
-                backgroundGradientTo: '#ffa726',
-                decimalPlaces: 2, // optional, defaults to 2dp
-                color: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
-                labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
+                backgroundColor: colors.primary,
+                backgroundGradientFrom: colors.primary,
+                backgroundGradientTo: colors.secondary,
+                decimalPlaces: 0,
+                color: colors.chartColor,
+                labelColor: colors.chartColor,
                 style: {
-                    borderRadius: 16,
+                    borderRadius: layout.borderRadius.xl,
                 },
                 propsForDots: {
-                    r: '6',
-                    strokeWidth: '2',
-                    stroke: '#ffa726',
+                    r: spacing.xs.toString(),
+                    strokeWidth: borders.width.base.toString(),
+                    stroke: colors.secondary,
                 },
             }}
             bezier
             style={{
-                marginVertical: 8,
-                borderRadius: 16,
+                margin: spacing.xs,
+                borderRadius: borders.radius.md,
             }}
         />
     );
