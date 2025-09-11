@@ -44,15 +44,23 @@ const geminiApiClient = {
 
         // 2. Construct a detailed and FOCUSED prompt.
         const prompt = `
-You are an expert project management analyst. Your task is to analyze the following sprint data for the '${metric.name}' metric and generate a single, concise, and non-obvious insight.
+You are an expert project management analyst. Your task is to analyze the following sprint data for the '${metric.name}' metric and generate a single, concise insight.
+
+**Instructions:**
+- If you have enough data to spot a trend (at least 3 data points), describe the trend.
+- If you have limited data (1-2 data points), simply state the most recent score and what it represents without trying to find a trend.
+- Avoid making generic statements about insufficient data. Provide a direct observation on the data you have.
 
 **Data for ${metric.name}:**
 - ${sprintData.map(s => `Sprint ${s.sprint_number}: ${s[metric.key]}`).join(', ')}
 
-**Example of a good insight:**
-"Your ${metric.name} score shows a consistent upward trend, indicating strong performance in this area."
+**Example of a good insight for limited data:**
+"The most recent ${metric.name} score was [score], indicating the current performance level."
 
-**Now, generate a new insight based ONLY on the provided data for ${metric.name}.**
+**Example of a good insight for a trend:**
+"The ${metric.name} score has shown a slight upward trend over the last few sprints."
+
+**Now, generate a new, concise insight based ONLY on the provided data for ${metric.name}.**
     `.trim();
 
         const requestBody = {

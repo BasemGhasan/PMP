@@ -61,14 +61,18 @@ export default function ChartsScreen({
                 });
 
                 const latestSprints = Object.keys(sprints)
-                    .sort((a, b) => parseInt(b.split(' ')[1]) - parseInt(a.split(' ')[1]))
-                    .slice(0, 6)
-                    .reverse();
+                    .sort((a, b) => {
+                        const sprintA = a.replace('Sprint ', '');
+                        const sprintB = b.replace('Sprint ', '');
+                        return sprintA.localeCompare(sprintB, undefined, { numeric: true, sensitivity: 'base' });
+                    })
+                    .slice(-6);
 
                 const formattedSprintData = latestSprints.map(sprintName => {
                     const sprint = sprints[sprintName];
+                    const sprintIdentifier = sprintName.replace('Sprint ', '');
                     return {
-                        sprint_number: parseInt(sprintName.replace('Sprint ', '')),
+                        sprint_number: sprintIdentifier, // Use the full string identifier
                         compliance_score: sprint.count > 0 ? sprint.compliance_score / sprint.count : 0,
                         quality_score: sprint.count > 0 ? sprint.quality_score / sprint.count : 0,
                         engagement_score: sprint.count > 0 ? sprint.engagement_score / sprint.count : 0,
