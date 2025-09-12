@@ -4,18 +4,21 @@ import {
     ScrollView,
     KeyboardAvoidingView,
     Platform,
-    StatusBar,
-    SafeAreaView,
     Text
 } from 'react-native';
 // Import components, styles, theme tokens, and patterns from their respective sources
-import { Header, CustomInput, CustomButton, CustomLink, CustomAppbar, CustomOverlay } from '../../components';
+import Header from '../../components/Header';
+import CustomInput from '../../components/CustomInput';
+import CustomButton from '../../components/CustomButton';
+import CustomLink from '../../components/CustomLink';
+import CustomAppbar from '../../components/CustomAppbar';
+import CustomOverlay from '../../components/CustomOverlay';
+import SafeScreen from '../../components/SafeScreen';
 import useAuthForm from '../../Hooks/useAuthForm';
 import * as Yup from 'yup';
 import {
     colors,
     layout,
-    spacing,
     screenStyles,
     commonPatterns,
     STRINGS
@@ -116,11 +119,7 @@ export default function EditProfileScreen({ navigation }) {
     });
 
     return (
-        <View style={commonPatterns.screenContainer}>
-            <StatusBar
-                barStyle="light-content"
-            />
-            <SafeAreaView style={screenStyles.safeAreaTop} />
+        <SafeScreen>
             <CustomAppbar
                 title={STRINGS.MANAGE_PROFILE_TITLE}
                 backIcon={STRINGS.ICON_CHEVRON_BACK}
@@ -260,6 +259,6 @@ export default function EditProfileScreen({ navigation }) {
                 button2Style={screenStyles.whiteButton}
                 button2TextStyle={screenStyles.darkButtonText}
             />
-        </View>
+        </SafeScreen>
     );
-View}
+}

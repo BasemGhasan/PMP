@@ -3,17 +3,18 @@ import {
     View,
     KeyboardAvoidingView,
     Platform,
-    StatusBar,
-    SafeAreaView,
     ActivityIndicator,
     Text
 } from 'react-native';
 import { useRoute } from '@react-navigation/native';
-import { CustomButton, CustomAppbar, LogForm, CustomOverlay } from '../../components';
+import CustomButton from '../../components/CustomButton';
+import CustomAppbar from '../../components/CustomAppbar';
+import LogForm from '../../components/LogForm';
+import CustomOverlay from '../../components/CustomOverlay';
+import SafeScreen from '../../components/SafeScreen';
 import {
     colors,
     screenStyles,
-    commonPatterns,
     STRINGS,
     commonStyles,
 } from '../../importing-tokens';
@@ -132,7 +133,7 @@ export default function EditLogsScreen({ navigation }) {
                     const teamMemberIds = teamMembers.map(member => member.id);
                     sprintLogs = sprintLogs.filter(log => teamMemberIds.includes(log.teamMember));
                 }
-                
+
                 setLogs(sprintLogs);
 
                 if (isTeamMember) {
@@ -183,9 +184,7 @@ export default function EditLogsScreen({ navigation }) {
     }
 
     return (
-        <View style={commonPatterns.screenContainer}>
-            <StatusBar barStyle="light-content" />
-            <SafeAreaView style={screenStyles.safeAreaTop} />
+        <SafeScreen>
             <KeyboardAvoidingView
                 style={screenStyles.keyboardAvoidingView}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -240,6 +239,6 @@ export default function EditLogsScreen({ navigation }) {
                     button1OnPress={() => setOverlayVisible(false)}
                 />
             </KeyboardAvoidingView>
-        </View>
+        </SafeScreen>
     );
 }

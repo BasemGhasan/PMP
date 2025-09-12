@@ -3,14 +3,12 @@ import {
     View,
     KeyboardAvoidingView,
     Platform,
-    StatusBar,
-    SafeAreaView
 } from 'react-native';
 import CustomButton from '../../components/CustomButton';
+import SafeScreen from '../../components/SafeScreen';
 import {
     colors,
     screenStyles,
-    commonPatterns,
     STRINGS,
     commonStyles,
 } from '../../importing-tokens';
@@ -25,11 +23,7 @@ export default function LogsScreen() {
 
     // This is the main render function for the LogsScreen component
     return (
-        <View style={commonPatterns.screenContainer}>
-            <StatusBar
-                barStyle="light-content"
-            />
-            <SafeAreaView style={screenStyles.safeAreaTop} />
+        <SafeScreen>
             <KeyboardAvoidingView
                 style={screenStyles.keyboardAvoidingView}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -57,6 +51,6 @@ export default function LogsScreen() {
                     </>
                 )}
             </KeyboardAvoidingView>
-        </View>
+        </SafeScreen>
     );
 }

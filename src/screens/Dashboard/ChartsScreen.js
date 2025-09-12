@@ -2,18 +2,16 @@ import React, { useState, useEffect } from "react";
 import {
     View,
     ScrollView,
-    StatusBar,
-    SafeAreaView
 } from 'react-native';
 import CustomAppbar from '../../components/CustomAppbar';
 import CustomDropdown from '../../components/CustomDropdown';
 import CustomButton from '../../components/CustomButton';
-import ChartsForm from "../../components/ChartsForm";
+import ChartsForm from '../../components/ChartsForm';
+import SafeScreen from '../../components/SafeScreen';
 import { getLogsByUser } from "../../firebase/logs";
 import {
     colors,
     screenStyles,
-    commonPatterns,
     STRINGS,
     commonStyles,
 } from '../../importing-tokens';
@@ -108,9 +106,7 @@ export default function ChartsScreen({
     }, [selectedUser]);
 
     return (
-        <View style={commonPatterns.screenContainer}>
-            <StatusBar barStyle="light-content" />
-            <SafeAreaView style={screenStyles.safeAreaTop} />
+        <SafeScreen>
             <CustomAppbar
                 notificationIcon={STRINGS.ICON_NOTIFICATIONS_OUTLINE}
                 profileIcon={STRINGS.ICON_PERSON_CIRCLE}
@@ -167,6 +163,6 @@ export default function ChartsScreen({
                     fullSprintData={fullSprintData}
                 />
             </ScrollView>
-        </View>
+        </SafeScreen>
     );
 }
