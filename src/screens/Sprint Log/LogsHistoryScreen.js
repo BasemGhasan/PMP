@@ -86,7 +86,7 @@ export default function LogsHistoryScreen() {
     }
 
     return (
-        <SafeScreen>
+
             <FlatList
                 data={sprints}
                 keyExtractor={(item) => item.sprintNumber.toString()}
@@ -101,6 +101,5 @@ export default function LogsHistoryScreen() {
                 )}
                 contentContainerStyle={screenStyles.LogsHistoryContainer}
             />
-        </SafeScreen>
     );
 }

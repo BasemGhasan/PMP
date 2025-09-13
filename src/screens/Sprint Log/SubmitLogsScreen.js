@@ -3,14 +3,16 @@ import {
     View,
     KeyboardAvoidingView,
     Platform,
+    StatusBar
 } from 'react-native';
+import { SafeAreaView } from "react-native-safe-area-context";
 import CustomButton from '../../components/CustomButton';
 import LogForm from '../../components/LogForm';
 import CustomOverlay from '../../components/CustomOverlay';
-import SafeScreen from '../../components/SafeScreen';
 import {
     colors,
     screenStyles,
+    commonPatterns,
     STRINGS,
     commonStyles,
 } from '../../importing-tokens';
@@ -27,7 +29,7 @@ export default function SubmitLogsScreen() {
     const [availableMemberOptions, setAvailableMemberOptions] = useState([]);
     const [filteredSprintOptions, setFilteredSprintOptions] = useState(STRINGS.SPRINT_OPTIONS);
     const [submissionCount, setSubmissionCount] = useState(0); // To trigger re-fetch
-
+    
     // 1. Get the base list of members from our new hook
     const allMemberOptions = useMemberOptions({ includeSelf: false });
 
@@ -126,7 +128,7 @@ export default function SubmitLogsScreen() {
                 setOverlayVisible(true);
                 resetForm();
                 // Manually trigger the useEffect to re-filter the user list
-                setSubmissionCount(count => count + 1);
+                setSubmissionCount(count => count + 1); 
             } catch (error) {
                 console.error(STRINGS.SUBMIT_LOG_ERROR, error);
             }
@@ -134,7 +136,10 @@ export default function SubmitLogsScreen() {
     });
 
     return (
-        <SafeScreen>
+        <View style={commonPatterns.screenContainer}>
+            <StatusBar
+                barStyle="light-content"
+            />
             <KeyboardAvoidingView
                 style={screenStyles.keyboardAvoidingView}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -174,6 +179,6 @@ export default function SubmitLogsScreen() {
                 >
                 </CustomOverlay>
             </KeyboardAvoidingView>
-        </SafeScreen>
+        </View>
     );
 }

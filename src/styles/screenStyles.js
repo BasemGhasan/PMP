@@ -17,7 +17,7 @@ const commonPatterns = {
 
     standardButton: {
         width: layout.width.form,
-        borderRadius: layout.borderRadius.xxl,
+        borderRadius: layout.borderRadius.round,
         shadowRadius: shadows.radius.md,
         paddingVertical: spacing.lg_pct,
         paddingHorizontal: spacing.lg_pct,

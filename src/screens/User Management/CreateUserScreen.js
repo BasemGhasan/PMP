@@ -4,16 +4,14 @@ import {
     ScrollView,
     KeyboardAvoidingView,
     Platform,
+    StatusBar
 } from 'react-native';
-import CustomInput from '../../components/CustomInput';
-import CustomAppbar from '../../components/CustomAppbar';
-import CustomDropdown from '../../components/CustomDropdown';
-import CustomButton from '../../components/CustomButton';
-import CustomOverlay from '../../components/CustomOverlay';
-import SafeScreen from '../../components/SafeScreen';
+import { SafeAreaView } from "react-native-safe-area-context";
+import { CustomInput, CustomAppbar, CustomDropdown, CustomButton, CustomOverlay} from '../../components';
 import {
     colors,
     screenStyles,
+    commonPatterns,
     STRINGS,
     commonStyles
 } from '../../importing-tokens';
@@ -24,7 +22,7 @@ import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
 import { useUsers } from "../../Hooks/useUsers";
 
-export default function CreateUserScreen({ navigation }) {
+export default function CreateUserScreen({navigation}) {
     const { refreshUsers, users } = useUsers();
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
@@ -94,7 +92,11 @@ export default function CreateUserScreen({ navigation }) {
     });
 
     return (
-        <SafeScreen>
+        <View style={commonPatterns.screenContainer}>
+            <StatusBar
+                barStyle="light-content"
+            />
+            <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']}/>
             <CustomAppbar
                 title={STRINGS.CREATE_USER_TITLE}
                 backIcon={STRINGS.ICON_CHEVRON_BACK}
@@ -202,6 +204,6 @@ export default function CreateUserScreen({ navigation }) {
                     />
                 </View>
             </KeyboardAvoidingView>
-        </SafeScreen>
+        </View>
     );
 }

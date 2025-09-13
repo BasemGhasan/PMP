@@ -18,7 +18,7 @@ export const commonStyles = StyleSheet.create({
     formButton: {
         width: layout.width.form,
         padding: spacing.lg_pct,
-        borderRadius: layout.borderRadius.xxl,
+        borderRadius: layout.borderRadius.lg,
         shadowRadius: shadows.radius.sm,
         alignItems: 'center',
         justifyContent: 'center',

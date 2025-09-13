@@ -1,20 +1,18 @@
 import * as React from 'react';
 import * as Yup from 'yup';
-import {
-    Image,
-    ScrollView,
-    KeyboardAvoidingView,
+import { 
+    View,
+    Image, 
+    ScrollView, 
+    KeyboardAvoidingView, 
     Platform,
+    StatusBar,
     Text,
-    View
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import CustomInput from '../../components/CustomInput';
-import CustomButton from '../../components/CustomButton';
-import CustomAppbar from '../../components/CustomAppbar';
-import CustomOverlay from '../../components/CustomOverlay';
-import SafeScreen from '../../components/SafeScreen';
-import { screenStyles, STRINGS } from '../../importing-tokens';
+import { CustomInput, CustomButton, CustomAppbar,CustomOverlay } from '../../components';
+import { screenStyles, commonPatterns, STRINGS, colors } from '../../importing-tokens';
 import { forgotPasswordImage } from '../../importing-tokens/assets';
 import useAuthForm from '../../Hooks/useAuthForm';
 
@@ -22,7 +20,7 @@ export default function ForgotPasswordScreen() {
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
     const formik = useAuthForm({
         initialValues: { [STRINGS.FIELD_EMAIL]: '' },
-        validationSchema: Yup.object().shape({
+        validationSchema: Yup.object().shape({ 
             [STRINGS.FIELD_EMAIL]: Yup.string()
                 .email(STRINGS.INVALID_EMAIL_MESSAGE)
                 .required(STRINGS.EMAIL_REQUIRED_MESSAGE),
@@ -34,16 +32,20 @@ export default function ForgotPasswordScreen() {
     });
 
     return (
-        <SafeScreen>
+        <View style={commonPatterns.screenContainer}>
+            <StatusBar 
+                barStyle="light-content" 
+            />
+            <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']}/>
             <CustomAppbar
                 title={STRINGS.FORGOT_PASSWORD_TITLE}
                 backIcon={STRINGS.ICON_CHEVRON_BACK}
             />
-            <KeyboardAvoidingView
-                style={screenStyles.keyboardAvoidingView}
+            <KeyboardAvoidingView 
+                style={screenStyles.keyboardAvoidingView} 
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             >
-                <ScrollView
+                <ScrollView 
                     contentContainerStyle={screenStyles.scrollContainer}
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
@@ -54,21 +56,21 @@ export default function ForgotPasswordScreen() {
                             style={screenStyles.forgotPasswordImage}
                         />
                         <View style={screenStyles.forgotPasswordInputContainer}>
-                            <CustomInput
-                                label={STRINGS.EMAIL_LABEL}
-                                placeholder={STRINGS.FORGOT_PASSWORD_EMAIL_PLACEHOLDER}
-                                onChangeText={formik.handleChange(STRINGS.FIELD_EMAIL)}
-                                onBlur={formik.handleBlur(STRINGS.FIELD_EMAIL)}
-                                value={formik.values[STRINGS.FIELD_EMAIL]}
-                                touched={formik.touched[STRINGS.FIELD_EMAIL]}
-                                error={formik.errors[STRINGS.FIELD_EMAIL]}
+                            <CustomInput 
+                            label={STRINGS.EMAIL_LABEL} 
+                            placeholder={STRINGS.FORGOT_PASSWORD_EMAIL_PLACEHOLDER}
+                            onChangeText={formik.handleChange(STRINGS.FIELD_EMAIL)}
+                            onBlur={formik.handleBlur(STRINGS.FIELD_EMAIL)}
+                            value={formik.values[STRINGS.FIELD_EMAIL]}
+                            touched={formik.touched[STRINGS.FIELD_EMAIL]}
+                            error={formik.errors[STRINGS.FIELD_EMAIL]}
                             />
                         </View>
                         <View style={screenStyles.forgotPasswordButtonContainer}>
-                            <CustomButton
-                                title={STRINGS.SEND_LINK_BUTTON}
-                                style={screenStyles.forgotPasswordButton}
-                                onPress={formik.handleSubmit}
+                            <CustomButton 
+                            title={STRINGS.SEND_LINK_BUTTON} 
+                            style={screenStyles.forgotPasswordButton}
+                            onPress={formik.handleSubmit}
                             />
                         </View>
                     </View>
@@ -83,6 +85,6 @@ export default function ForgotPasswordScreen() {
                     </CustomOverlay>
                 </ScrollView>
             </KeyboardAvoidingView>
-        </SafeScreen>
+        </View>
     );
 }

@@ -4,15 +4,16 @@ import {
     ScrollView,
     KeyboardAvoidingView,
     Platform,
+    StatusBar,
     ActivityIndicator,
     RefreshControl
 } from 'react-native';
+import { SafeAreaView } from "react-native-safe-area-context";
 import CustomInput from '../../components/CustomInput';
 import CustomAppbar from '../../components/CustomAppbar';
 import CustomButton from '../../components/CustomButton';
 import CustomCard from '../../components/CustomCard';
 import Header from '../../components/Header';
-import SafeScreen from '../../components/SafeScreen';
 import {
     colors,
     screenStyles,
@@ -25,7 +26,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../Hooks/useAuth";
 import { useUsers } from "../../Hooks/useUsers";
 
-export default function UsersScreen({ navigation }) {
+export default function UsersScreen({navigation}) {
     const { user: currentUser } = useAuth();
     const { users, loading, refreshUsers } = useUsers();
     const [searchQuery, setSearchQuery] = useState('');
@@ -42,7 +43,11 @@ export default function UsersScreen({ navigation }) {
     );
 
     return (
-        <SafeScreen>
+        <View style={commonPatterns.screenContainer}>
+            <StatusBar
+                barStyle="light-content"
+            />
+            <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']}/>
             <CustomAppbar
                 notificationIcon={STRINGS.ICON_NOTIFICATIONS_OUTLINE}
                 profileIcon={STRINGS.ICON_PERSON_CIRCLE}
@@ -71,7 +76,7 @@ export default function UsersScreen({ navigation }) {
                             textStyle={commonStyles.labelStyle}
                             style={screenStyles.CreateUserBtns}
                             backgroundColor={colors.primary}
-                            onPress={() => navigation.navigate(STRINGS.SCREEN_CREATE_USER)}
+                            onPress={()=> navigation.navigate(STRINGS.SCREEN_CREATE_USER)}
                         />
                     )}
                 </View>
@@ -105,6 +110,6 @@ export default function UsersScreen({ navigation }) {
                     </ScrollView>
                 )}
             </KeyboardAvoidingView>
-        </SafeScreen>
+        </View>
     );
 }

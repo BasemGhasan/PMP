@@ -4,14 +4,10 @@ import {
     ScrollView,
     KeyboardAvoidingView,
     Platform,
+    StatusBar
 } from 'react-native';
-import CustomInput from '../../components/CustomInput';
-import CustomAppbar from '../../components/CustomAppbar';
-import CustomDropdown from '../../components/CustomDropdown';
-import CustomButton from '../../components/CustomButton';
-import CustomOverlay from '../../components/CustomOverlay';
-import CustomLink from '../../components/CustomLink';
-import SafeScreen from '../../components/SafeScreen';
+import { SafeAreaView } from "react-native-safe-area-context";
+import { CustomInput, CustomAppbar, CustomDropdown, CustomButton, CustomOverlay, CustomLink } from '../../components';
 import {
     colors,
     screenStyles,
@@ -28,7 +24,7 @@ import { updateUser, deleteUser } from "../../firebase/users";
 import { useUsers } from "../../Hooks/useUsers";
 import { deleteField } from "firebase/firestore";
 
-export default function EditUserScreen({ navigation }) {
+export default function EditUserScreen({navigation}) {
     const { refreshUsers, users } = useUsers();
     const route = useRoute();
     const { user } = route.params;
@@ -104,7 +100,11 @@ export default function EditUserScreen({ navigation }) {
     });
 
     return (
-        <SafeScreen>
+        <View style={commonPatterns.screenContainer}>
+            <StatusBar
+                barStyle="light-content"
+            />
+            <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']}/>
             <CustomAppbar
                 title={STRINGS.EDIT_USER_TITLE}
                 backIcon={STRINGS.ICON_CHEVRON_BACK}
@@ -184,8 +184,8 @@ export default function EditUserScreen({ navigation }) {
                             touched={formik.touched[STRINGS.FIELD_PASSWORD]}
                         />
                     </View>
-                    <CustomLink
-                        text={STRINGS.DELETE_LINK}
+                    <CustomLink 
+                        text={STRINGS.DELETE_LINK} 
                         icon={STRINGS.ICON_TRASH_OUTLINE}
                         style={screenStyles.deleteContainer}
                         textStyle={screenStyles.logoutTxt}
@@ -248,10 +248,10 @@ export default function EditUserScreen({ navigation }) {
                         style={screenStyles.CreateUserBtns}
                         backgroundColor={colors.white}
                         textColor={colors.darkText}
-                        onPress={() => navigation.goBack()}
+                        onPress={()=> navigation.goBack()}
                     />
                 </View>
             </KeyboardAvoidingView>
-        </SafeScreen>
+        </View>
     );
 }
