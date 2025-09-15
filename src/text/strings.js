@@ -3,10 +3,11 @@
 //Just adding a comment to check git
 //checking commit from personal laptop
 
+export const sprintsPerQuarter = 6;
+
 const generateSprintOptions = () => {
     const currentYear = new Date().getFullYear().toString().slice(-2);
     const quarters = [1, 2, 3, 4];
-    const sprintsPerQuarter = 6;
     const options = [];
 
     quarters.forEach(q => {

@@ -6,7 +6,7 @@
 // Replace "YOUR_GEMINI_API_KEY" with your actual key.
 const GEMINI_API_KEY = "AIzaSyCo3W56NzYJ0MayfCsBT9Axy0xWfQhPW4c";
 
-const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent";
+const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent";
 
 // Helper map to link chart titles to their specific data keys and friendly names.
 const chartMetricMapping = {

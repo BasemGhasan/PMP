@@ -11,12 +11,16 @@ import CustomButton from '../../components/CustomButton';
 import ChartsForm from "../../components/ChartsForm";
 import { getLogsByUser, getLogsByUsers } from "../../firebase/logs";
 import { getUsersInTeam } from "../../firebase/users";
+import geminiApiClient from '../../services/gemini';
+import hash from 'object-hash';
+import { getCachedInsight, setCachedInsight } from '../../utils/cache';
 import {
     colors,
     screenStyles,
     commonPatterns,
     STRINGS,
     commonStyles,
+    sprintsPerQuarter,
 } from '../../importing-tokens';
 
 const initialChartData = {
@@ -35,9 +39,45 @@ export default function ChartsScreen({
     const [qualityData, setQualityData] = useState(initialChartData);
     const [engagementData, setEngagementData] = useState(initialChartData);
     const [fullSprintData, setFullSprintData] = useState([]);
+    const [sprintsWithMissingLogs, setSprintsWithMissingLogs] = useState([]);
+    const [complianceInsight, setComplianceInsight] = useState('');
+    const [qualityInsight, setQualityInsight] = useState('');
+    const [engagementInsight, setEngagementInsight] = useState('');
+    const [isComplianceInsightLoading, setIsComplianceInsightLoading] = useState(false);
+    const [isQualityInsightLoading, setIsQualityInsightLoading] = useState(false);
+    const [isEngagementInsightLoading, setIsEngagementInsightLoading] = useState(false);
     const isAdmin = user?.role === 'admin';
     const isTeamMember = user?.role === 'team member';
     const selectedValue = formik.values[STRINGS.FIELD_TEAM_MEMBER];
+
+    const fetchAndCacheInsight = async (chartLabel, chartData, insightSetter, loadingSetter) => {
+        if (!chartData || chartData.length === 0) {
+            insightSetter('No data available to generate insight.');
+            return;
+        }
+
+        loadingSetter(true);
+        insightSetter('');
+
+        const dataHash = hash({ chartData, chartLabel });
+        const cacheKey = `insight_${selectedValue}_${dataHash}`;
+
+        try {
+            const cachedInsight = await getCachedInsight(cacheKey);
+            if (cachedInsight) {
+                insightSetter(cachedInsight);
+            } else {
+                const insight = await geminiApiClient.generateInsight(chartData, chartLabel);
+                insightSetter(insight);
+                await setCachedInsight(cacheKey, insight);
+            }
+        } catch (error) {
+            console.error(`Failed to get AI insight for ${chartLabel}:`, error);
+            insightSetter('Could not load insight. Please try again.');
+        } finally {
+            loadingSetter(false);
+        }
+    };
 
     useEffect(() => {
         const fetchLogs = async () => {
@@ -54,6 +94,7 @@ export default function ChartsScreen({
                     }
                 } else {
                     logs = await getLogsByUser(selectedValue);
+                    setSprintsWithMissingLogs([]);
                 }
     
                 const sprints = {};
@@ -82,14 +123,18 @@ export default function ChartsScreen({
                         const sprintB = b.replace('Sprint ', '');
                         return sprintA.localeCompare(sprintB, undefined, { numeric: true, sensitivity: 'base' });
                     })
-                    .slice(-6);
+                    .slice(-sprintsPerQuarter);
     
+                let sprintsWithMissingLogs = [];
                 const formattedSprintData = latestSprints.map(sprintName => {
                     const sprint = sprints[sprintName];
                     const sprintIdentifier = sprintName.replace('Sprint ', '');
                     
                     if (activeButton === STRINGS.BUTTON_STATE_TEAM) {
                         const submittedCount = sprint.submittedBy.size;
+                        if (submittedCount < teamMembersCount) {
+                            sprintsWithMissingLogs.push(sprintIdentifier);
+                        }
                         return {
                             sprint_number: `${sprintIdentifier} (${submittedCount}/${teamMembersCount})`,
                             compliance_score: sprint.compliance_score,
@@ -106,6 +151,7 @@ export default function ChartsScreen({
                     }
                 });
     
+                setSprintsWithMissingLogs(sprintsWithMissingLogs);
                 setFullSprintData(formattedSprintData);
     
                 const chartLabels = formattedSprintData.map(s => s.sprint_number);
@@ -130,11 +176,24 @@ export default function ChartsScreen({
                 setQualityData(initialChartData);
                 setEngagementData(initialChartData);
                 setFullSprintData([]);
+                setSprintsWithMissingLogs([]);
             }
         };
     
         fetchLogs();
     }, [selectedValue, activeButton]);
+
+    useEffect(() => {
+        if (fullSprintData.length > 0) {
+            fetchAndCacheInsight(STRINGS.COMPLIANCE_CHART, fullSprintData, setComplianceInsight, setIsComplianceInsightLoading);
+            fetchAndCacheInsight(STRINGS.QUALITY_CHART, fullSprintData, setQualityInsight, setIsQualityInsightLoading);
+            fetchAndCacheInsight(STRINGS.ENGAGEMENT_CHART, fullSprintData, setEngagementInsight, setIsEngagementInsightLoading);
+        } else {
+            setComplianceInsight('No data available to generate insight.');
+            setQualityInsight('No data available to generate insight.');
+            setEngagementInsight('No data available to generate insight.');
+        }
+    }, [fullSprintData, selectedValue]);
 
     return (
         <View style={commonPatterns.screenContainer}>
@@ -185,18 +244,30 @@ export default function ChartsScreen({
                     data={complianceData}
                     fullSprintData={fullSprintData}
                     activeButton={activeButton}
+                    sprintsWithMissingLogs={sprintsWithMissingLogs}
+                    selectedValue={selectedValue}
+                    aiInsight={complianceInsight}
+                    isInsightLoading={isComplianceInsightLoading}
                 />
                 <ChartsForm
                     label={STRINGS.QUALITY_CHART}
                     data={qualityData}
                     fullSprintData={fullSprintData}
                     activeButton={activeButton}
+                    sprintsWithMissingLogs={sprintsWithMissingLogs}
+                    selectedValue={selectedValue}
+                    aiInsight={qualityInsight}
+                    isInsightLoading={isQualityInsightLoading}
                 />
                 <ChartsForm
                     label={STRINGS.ENGAGEMENT_CHART}
                     data={engagementData}
                     fullSprintData={fullSprintData}
                     activeButton={activeButton}
+                    sprintsWithMissingLogs={sprintsWithMissingLogs}
+                    selectedValue={selectedValue}
+                    aiInsight={engagementInsight}
+                    isInsightLoading={isEngagementInsightLoading}
                 />
             </ScrollView>
         </View>
