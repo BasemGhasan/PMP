@@ -11,14 +11,20 @@ import {
     colors,
 } from '../importing-tokens';
 
-const ChartsForm = ({ label, data, fullSprintData }) => {
+const ChartsForm = ({ label, data, fullSprintData, activeButton }) => {
     const { datasets, labels } = data;
     const [aiInsight, setAiInsight] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     let topPerformer = '';
     let averageScore = '';
+    const isTeamView = activeButton === STRINGS.BUTTON_STATE_TEAM;
 
     useEffect(() => {
+        if (isTeamView) {
+            setAiInsight('AI insights for teams are not yet available.');
+            return;
+        }
+
         const fetchInsight = async () => {
             if (!fullSprintData || fullSprintData.length === 0) {
                 setAiInsight('No data available to generate insight.');
@@ -40,9 +46,9 @@ const ChartsForm = ({ label, data, fullSprintData }) => {
         };
 
         fetchInsight();
-    }, [fullSprintData, label]);
+    }, [fullSprintData, label, isTeamView]);
 
-    if (datasets && datasets.length > 0 && datasets[0].data && datasets[0].data.length > 0) {
+    if (!isTeamView && datasets && datasets.length > 0 && datasets[0].data && datasets[0].data.length > 0) {
         const scores = datasets[0].data;
         const totalScore = scores.reduce((acc, score) => acc + score, 0);
         averageScore = (totalScore / scores.length).toFixed(2);
@@ -67,26 +73,30 @@ const ChartsForm = ({ label, data, fullSprintData }) => {
                         <Text>{STRINGS.NO_DATA_AVAILABLE}</Text>
                     )}
                 </View>
-                <View style={commonStyles.flexRowSpaceBetween}>
-                    <CustomCard
-                        style={screenStyles.logsPercentage}
-                        title={STRINGS.PREFORMANCE_STATUS}
-                        titleStyle={commonStyles.subtitle}
-                        subtitle={topPerformer}
-                    />
-                    <CustomCard
-                        style={screenStyles.logsPercentage}
-                        title={STRINGS.AVG_STATUS}
-                        titleStyle={commonStyles.subtitle}
-                        subtitle={averageScore}
-                    />
-                </View>
-                <CustomCard
-                        style={screenStyles.insightCard}
-                        title={STRINGS.AI_INSIGHT}
-                        titleStyle={commonStyles.subtitle}
-                        subtitle={isLoading ? <ActivityIndicator color={colors.primary} /> : aiInsight}
-                />
+                {!isTeamView && (
+                    <View>
+                        <View style={commonStyles.flexRowSpaceBetween}>
+                            <CustomCard
+                                style={screenStyles.logsPercentage}
+                                title={STRINGS.PREFORMANCE_STATUS}
+                                titleStyle={commonStyles.subtitle}
+                                subtitle={topPerformer}
+                            />
+                            <CustomCard
+                                style={screenStyles.logsPercentage}
+                                title={STRINGS.AVG_STATUS}
+                                titleStyle={commonStyles.subtitle}
+                                subtitle={averageScore}
+                            />
+                        </View>
+                        <CustomCard
+                                style={screenStyles.insightCard}
+                                title={STRINGS.AI_INSIGHT}
+                                titleStyle={commonStyles.subtitle}
+                                subtitle={isLoading ? <ActivityIndicator color={colors.primary} /> : aiInsight}
+                        />
+                    </View>
+                )}
             </View>
     );
 };

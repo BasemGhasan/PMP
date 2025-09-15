@@ -6,10 +6,12 @@ import { colors, layout, spacing, borders } from '../importing-tokens';
 const screenWidth = Dimensions.get('window').width;
 
 const Chart = ({ data }) => {
-    const chartWidth = screenWidth * 0.9;
+    const chartWidth = screenWidth * 0.95;
 
     return (
         <LineChart
+            withInnerLines={false}
+            verticalLabelRotation={30}
             data={data}
             width={chartWidth}
             height={layout.height.chart}
@@ -18,12 +20,14 @@ const Chart = ({ data }) => {
             yAxisInterval={1}
             fromZero={true}
             chartConfig={{
-                backgroundColor: colors.primary,
                 backgroundGradientFrom: colors.primary,
                 backgroundGradientTo: colors.secondary,
                 decimalPlaces: 0,
                 color: colors.chartColor,
                 labelColor: colors.chartColor,
+                propsForLabels: {
+                    fontSize: 10,
+                },
                 style: {
                     borderRadius: layout.borderRadius.xl,
                 },
@@ -35,7 +39,6 @@ const Chart = ({ data }) => {
             }}
             bezier
             style={{
-                margin: spacing.xs,
                 borderRadius: borders.radius.md,
             }}
         />

@@ -9,7 +9,8 @@ import CustomAppbar from '../../components/CustomAppbar';
 import CustomDropdown from '../../components/CustomDropdown';
 import CustomButton from '../../components/CustomButton';
 import ChartsForm from "../../components/ChartsForm";
-import { getLogsByUser } from "../../firebase/logs";
+import { getLogsByUser, getLogsByUsers } from "../../firebase/logs";
+import { getUsersInTeam } from "../../firebase/users";
 import {
     colors,
     screenStyles,
@@ -36,14 +37,27 @@ export default function ChartsScreen({
     const [fullSprintData, setFullSprintData] = useState([]);
     const isAdmin = user?.role === 'admin';
     const isTeamMember = user?.role === 'team member';
-    const selectedUser = formik.values[STRINGS.FIELD_TEAM_MEMBER];
+    const selectedValue = formik.values[STRINGS.FIELD_TEAM_MEMBER];
 
     useEffect(() => {
         const fetchLogs = async () => {
-            if (selectedUser) {
-                const logs = await getLogsByUser(selectedUser);
+            if (selectedValue) {
+                let logs = [];
+                let teamMembersCount = 0;
+    
+                if (activeButton === STRINGS.BUTTON_STATE_TEAM) {
+                    const members = await getUsersInTeam(selectedValue);
+                    teamMembersCount = members.length;
+                    if (teamMembersCount > 0) {
+                        const userIds = members.map(m => m.id);
+                        logs = await getLogsByUsers(userIds);
+                    }
+                } else {
+                    logs = await getLogsByUser(selectedValue);
+                }
+    
                 const sprints = {};
-
+    
                 logs.forEach(log => {
                     const sprintName = log.sprint;
                     if (!sprints[sprintName]) {
@@ -52,14 +66,16 @@ export default function ChartsScreen({
                             quality_score: 0,
                             engagement_score: 0,
                             count: 0,
+                            submittedBy: new Set(),
                         };
                     }
                     sprints[sprintName].compliance_score += log.complianceScore || 0;
                     sprints[sprintName].quality_score += log.qualityScore || 0;
                     sprints[sprintName].engagement_score += log.engagementScore || 0;
                     sprints[sprintName].count++;
+                    sprints[sprintName].submittedBy.add(log.teamMember);
                 });
-
+    
                 const latestSprints = Object.keys(sprints)
                     .sort((a, b) => {
                         const sprintA = a.replace('Sprint ', '');
@@ -67,35 +83,48 @@ export default function ChartsScreen({
                         return sprintA.localeCompare(sprintB, undefined, { numeric: true, sensitivity: 'base' });
                     })
                     .slice(-6);
-
+    
                 const formattedSprintData = latestSprints.map(sprintName => {
                     const sprint = sprints[sprintName];
                     const sprintIdentifier = sprintName.replace('Sprint ', '');
-                    return {
-                        sprint_number: sprintIdentifier, // Use the full string identifier
-                        compliance_score: sprint.count > 0 ? sprint.compliance_score / sprint.count : 0,
-                        quality_score: sprint.count > 0 ? sprint.quality_score / sprint.count : 0,
-                        engagement_score: sprint.count > 0 ? sprint.engagement_score / sprint.count : 0,
-                    };
+                    
+                    if (activeButton === STRINGS.BUTTON_STATE_TEAM) {
+                        const submittedCount = sprint.submittedBy.size;
+                        return {
+                            sprint_number: `${sprintIdentifier} (${submittedCount}/${teamMembersCount})`,
+                            compliance_score: sprint.compliance_score,
+                            quality_score: sprint.quality_score,
+                            engagement_score: sprint.engagement_score,
+                        };
+                    } else {
+                         return {
+                            sprint_number: sprintIdentifier,
+                            compliance_score: sprint.count > 0 ? sprint.compliance_score / sprint.count : 0,
+                            quality_score: sprint.count > 0 ? sprint.quality_score / sprint.count : 0,
+                            engagement_score: sprint.count > 0 ? sprint.engagement_score / sprint.count : 0,
+                        };
+                    }
                 });
-
+    
                 setFullSprintData(formattedSprintData);
-
+    
+                const chartLabels = formattedSprintData.map(s => s.sprint_number);
+    
                 setComplianceData({
-                    labels: latestSprints,
+                    labels: chartLabels,
                     datasets: [{ data: formattedSprintData.map(s => s.compliance_score) }],
                 });
-
+    
                 setQualityData({
-                    labels: latestSprints,
+                    labels: chartLabels,
                     datasets: [{ data: formattedSprintData.map(s => s.quality_score) }],
                 });
-
+    
                 setEngagementData({
-                    labels: latestSprints,
+                    labels: chartLabels,
                     datasets: [{ data: formattedSprintData.map(s => s.engagement_score) }],
                 });
-
+    
             } else {
                 setComplianceData(initialChartData);
                 setQualityData(initialChartData);
@@ -103,9 +132,9 @@ export default function ChartsScreen({
                 setFullSprintData([]);
             }
         };
-
+    
         fetchLogs();
-    }, [selectedUser]);
+    }, [selectedValue, activeButton]);
 
     return (
         <View style={commonPatterns.screenContainer}>
@@ -155,16 +184,19 @@ export default function ChartsScreen({
                     label={STRINGS.COMPLIANCE_CHART}
                     data={complianceData}
                     fullSprintData={fullSprintData}
+                    activeButton={activeButton}
                 />
                 <ChartsForm
                     label={STRINGS.QUALITY_CHART}
                     data={qualityData}
                     fullSprintData={fullSprintData}
+                    activeButton={activeButton}
                 />
                 <ChartsForm
                     label={STRINGS.ENGAGEMENT_CHART}
                     data={engagementData}
                     fullSprintData={fullSprintData}
+                    activeButton={activeButton}
                 />
             </ScrollView>
         </View>

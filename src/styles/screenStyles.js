@@ -377,13 +377,8 @@ export const screenStyles = StyleSheet.create({
         shadowOpacity: shadows.opacity.medium,
         shadowRadius: shadows.radius.md,
     },
-    placeholdingChart: {
-        width: layout.width.lg,
-        height: layout.height.chart,
-        marginTop: spacing.sm,
-    },
     placeholdingChartContainer: {
-        width: layout.width.lg,
+        minWidth: layout.width.xl,
         height: layout.height.chart,
         backgroundColor: colors.white,
         borderRadius: borders.radius.md,

@@ -22,6 +22,29 @@ export const getLogsInSprint = async (sprint) => {
     return logsList;
 };
 
+export const getLogsByUsers = async (userIds) => {
+    if (!userIds || userIds.length === 0) {
+        return [];
+    }
+
+    const logsCollection = collection(db, "logs");
+    const allLogs = [];
+    const userIdsChunks = [];
+
+    for (let i = 0; i < userIds.length; i += 10) {
+        userIdsChunks.push(userIds.slice(i, i + 10));
+    }
+
+    for (const chunk of userIdsChunks) {
+        const q = query(logsCollection, where(STRINGS.FIELD_TEAM_MEMBER, "in", chunk));
+        const querySnapshot = await getDocs(q);
+        const logsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        allLogs.push(...logsList);
+    }
+
+    return allLogs;
+};
+
 export const getLogsByUser = async (userId) => {
     const logsCollection = collection(db, "logs");
     const q = query(logsCollection, where(STRINGS.FIELD_TEAM_MEMBER, "==", userId));
