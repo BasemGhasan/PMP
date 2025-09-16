@@ -51,6 +51,7 @@ export default function UsersScreen({navigation}) {
             <CustomAppbar
                 notificationIcon={STRINGS.ICON_NOTIFICATIONS_OUTLINE}
                 profileIcon={STRINGS.ICON_PERSON_CIRCLE}
+                profileImageUrl={currentUser?.profilePicture ? `data:image/jpeg;base64,${currentUser.profilePicture}` : null}
             />
             <KeyboardAvoidingView
                 style={screenStyles.keyboardAvoidingView}

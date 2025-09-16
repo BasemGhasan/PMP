@@ -1,7 +1,7 @@
 import React, { useEffect, useState, createContext, useContext, useMemo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { loginUser as apiLogin } from '../functions/auth';
-import { getUser } from '../firebase/users';
+import { getUser, getProfilePicture } from '../firebase/users';
 
 const AuthContext = createContext(null);
 
@@ -29,8 +29,13 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (email, password) => {
         const loggedInUser = await apiLogin(email, password);
-        setUser(loggedInUser);
-        await AsyncStorage.setItem('user', JSON.stringify(loggedInUser));
+        if (loggedInUser) {
+            const profilePicture = await getProfilePicture(loggedInUser.id);
+            const userWithProfilePicture = { ...loggedInUser, profilePicture };
+            setUser(userWithProfilePicture);
+            await AsyncStorage.setItem('user', JSON.stringify(userWithProfilePicture));
+            return userWithProfilePicture;
+        }
         return loggedInUser;
     };
 
@@ -42,8 +47,11 @@ export const AuthProvider = ({ children }) => {
     const refreshUser = async (userId) => {
         const refreshedUser = await getUser(userId);
         if (refreshedUser) {
-            setUser(refreshedUser);
-            await AsyncStorage.setItem('user', JSON.stringify(refreshedUser));
+            const profilePicture = await getProfilePicture(userId);
+            const userWithProfilePicture = { ...refreshedUser, profilePicture };
+            setUser(userWithProfilePicture);
+            await AsyncStorage.setItem('user', JSON.stringify(userWithProfilePicture));
+            return userWithProfilePicture;
         }
         return refreshedUser;
     };

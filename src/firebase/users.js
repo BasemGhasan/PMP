@@ -19,6 +19,26 @@ export const getUsers = async () => {
     return usersList;
 };
 
+export const deleteProfilePicture = async (userId) => {
+    const profilePictureRef = doc(db, "profilePictures", userId);
+    await deleteDoc(profilePictureRef);
+};
+
+export const uploadProfilePicture = async (userId, base64Image) => {
+    const profilePictureRef = doc(db, "profilePictures", userId);
+    await setDoc(profilePictureRef, { image: base64Image });
+};
+
+export const getProfilePicture = async (userId) => {
+    const profilePictureRef = doc(db, "profilePictures", userId);
+    const profilePictureDoc = await getDoc(profilePictureRef);
+    if (profilePictureDoc.exists()) {
+        return profilePictureDoc.data().image;
+    } else {
+        return null;
+    }
+};
+
 export const createUser = async (userData) => {
     const { email, password, fullName, role, team } = userData;
 

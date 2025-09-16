@@ -85,6 +85,8 @@ export const STRINGS = {
     OVERLAY_LOGOUT_TITLE: "Logout of your account?",
     OVERLAY_LOGOUT_BUTTON: "Log out",
     OVERLAY_CANCEL_BUTTON: "Cancel",
+    OVERLAY_REMOVE_PICTURE_TITLE: "Remove Profile Picture?",
+    OVERLAY_REMOVE_BUTTON: "Remove",
 
     // Create User Screen
     CREATE_USER_TITLE: "Create User",
