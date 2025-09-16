@@ -50,7 +50,7 @@ export default function ChartsScreen({
     const isTeamMember = user?.role === 'team member';
     const selectedValue = formik.values[STRINGS.FIELD_TEAM_MEMBER];
 
-    const fetchAndCacheInsight = async (chartLabel, chartData, insightSetter, loadingSetter) => {
+    const fetchAndCacheInsight = async (chartLabel, chartData, insightSetter, loadingSetter, forceRefresh = false) => {
         if (!chartData || chartData.length === 0) {
             insightSetter('No data available to generate insight.');
             return;
@@ -63,19 +63,47 @@ export default function ChartsScreen({
         const cacheKey = `insight_${selectedValue}_${dataHash}`;
 
         try {
-            const cachedInsight = await getCachedInsight(cacheKey);
-            if (cachedInsight) {
-                insightSetter(cachedInsight);
-            } else {
-                const insight = await geminiApiClient.generateInsight(chartData, chartLabel);
-                insightSetter(insight);
-                await setCachedInsight(cacheKey, insight);
+            if (!forceRefresh) {
+                const cachedInsight = await getCachedInsight(cacheKey);
+                if (cachedInsight) {
+                    insightSetter(cachedInsight);
+                    loadingSetter(false);
+                    return;
+                }
             }
+
+            const insight = await geminiApiClient.generateInsight(chartData, chartLabel);
+            insightSetter(insight);
+            await setCachedInsight(cacheKey, insight);
         } catch (error) {
             console.error(`Failed to get AI insight for ${chartLabel}:`, error);
             insightSetter('Could not load insight. Please try again.');
         } finally {
             loadingSetter(false);
+        }
+    };
+
+    const handleRefreshInsight = (chartLabel) => {
+        let chartData;
+        let insightSetter;
+        let loadingSetter;
+
+        if (chartLabel === STRINGS.COMPLIANCE_CHART) {
+            chartData = fullSprintData;
+            insightSetter = setComplianceInsight;
+            loadingSetter = setIsComplianceInsightLoading;
+        } else if (chartLabel === STRINGS.QUALITY_CHART) {
+            chartData = fullSprintData;
+            insightSetter = setQualityInsight;
+            loadingSetter = setIsQualityInsightLoading;
+        } else if (chartLabel === STRINGS.ENGAGEMENT_CHART) {
+            chartData = fullSprintData;
+            insightSetter = setEngagementInsight;
+            loadingSetter = setIsEngagementInsightLoading;
+        }
+
+        if (chartData && insightSetter && loadingSetter) {
+            fetchAndCacheInsight(chartLabel, chartData, insightSetter, loadingSetter, true);
         }
     };
 
@@ -242,32 +270,29 @@ export default function ChartsScreen({
                 <ChartsForm
                     label={STRINGS.COMPLIANCE_CHART}
                     data={complianceData}
-                    fullSprintData={fullSprintData}
                     activeButton={activeButton}
                     sprintsWithMissingLogs={sprintsWithMissingLogs}
-                    selectedValue={selectedValue}
                     aiInsight={complianceInsight}
                     isInsightLoading={isComplianceInsightLoading}
+                    onRefreshInsight={() => handleRefreshInsight(STRINGS.COMPLIANCE_CHART)}
                 />
                 <ChartsForm
                     label={STRINGS.QUALITY_CHART}
                     data={qualityData}
-                    fullSprintData={fullSprintData}
                     activeButton={activeButton}
                     sprintsWithMissingLogs={sprintsWithMissingLogs}
-                    selectedValue={selectedValue}
                     aiInsight={qualityInsight}
                     isInsightLoading={isQualityInsightLoading}
+                    onRefreshInsight={() => handleRefreshInsight(STRINGS.QUALITY_CHART)}
                 />
                 <ChartsForm
                     label={STRINGS.ENGAGEMENT_CHART}
                     data={engagementData}
-                    fullSprintData={fullSprintData}
                     activeButton={activeButton}
                     sprintsWithMissingLogs={sprintsWithMissingLogs}
-                    selectedValue={selectedValue}
                     aiInsight={engagementInsight}
                     isInsightLoading={isEngagementInsightLoading}
+                    onRefreshInsight={() => handleRefreshInsight(STRINGS.ENGAGEMENT_CHART)}
                 />
             </ScrollView>
         </View>

@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, ActivityIndicator } from 'react-native';
+import React, { useRef } from 'react';
+import { View, Text, ActivityIndicator, Animated } from 'react-native';
 import Header from './Header';
 import LineChart from './LineChart';
 import CustomCard from './CustomCard';
@@ -11,11 +11,29 @@ import {
     componentStyles,
 } from '../importing-tokens';
 
-const ChartsForm = ({ label, data, activeButton, sprintsWithMissingLogs = [], aiInsight, isInsightLoading }) => {
+const ChartsForm = ({ label, data, activeButton, sprintsWithMissingLogs = [], aiInsight, isInsightLoading, onRefreshInsight }) => {
     const { datasets, labels } = data;
+    const rotateAnim = useRef(new Animated.Value(0)).current;
     let topPerformer = '';
     let averageScore = '';
     const isTeamView = activeButton === STRINGS.BUTTON_STATE_TEAM;
+
+    const handleRefreshPress = () => {
+        onRefreshInsight();
+        Animated.timing(rotateAnim, {
+            toValue: 1,
+            duration: 500,
+            useNativeDriver: true,
+        }).start(() => {
+            rotateAnim.setValue(0);
+        });
+    };
+
+    // Rotation interpolation
+    const rotate = rotateAnim.interpolate({
+        inputRange: [0, 1],
+        outputRange: ['0deg', '360deg'],
+    });
 
     if (datasets && datasets.length > 0 && datasets[0].data && datasets[0].data.length > 0) {
         const scores = datasets[0].data;
@@ -62,6 +80,9 @@ const ChartsForm = ({ label, data, activeButton, sprintsWithMissingLogs = [], ai
                     title={STRINGS.AI_INSIGHT}
                     titleStyle={commonStyles.subtitle}
                     subtitle={isInsightLoading ? <ActivityIndicator color={colors.primary} /> : aiInsight}
+                    icon={STRINGS.ICON_REFRESH}
+                    iconStyle={{ transform: [{ rotate }] }}
+                    onPress={handleRefreshPress}
                 />
                 {sprintsWithMissingLogs.length > 0 && (
                     <Text style={componentStyles.warningText}>

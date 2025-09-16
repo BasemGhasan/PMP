@@ -243,6 +243,7 @@ export const STRINGS = {
     SPRINT_OPTIONS: generateSprintOptions(),
 
     // Icons
+    ICON_REFRESH: "refresh",
     ICON_EYE: 'eye',
     ICON_EYE_OFF: 'eye-off',
     ICON_CHEVRON_BACK: 'chevron-back-outline',

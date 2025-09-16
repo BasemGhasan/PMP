@@ -1,5 +1,5 @@
 import React from "react";
-import { TouchableOpacity, Text, View } from "react-native";
+import { TouchableOpacity, Text, View, Animated } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { 
     layout, 
@@ -20,6 +20,7 @@ const CustomCard = ({
   icon,
   iconSize = layout.icon.sm,
   iconColor,
+  iconStyle,
   user,
 }) => {
     const getRoleTeamText = () => {
@@ -54,12 +55,14 @@ const CustomCard = ({
 
       {/* Right side (icon) */}
       {icon && (
-        <Ionicons
-          name={icon}
-          size={layout.icon.sm}
-          color={iconColor || titleStyle?.color || componentStyles.cardTitle.color}
-          style={componentStyles.cardIcon}
-        />
+        <Animated.View style={iconStyle}>
+          <Ionicons
+            name={icon}
+            size={layout.icon.sm}
+            color={iconColor || titleStyle?.color || componentStyles.cardTitle.color}
+            style={componentStyles.cardIcon}
+          />
+        </Animated.View>
       )}
     </View>
   </TouchableOpacity>
