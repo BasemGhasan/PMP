@@ -5,9 +5,13 @@ import {
     KeyboardAvoidingView,
     Platform,
     StatusBar,
-    Text
+    Text,
+    Image,
+    TouchableOpacity
 } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
+import * as ImagePicker from 'expo-image-picker';
+import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 // Import components, styles, theme tokens, and patterns from their respective sources
 import { Header, CustomInput, CustomButton, CustomLink, CustomAppbar, CustomOverlay } from '../../components';
 import useAuthForm from '../../Hooks/useAuthForm';
@@ -22,14 +26,54 @@ import {
 } from '../../importing-tokens';
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from '../../Hooks/useAuth';
-import { updateUser, isEmailInUse } from '../../firebase/users';
+import { updateUser, isEmailInUse, uploadProfilePicture, deleteProfilePicture } from '../../firebase/users';
 import { reauthenticate } from '../../functions/auth';
 
 export default function EditProfileScreen({ navigation }) {
     const { user, logout, refreshUser } = useAuth();
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
     const [isLogoutOverlayVisible, setLogoutOverlayVisible] = React.useState(false);
+    const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
+
+    const handleRemovePicture = async () => {
+        setIsLoading(true);
+        try {
+            await deleteProfilePicture(user.id);
+            await refreshUser(user.id);
+            setDeleteOverlayVisible(false);
+        } catch (error) {
+            console.error("Error removing image: ", error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleImagePick = async () => {
+        let result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['images'],
+            allowsEditing: true,
+            aspect: [1, 1],
+            quality: 1, 
+        });
+
+        if (!result.canceled) {
+            setIsLoading(true);
+            try {
+                const manipResult = await manipulateAsync(
+                    result.assets[0].uri,
+                    [{ resize: { width: 512, height: 512 } }],
+                    { compress: 0.7, format: SaveFormat.JPEG, base64: true }
+                );
+                await uploadProfilePicture(user.id, manipResult.base64);
+                await refreshUser(user.id);
+            } catch (error) {
+                console.error("Error uploading image: ", error);
+            } finally {
+                setIsLoading(false);
+            }
+        }
+    };
 
     const editProfileValidationSchema = Yup.lazy(values => {
         const { currentPassword, newPassword, confirmPassword } = values;
@@ -135,16 +179,26 @@ export default function EditProfileScreen({ navigation }) {
                     keyboardShouldPersistTaps="handled"
                 >
                     <View style={screenStyles.pfpContainer}>
-                        <Ionicons
-                            name={STRINGS.ICON_PERSON_CIRCLE_OUTLINE}
-                            size={layout.icon.profile}
-                            color={colors.darkText}
-                        />
+                        {user.profilePicture ? (
+                            <TouchableOpacity onPress={() => setDeleteOverlayVisible(true)}>
+                                <Image
+                                    source={{ uri: `data:image/jpeg;base64,${user.profilePicture}` }}
+                                    style={{ width: layout.icon.profile, height: layout.icon.profile, borderRadius: layout.icon.profile / 2 }}
+                                />
+                            </TouchableOpacity>
+                        ) : (
+                            <Ionicons
+                                name={STRINGS.ICON_PERSON_CIRCLE_OUTLINE}
+                                size={layout.icon.profile}
+                                color={colors.darkText}
+                            />
+                        )}
                     </View>
                     <CustomLink
                         text={STRINGS.CHANGE_LINK}
                         textStyle={screenStyles.changeBtn}
                         style={screenStyles.changeBtnContainer}
+                        onPress={handleImagePick}
                     />
                     <View style={commonPatterns.horizontalPadding}>
                         <CustomInput
@@ -260,6 +314,21 @@ export default function EditProfileScreen({ navigation }) {
                 button2Style={screenStyles.whiteButton}
                 button2TextStyle={screenStyles.darkButtonText}
             />
+
+            <CustomOverlay
+                visible={isDeleteOverlayVisible}
+                onClose={() => setDeleteOverlayVisible(false)}
+                headerTitle={STRINGS.OVERLAY_REMOVE_PICTURE_TITLE}
+                headerTitleStyle={screenStyles.darkHeaderText}
+                buttonsContainerStyle={screenStyles.columnButtons}
+                button1Title={STRINGS.OVERLAY_REMOVE_BUTTON}
+                button1OnPress={handleRemovePicture}
+                button2Title={STRINGS.OVERLAY_CANCEL_BUTTON}
+                button2OnPress={() => setDeleteOverlayVisible(false)}
+                button2Style={screenStyles.whiteButton}
+                button2TextStyle={screenStyles.darkButtonText}
+            >
+            </CustomOverlay>
         </View>
     );
-View}
+}

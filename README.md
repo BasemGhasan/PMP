@@ -151,7 +151,7 @@ The project uses icons from a library, likely **Ionicons**. The following icons 
 - **Database**: Firebase
 - **Authentication**: Firebase
 - **Local Storage**: AsyncStorage
-- **AI Integration**: OpenAI API
+- **AI Integration**: Gemini API
 - **Navigation**: React Navigation
 - **Form Handling**: Formik & Yup
 - **Charting**: react-native-chart-kit

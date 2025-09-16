@@ -28,13 +28,15 @@ const initialChartData = {
     datasets: [{ data: [] }],
 };
 
+import { useAuth } from "../../Hooks/useAuth";
+
 export default function ChartsScreen({
     formik,
     memberOptions = [],
     activeButton,
     setActiveButton,
-    user,
 }) {
+    const { user } = useAuth();
     const [complianceData, setComplianceData] = useState(initialChartData);
     const [qualityData, setQualityData] = useState(initialChartData);
     const [engagementData, setEngagementData] = useState(initialChartData);
@@ -227,6 +229,7 @@ export default function ChartsScreen({
             <CustomAppbar
                 notificationIcon={STRINGS.ICON_NOTIFICATIONS_OUTLINE}
                 profileIcon={STRINGS.ICON_PERSON_CIRCLE}
+                profileImageUrl={user?.profilePicture ? `data:image/jpeg;base64,${user.profilePicture}` : null}
             />
             {!isAdmin ? null : (
                 <View style={[commonStyles.flexRowSpaceBetween, screenStyles.ChartsTopNaviContainer]}>
