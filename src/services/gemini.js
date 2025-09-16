@@ -1,10 +1,6 @@
 // src/services/gemini.js
 
-// WARNING: Do not hardcode your API key in production.
-// Use environment variables or a secure secret management solution.
-// For React Native, you can use a library like 'react-native-dotenv'.
-// Replace "YOUR_GEMINI_API_KEY" with your actual key.
-const GEMINI_API_KEY = "AIzaSyCo3W56NzYJ0MayfCsBT9Axy0xWfQhPW4c";
+import { GEMINI_API_KEY } from '@env';
 
 const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent";
 
@@ -43,16 +39,26 @@ const geminiApiClient = {
         }
 
         // 2. Construct a detailed and FOCUSED prompt.
+        const isTeamData = sprintData[0].submittedCount !== undefined && sprintData[0].teamMembersCount !== undefined;
+
+        const dataPoints = sprintData.map(s => {
+            if (isTeamData) {
+                return `Sprint ${s.sprintIdentifier}: ${s[metric.key]} (${s.submittedCount}/${s.teamMembersCount} members submitted)`;
+            }
+            return `Sprint ${s.sprint_number}: ${s[metric.key]}`;
+        }).join(', ');
+
         const prompt = `
 You are an expert project management analyst. Your task is to analyze the following sprint data for the '${metric.name}' metric and generate a single, concise insight.
 
 **Instructions:**
 - If you have enough data to spot a trend (at least 3 data points), describe the trend.
 - If you have limited data (1-2 data points), simply state the most recent score and what it represents without trying to find a trend.
+- ${isTeamData ? "For team data, please note that a manager submits these logs for their team members. The count '(X/Y members submitted)' indicates how many members' logs were submitted for that sprint. A low submission count means data is missing for some team members, which should be considered when analyzing the trend. A high score from a partial team is less significant than a high score from a full team." : ""}
 - Avoid making generic statements about insufficient data. Provide a direct observation on the data you have.
 
 **Data for ${metric.name}:**
-- ${sprintData.map(s => `Sprint ${s.sprint_number}: ${s[metric.key]}`).join(', ')}
+- ${dataPoints}
 
 **Example of a good insight for limited data:**
 "The most recent ${metric.name} score was [score], indicating the current performance level."
