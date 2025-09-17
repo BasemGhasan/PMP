@@ -40,7 +40,7 @@
   "devDependencies": {
     "@babel/core": "^7.20.0",
     "@types/bcryptjs": "^2.4.6",
-    "react-native-dotenv": "^3.4.2"
+    "react-native-dotenv": "^3.4.11"
   },
   "private": true
 }
