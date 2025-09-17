@@ -32,10 +32,14 @@ export default function ChartsContainer() {
   });
   
   const { setFieldValue } = formik;
-  // Reset dropdown when switching between Member/Team view
+  // Set the dropdown value based on user role or view
   useEffect(() => {
-    setFieldValue(STRINGS.FIELD_TEAM_MEMBER, "");
-  }, [activeButton, setFieldValue]);
+    if (user?.role === 'team member') {
+      setFieldValue(STRINGS.FIELD_TEAM_MEMBER, user.uid);
+    } else {
+      setFieldValue(STRINGS.FIELD_TEAM_MEMBER, '');
+    }
+  }, [user, activeButton, setFieldValue]);
 
   return (
     <ChartsScreen

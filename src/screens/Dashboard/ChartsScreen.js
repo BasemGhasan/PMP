@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { useFocusEffect } from '@react-navigation/native';
 import {
     View,
     ScrollView,
@@ -110,126 +109,118 @@ export default function ChartsScreen({
         }
     };
 
-    useFocusEffect(
-        useCallback(() => {
-            const fetchLogs = async () => {
-                if (selectedValue) {
-                    let logs = [];
-                    let teamMembersCount = 0;
+    useEffect(() => {
+        const userIdToFetch = isTeamMember ? user?.id : selectedValue;
 
-                    if (activeButton === STRINGS.BUTTON_STATE_TEAM) {
-                        const members = await getUsersInTeam(selectedValue);
-                        teamMembersCount = members.length;
-                        if (teamMembersCount > 0) {
-                            const userIds = members.map(m => m.id);
-                            logs = await getLogsByUsers(userIds);
-                        }
-                    } else {
-                        logs = await getLogsByUser(selectedValue);
-                        setSprintsWithMissingLogs([]);
+        const fetchLogs = async () => {
+            if (userIdToFetch) {
+                let logs = [];
+                let teamMembersCount = 0;
+
+                if (activeButton === STRINGS.BUTTON_STATE_TEAM && !isTeamMember) {
+                    const members = await getUsersInTeam(userIdToFetch);
+                    teamMembersCount = members.length;
+                    if (teamMembersCount > 0) {
+                        const userIds = members.map(m => m.id);
+                        logs = await getLogsByUsers(userIds);
                     }
-
-                    const sprints = {};
-
-                    logs.forEach(log => {
-                        const sprintName = log.sprint;
-                        if (!sprints[sprintName]) {
-                            sprints[sprintName] = {
-                                compliance_score: 0,
-                                quality_score: 0,
-                                engagement_score: 0,
-                                count: 0,
-                                submittedBy: new Set(),
-                            };
-                        }
-                        sprints[sprintName].compliance_score += log.complianceScore || 0;
-                        sprints[sprintName].quality_score += log.qualityScore || 0;
-                        sprints[sprintName].engagement_score += log.engagementScore || 0;
-                        sprints[sprintName].count++;
-                        sprints[sprintName].submittedBy.add(log.teamMember);
-                    });
-
-                    const latestSprints = Object.keys(sprints)
-                        .sort((a, b) => {
-                            const sprintA = a.replace('Sprint ', '');
-                            const sprintB = b.replace('Sprint ', '');
-                            return sprintA.localeCompare(sprintB, undefined, { numeric: true, sensitivity: 'base' });
-                        })
-                        .slice(-sprintsPerQuarter);
-
-                    let sprintsWithMissingLogs = [];
-                    const formattedSprintData = latestSprints.map(sprintName => {
-                        const sprint = sprints[sprintName];
-                        const sprintIdentifier = sprintName.replace('Sprint ', '');
-
-                        if (activeButton === STRINGS.BUTTON_STATE_TEAM) {
-                            const submittedCount = sprint.submittedBy.size;
-                            if (submittedCount < teamMembersCount) {
-                                sprintsWithMissingLogs.push(sprintIdentifier);
-                            }
-                            return {
-                                sprint_number: `${sprintIdentifier} (${submittedCount}/${teamMembersCount})`,
-                                sprintIdentifier,
-                                submittedCount,
-                                teamMembersCount,
-                                compliance_score: sprint.compliance_score,
-                                quality_score: sprint.quality_score,
-                                engagement_score: sprint.engagement_score,
-                            };
-                        } else {
-                            return {
-                                sprint_number: sprintIdentifier,
-                                compliance_score: sprint.count > 0 ? sprint.compliance_score / sprint.count : 0,
-                                quality_score: sprint.count > 0 ? sprint.quality_score / sprint.count : 0,
-                                engagement_score: sprint.count > 0 ? sprint.engagement_score / sprint.count : 0,
-                            };
-                        }
-                    });
-
-                    setSprintsWithMissingLogs(sprintsWithMissingLogs);
-                    setFullSprintData(formattedSprintData);
-
-                    const chartLabels = formattedSprintData.map(s => s.sprint_number);
-
-                    setComplianceData({
-                        labels: chartLabels,
-                        datasets: [{ data: formattedSprintData.map(s => s.compliance_score) }],
-                    });
-
-                    setQualityData({
-                        labels: chartLabels,
-                        datasets: [{ data: formattedSprintData.map(s => s.quality_score) }],
-                    });
-
-                    setEngagementData({
-                        labels: chartLabels,
-                        datasets: [{ data: formattedSprintData.map(s => s.engagement_score) }],
-                    });
-
                 } else {
-                    setComplianceData(initialChartData);
-                    setQualityData(initialChartData);
-                    setEngagementData(initialChartData);
-                    setFullSprintData([]);
+                    logs = await getLogsByUser(userIdToFetch);
                     setSprintsWithMissingLogs([]);
                 }
-            };
 
-            fetchLogs();
-        }, [selectedValue, activeButton])
-    );
+                const sprints = {};
 
-    useEffect(() => {
-        if (fullSprintData.length > 0) {
-            fetchAndCacheInsight(STRINGS.COMPLIANCE_CHART, fullSprintData, setComplianceInsight, setIsComplianceInsightLoading);
-            fetchAndCacheInsight(STRINGS.QUALITY_CHART, fullSprintData, setQualityInsight, setIsQualityInsightLoading);
-            fetchAndCacheInsight(STRINGS.ENGAGEMENT_CHART, fullSprintData, setEngagementInsight, setIsEngagementInsightLoading);
-        } else {
-            setComplianceInsight('No data available to generate insight.');
-            setQualityInsight('No data available to generate insight.');
-            setEngagementInsight('No data available to generate insight.');
-        }
-    }, [fullSprintData, selectedValue]);
+                logs.forEach(log => {
+                    const sprintName = log.sprint;
+                    if (!sprints[sprintName]) {
+                        sprints[sprintName] = {
+                            compliance_score: 0,
+                            quality_score: 0,
+                            engagement_score: 0,
+                            count: 0,
+                            submittedBy: new Set(),
+                        };
+                    }
+                    sprints[sprintName].compliance_score += log.complianceScore || 0;
+                    sprints[sprintName].quality_score += log.qualityScore || 0;
+                    sprints[sprintName].engagement_score += log.engagementScore || 0;
+                    sprints[sprintName].count++;
+                    sprints[sprintName].submittedBy.add(log.teamMember);
+                });
+
+                const latestSprints = Object.keys(sprints)
+                    .sort((a, b) => {
+                        const sprintA = a.replace('Sprint ', '');
+                        const sprintB = b.replace('Sprint ', '');
+                        return sprintA.localeCompare(sprintB, undefined, { numeric: true, sensitivity: 'base' });
+                    })
+                    .slice(-sprintsPerQuarter);
+
+                let sprintsWithMissingLogs = [];
+                const formattedSprintData = latestSprints.map(sprintName => {
+                    const sprint = sprints[sprintName];
+                    const sprintIdentifier = sprintName.replace('Sprint ', '');
+
+                    if (activeButton === STRINGS.BUTTON_STATE_TEAM) {
+                        const submittedCount = sprint.submittedBy.size;
+                        if (submittedCount < teamMembersCount) {
+                            sprintsWithMissingLogs.push(sprintIdentifier);
+                        }
+                        return {
+                            sprint_number: `${sprintIdentifier} (${submittedCount}/${teamMembersCount})`,
+                            sprintIdentifier,
+                            submittedCount,
+                            teamMembersCount,
+                            compliance_score: sprint.compliance_score,
+                            quality_score: sprint.quality_score,
+                            engagement_score: sprint.engagement_score,
+                        };
+                    } else {
+                        return {
+                            sprint_number: sprintIdentifier,
+                            compliance_score: sprint.count > 0 ? sprint.compliance_score / sprint.count : 0,
+                            quality_score: sprint.count > 0 ? sprint.quality_score / sprint.count : 0,
+                            engagement_score: sprint.count > 0 ? sprint.engagement_score / sprint.count : 0,
+                        };
+                    }
+                });
+
+                setSprintsWithMissingLogs(sprintsWithMissingLogs);
+                setFullSprintData(formattedSprintData);
+
+                const chartLabels = formattedSprintData.map(s => s.sprint_number);
+
+                setComplianceData({
+                    labels: chartLabels,
+                    datasets: [{ data: formattedSprintData.map(s => s.compliance_score) }],
+                });
+
+                setQualityData({
+                    labels: chartLabels,
+                    datasets: [{ data: formattedSprintData.map(s => s.quality_score) }],
+                });
+
+                setEngagementData({
+                    labels: latestSprints,
+                    datasets: [{ data: formattedSprintData.map(s => s.engagement_score) }],
+                });
+
+                // Restore automatic insight fetching
+                fetchAndCacheInsight(STRINGS.COMPLIANCE_CHART, formattedSprintData, setComplianceInsight, setIsComplianceInsightLoading);
+                fetchAndCacheInsight(STRINGS.QUALITY_CHART, formattedSprintData, setQualityInsight, setIsQualityInsightLoading);
+                fetchAndCacheInsight(STRINGS.ENGAGEMENT_CHART, formattedSprintData, setEngagementInsight, setIsEngagementInsightLoading);
+
+            } else {
+                setComplianceData(initialChartData);
+                setQualityData(initialChartData);
+                setEngagementData(initialChartData);
+                setFullSprintData([]);
+            }
+        };
+
+        fetchLogs();
+    }, [selectedValue, user, isTeamMember, activeButton]);
 
     return (
         <View style={commonPatterns.screenContainer}>
