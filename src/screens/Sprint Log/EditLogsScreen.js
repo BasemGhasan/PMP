@@ -20,7 +20,7 @@ import {
 import useAuthForm from "../../Hooks/useAuthForm";
 import * as Yup from "yup";
 import { calculateScoreAndPercentage } from "../../functions/logCalculations";
-import { getLogsInSprint, deleteLog } from '../../firebase/logs';
+import { getLogsInSprint, deleteLog, updateLog } from '../../firebase/logs';
 import { getUser, getUsersInTeam } from '../../firebase/users';
 import { useAuth } from '../../Hooks/useAuth';
 
@@ -116,7 +116,7 @@ export default function EditLogsScreen({ navigation }) {
                 engagementPercentage: section3Percentage,
             };
 
-            console.log("Updated log data:", logData);
+            updateLog(logData, logData.id);
             setOverlayVisible(true);
         },
     });

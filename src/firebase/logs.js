@@ -14,6 +14,11 @@ export const createLog = async (logData) => {
     return { id: newLogRef.id, ...logData };
 };
 
+export const updateLog = async (logData, logId) => {
+    const logRef = doc(db, "logs", logId);
+    await setDoc(logRef, logData, { merge: true});
+}
+
 export const getLogsInSprint = async (sprint) => {
     const logsCollection = collection(db, "logs");
     const q = query(logsCollection, where("sprint", "==", sprint));
