@@ -39,13 +39,13 @@ const CustomDropdown = ({
     };
 
     const toggleDropdown = () => {
-        if (dropdownRef.current) {
-            dropdownRef.current.measure((fx, fy, width, height, px, py) => {
-                setDropdownPosition({ top: py + height, left: px, width: width });
-            });
-        }
-        setIsVisible(!isVisible);
-    };
+    if (dropdownRef.current) {
+        dropdownRef.current.measureInWindow((x, y, width, height) => {
+            setDropdownPosition({ top: y + height, left: x, width: width });
+        });
+    }
+    setIsVisible(!isVisible);
+};
 
     const selectedOption = options.find((option) => option.value === value);
     const displayText = selectedOption ? selectedOption.label : placeholder;
