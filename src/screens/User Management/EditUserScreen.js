@@ -4,7 +4,10 @@ import {
     ScrollView,
     KeyboardAvoidingView,
     Platform,
-    StatusBar
+    StatusBar,
+    Image,
+    TouchableOpacity,
+    ActivityIndicator
 } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CustomInput, CustomAppbar, CustomDropdown, CustomButton, CustomOverlay, CustomLink } from '../../components';
@@ -20,18 +23,50 @@ import { Ionicons } from "@expo/vector-icons";
 import useAuthForm from "../../Hooks/useAuthForm";
 import * as Yup from "yup";
 import { useRoute } from "@react-navigation/native";
-import { updateUser, deleteUser } from "../../firebase/users";
+import { updateUser, deleteUser, getUser, getProfilePicture } from "../../firebase/users";
 import { useUsers } from "../../Hooks/useUsers";
 import { deleteField } from "firebase/firestore";
+import { useProfilePictureManager } from "../../Hooks/useProfilePictureManager";
 
-export default function EditUserScreen({navigation}) {
+export default function EditUserScreen({ navigation }) {
     const { refreshUsers, users } = useUsers();
     const route = useRoute();
-    const { user } = route.params;
+    const initialUser = route.params.user;
 
-    const [isOverlayVisible, setOverlayVisible] = React.useState(false);
+    const [detailedUser, setDetailedUser] = React.useState(initialUser);
+    const [isSuccessOverlayVisible, setSuccessOverlayVisible] = React.useState(false);
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
+    const [isDeletePictureOverlayVisible, setDeletePictureOverlayVisible] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [isScreenLoading, setScreenLoading] = React.useState(true);
+
+    const { handleImagePick, handleRemovePicture, isPictureLoading } = useProfilePictureManager(detailedUser?.id);
+
+    const fetchDetailedUser = async () => {
+        try {
+            if (initialUser?.id) {
+                const fullUser = await getUser(initialUser.id);
+                if (fullUser) {
+                    const profilePicture = await getProfilePicture(initialUser.id);
+                    setDetailedUser({ ...fullUser, profilePicture });
+                }
+            }
+        } catch (error) {
+            console.error("Failed to fetch detailed user:", error);
+        } finally {
+            setScreenLoading(false);
+        }
+    };
+
+    React.useEffect(() => {
+        fetchDetailedUser();
+    }, [initialUser?.id]);
+
+    const onPictureUpdateSuccess = () => {
+        fetchDetailedUser(); // Refetch the user data to show the new picture
+        setDeletePictureOverlayVisible(false);
+        setSuccessOverlayVisible(true);
+    };
 
     const validationSchema = Yup.object().shape({
         [STRINGS.FIELD_FULL_NAME]: Yup.string().required(STRINGS.FULL_NAME_REQUIRED_MESSAGE),
@@ -64,10 +99,10 @@ export default function EditUserScreen({navigation}) {
 
     const formik = useAuthForm({
         initialValues: {
-            [STRINGS.FIELD_FULL_NAME]: user.fullName || "",
-            [STRINGS.FIELD_EMAIL]: user.email || "",
-            [STRINGS.FIELD_ROLE]: user.role || "",
-            [STRINGS.FIELD_TEAM]: user.team || "",
+            [STRINGS.FIELD_FULL_NAME]: detailedUser.fullName || "",
+            [STRINGS.FIELD_EMAIL]: detailedUser.email || "",
+            [STRINGS.FIELD_ROLE]: detailedUser.role || "",
+            [STRINGS.FIELD_TEAM]: detailedUser.team || "",
             [STRINGS.FIELD_PASSWORD]: "",
         },
         validationSchema: validationSchema,
@@ -89,8 +124,8 @@ export default function EditUserScreen({navigation}) {
             }
 
             try {
-                await updateUser(user.id, updatedData);
-                setOverlayVisible(true);
+                await updateUser(detailedUser.id, updatedData);
+                setSuccessOverlayVisible(true);
             } catch (error) {
                 console.error("Error updating user: ", error);
             } finally {
@@ -99,12 +134,21 @@ export default function EditUserScreen({navigation}) {
         },
     });
 
+    if (isScreenLoading) {
+        return (
+            <View style={commonStyles.loadingContainer}>
+                <StatusBar barStyle="dark-content"/>
+                <ActivityIndicator size="large" color={colors.primary} />
+            </View>
+        );
+    }
+
     return (
         <View style={commonPatterns.screenContainer}>
             <StatusBar
                 barStyle="light-content"
             />
-            <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']}/>
+            <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']} />
             <CustomAppbar
                 title={STRINGS.EDIT_USER_TITLE}
                 backIcon={STRINGS.ICON_CHEVRON_BACK}
@@ -119,16 +163,26 @@ export default function EditUserScreen({navigation}) {
                     keyboardShouldPersistTaps="handled"
                 >
                     <View style={screenStyles.pfpContainer}>
-                        <Ionicons
-                            name={STRINGS.ICON_PERSON_CIRCLE_OUTLINE}
-                            size={layout.icon.profile}
-                            color={colors.darkText}
-                        />
+                        {detailedUser.profilePicture ? (
+                            <TouchableOpacity onPress={() => setDeletePictureOverlayVisible(true)}>
+                                <Image
+                                    source={{ uri: `data:image/jpeg;base64,${detailedUser.profilePicture}` }}
+                                    style={{ width: layout.icon.profile, height: layout.icon.profile, borderRadius: layout.icon.profile / 2 }}
+                                />
+                            </TouchableOpacity>
+                        ) : (
+                            <Ionicons
+                                name={STRINGS.ICON_PERSON_CIRCLE_OUTLINE}
+                                size={layout.icon.profile}
+                                color={colors.darkText}
+                            />
+                        )}
                     </View>
                     <CustomLink
                         text={STRINGS.CHANGE_LINK}
                         textStyle={screenStyles.changeBtn}
                         style={screenStyles.changeBtnContainer}
+                        onPress={() => handleImagePick(onPictureUpdateSuccess)}
                     />
                     <View style={screenStyles.fieldsContainer}>
                         <CustomInput
@@ -184,8 +238,8 @@ export default function EditUserScreen({navigation}) {
                             touched={formik.touched[STRINGS.FIELD_PASSWORD]}
                         />
                     </View>
-                    <CustomLink 
-                        text={STRINGS.DELETE_LINK} 
+                    <CustomLink
+                        text={STRINGS.DELETE_LINK}
                         icon={STRINGS.ICON_TRASH_OUTLINE}
                         style={screenStyles.deleteContainer}
                         textStyle={screenStyles.logoutTxt}
@@ -193,15 +247,15 @@ export default function EditUserScreen({navigation}) {
                         onPress={() => setDeleteOverlayVisible(true)}
                     />
                     <CustomOverlay
-                        visible={isOverlayVisible}
-                        onClose={() => setOverlayVisible(false)}
+                        visible={isSuccessOverlayVisible}
+                        onClose={() => setSuccessOverlayVisible(false)}
                         headerTitle={STRINGS.SUCCESS_LOG_UPDATE_TITLE}
                         headerTitleStyle={screenStyles.successHeaderText}
                         button1Title={STRINGS.CONTINUE_LABEL}
                         button1OnPress={async () => {
                             await refreshUsers();
                             navigation.navigate(STRINGS.SCREEN_MAIN, { screen: STRINGS.USERS_TAB });
-                            setOverlayVisible(false);
+                            setSuccessOverlayVisible(false);
                         }}
                     >
                     </CustomOverlay>
@@ -215,7 +269,7 @@ export default function EditUserScreen({navigation}) {
                         button1OnPress={async () => {
                             setIsLoading(true);
                             try {
-                                await deleteUser(user.id);
+                                await deleteUser(detailedUser.id);
                                 await refreshUsers();
                                 navigation.navigate(STRINGS.SCREEN_MAIN, { screen: STRINGS.USERS_TAB });
                                 setDeleteOverlayVisible(false)
@@ -227,6 +281,20 @@ export default function EditUserScreen({navigation}) {
                         }}
                         button2Title={STRINGS.OVERLAY_CANCEL_BUTTON}
                         button2OnPress={() => setDeleteOverlayVisible(false)}
+                        button2Style={screenStyles.whiteButton}
+                        button2TextStyle={screenStyles.darkButtonText}
+                    />
+                    <CustomOverlay
+                        visible={isDeletePictureOverlayVisible}
+                        onClose={() => setDeletePictureOverlayVisible(false)}
+                        headerTitle={STRINGS.OVERLAY_REMOVE_PICTURE_TITLE}
+                        headerTitleStyle={screenStyles.darkHeaderText}
+                        buttonsContainerStyle={screenStyles.columnButtons}
+                        button1Title={STRINGS.OVERLAY_REMOVE_BUTTON}
+                        button1OnPress={() => handleRemovePicture(onPictureUpdateSuccess)}
+                        button1Loading={isPictureLoading}
+                        button2Title={STRINGS.OVERLAY_CANCEL_BUTTON}
+                        button2OnPress={() => setDeletePictureOverlayVisible(false)}
                         button2Style={screenStyles.whiteButton}
                         button2TextStyle={screenStyles.darkButtonText}
                     />
@@ -248,7 +316,7 @@ export default function EditUserScreen({navigation}) {
                         style={screenStyles.CreateUserBtns}
                         backgroundColor={colors.white}
                         textColor={colors.darkText}
-                        onPress={()=> navigation.goBack()}
+                        onPress={() => navigation.goBack()}
                     />
                 </View>
             </KeyboardAvoidingView>

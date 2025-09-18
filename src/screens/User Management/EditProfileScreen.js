@@ -26,53 +26,23 @@ import {
 } from '../../importing-tokens';
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from '../../Hooks/useAuth';
-import { updateUser, isEmailInUse, uploadProfilePicture, deleteProfilePicture } from '../../firebase/users';
+import { updateUser, isEmailInUse } from '../../firebase/users';
+import { useProfilePictureManager } from '../../Hooks/useProfilePictureManager';
 import { reauthenticate } from '../../functions/auth';
 
 export default function EditProfileScreen({ navigation }) {
     const { user, logout, refreshUser } = useAuth();
-    const [isOverlayVisible, setOverlayVisible] = React.useState(false);
+    const [isSuccessOverlayVisible, setSuccessOverlayVisible] = React.useState(false);
     const [isLogoutOverlayVisible, setLogoutOverlayVisible] = React.useState(false);
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
-    const [isLoading, setIsLoading] = React.useState(false);
+    const [isFormLoading, setFormLoading] = React.useState(false);
 
-    const handleRemovePicture = async () => {
-        setIsLoading(true);
-        try {
-            await deleteProfilePicture(user.id);
-            await refreshUser(user.id);
-            setDeleteOverlayVisible(false);
-        } catch (error) {
-            console.error("Error removing image: ", error);
-        } finally {
-            setIsLoading(false);
-        }
-    };
+    const { handleImagePick, handleRemovePicture, isPictureLoading } = useProfilePictureManager(user?.id);
 
-    const handleImagePick = async () => {
-        let result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ['images'],
-            allowsEditing: true,
-            aspect: [1, 1],
-            quality: 1, 
-        });
-
-        if (!result.canceled) {
-            setIsLoading(true);
-            try {
-                const manipResult = await manipulateAsync(
-                    result.assets[0].uri,
-                    [{ resize: { width: 512, height: 512 } }],
-                    { compress: 0.7, format: SaveFormat.JPEG, base64: true }
-                );
-                await uploadProfilePicture(user.id, manipResult.base64);
-                await refreshUser(user.id);
-            } catch (error) {
-                console.error("Error uploading image: ", error);
-            } finally {
-                setIsLoading(false);
-            }
-        }
+    const onPictureUpdateSuccess = () => {
+        refreshUser(user.id);
+        setDeleteOverlayVisible(false); 
+        setSuccessOverlayVisible(true);
     };
 
     const editProfileValidationSchema = Yup.lazy(values => {
@@ -104,17 +74,17 @@ export default function EditProfileScreen({ navigation }) {
     });
 
     const formik = useAuthForm({
-        initialValues: {
-            [STRINGS.FIELD_FULL_NAME]: user.fullName || '',
-            [STRINGS.FIELD_EMAIL]: user.email || '',
-            [STRINGS.FIELD_CURRENT_PASSWORD]: '',
-            [STRINGS.FIELD_NEW_PASSWORD]: '',
-            [STRINGS.FIELD_CONFIRM_PASSWORD]: '',
-        },
-        validationSchema: editProfileValidationSchema,
-        enableReinitialize: true,
-        onSubmit: async (values) => {
-            setIsLoading(true);
+    initialValues: {
+        [STRINGS.FIELD_FULL_NAME]: user.fullName || "",
+        [STRINGS.FIELD_EMAIL]: user.email || "",
+        [STRINGS.FIELD_ROLE]: user.role || "",
+        [STRINGS.FIELD_TEAM]: user.team || "",
+        [STRINGS.FIELD_PASSWORD]: "",
+    },
+    validationSchema: editProfileValidationSchema,
+    enableReinitialize: true,
+    onSubmit: async (values) => {
+            setFormLoading(true);
             const { fullName, email, currentPassword, newPassword } = values;
             const updatedData = {
                 fullName,
@@ -125,7 +95,7 @@ export default function EditProfileScreen({ navigation }) {
                 const emailInUse = await isEmailInUse(email, user.id);
                 if (emailInUse) {
                     formik.setFieldError(STRINGS.FIELD_EMAIL, STRINGS.EMAIL_IN_USE_MESSAGE);
-                    setIsLoading(false);
+                    setFormLoading(false);
                     return;
                 }
             }
@@ -137,12 +107,12 @@ export default function EditProfileScreen({ navigation }) {
                         updatedData.password = newPassword;
                     } else {
                         formik.setFieldError(STRINGS.FIELD_CURRENT_PASSWORD, STRINGS.INVALID_PASSWORD_MESSAGE);
-                        setIsLoading(false);
+                        setFormLoading(false);
                         return;
                     }
                 } catch (error) {
                     console.error("Error reauthenticating: ", error);
-                    setIsLoading(false);
+                    setFormLoading(false);
                     return;
                 }
             }
@@ -150,11 +120,11 @@ export default function EditProfileScreen({ navigation }) {
             try {
                 await updateUser(user.id, updatedData);
                 await refreshUser(user.id);
-                setOverlayVisible(true);
+                setSuccessOverlayVisible(true);
             } catch (error) {
                 console.error("Error updating user: ", error);
             } finally {
-                setIsLoading(false);
+                setFormLoading(false);
             }
         },
     });
@@ -198,7 +168,7 @@ export default function EditProfileScreen({ navigation }) {
                         text={STRINGS.CHANGE_LINK}
                         textStyle={screenStyles.changeBtn}
                         style={screenStyles.changeBtnContainer}
-                        onPress={handleImagePick}
+                        onPress={() => handleImagePick(onPictureUpdateSuccess)}
                     />
                     <View style={commonPatterns.horizontalPadding}>
                         <CustomInput
@@ -266,7 +236,7 @@ export default function EditProfileScreen({ navigation }) {
                             title={STRINGS.SAVE_BUTTON}
                             style={screenStyles.saveBtn}
                             onPress={formik.handleSubmit}
-                            loading={isLoading}
+                            loading={isFormLoading}
                         />
                     </View>
                     <CustomLink
@@ -281,15 +251,12 @@ export default function EditProfileScreen({ navigation }) {
             </KeyboardAvoidingView>
 
             <CustomOverlay
-                visible={isOverlayVisible}
-                onClose={() => setOverlayVisible(false)}
+                visible={isSuccessOverlayVisible}
+                onClose={() => setSuccessOverlayVisible(false)}
                 headerTitle={STRINGS.OVERLAY_SUCCESS_TITLE}
                 headerTitleStyle={screenStyles.successHeaderText}
                 button1Title={STRINGS.OVERLAY_OK_BUTTON}
-                button1OnPress={() => {
-                    setOverlayVisible(false)
-                    navigation.goBack()
-                }}
+                button1OnPress={() => setSuccessOverlayVisible(false)}
             >
                 <Text>{STRINGS.OVERLAY_SUCCESS_BODY}</Text>
             </CustomOverlay>
@@ -322,7 +289,8 @@ export default function EditProfileScreen({ navigation }) {
                 headerTitleStyle={screenStyles.darkHeaderText}
                 buttonsContainerStyle={screenStyles.columnButtons}
                 button1Title={STRINGS.OVERLAY_REMOVE_BUTTON}
-                button1OnPress={handleRemovePicture}
+                button1OnPress={() => handleRemovePicture(onPictureUpdateSuccess)}
+                button1Loading={isPictureLoading}
                 button2Title={STRINGS.OVERLAY_CANCEL_BUTTON}
                 button2OnPress={() => setDeleteOverlayVisible(false)}
                 button2Style={screenStyles.whiteButton}
