@@ -8,6 +8,7 @@ import { commonStyles } from './src/styles/commonStyles';
 import { colors } from './src/theme/colors';
 import { useAuth, AuthProvider } from './src/Hooks/useAuth';
 import { UsersProvider } from './src/Hooks/useUsers';
+import { navigationRef } from './src/services/NavigationService';
 
 import LoginScreen from './src/screens/Authentication/LoginScreen';
 import ForgotPasswordScreen from './src/screens/Authentication/ForgotPasswordScreen';
@@ -60,7 +61,7 @@ function RootNavigator() {
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef}>
       {user ? <MainStack /> : <AuthStack />}
     </NavigationContainer>
   );

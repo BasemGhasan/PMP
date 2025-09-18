@@ -2,6 +2,8 @@ import React, { useEffect, useState, createContext, useContext, useMemo } from '
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { loginUser as apiLogin } from '../functions/auth';
 import { getUser, getProfilePicture } from '../firebase/users';
+import { reset } from '../services/NavigationService'
+import { STRINGS } from '../text/strings';
 
 const AuthContext = createContext(null);
 
@@ -34,6 +36,7 @@ export const AuthProvider = ({ children }) => {
             const userWithProfilePicture = { ...loggedInUser, profilePicture };
             setUser(userWithProfilePicture);
             await AsyncStorage.setItem('user', JSON.stringify(userWithProfilePicture));
+            reset(STRINGS.SCREEN_MAIN);
             return userWithProfilePicture;
         }
         return loggedInUser;
@@ -42,6 +45,7 @@ export const AuthProvider = ({ children }) => {
     const logout = async () => {
         setUser(null);
         await AsyncStorage.removeItem('user');
+        reset(STRINGS.SCREEN_ONBOARDING);
     };
 
     const refreshUser = async (userId) => {
