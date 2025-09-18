@@ -6,10 +6,10 @@ import {
     ScrollView, 
     KeyboardAvoidingView, 
     Platform,
-    SafeAreaView,
     StatusBar,
     Text,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CustomInput, CustomButton, CustomAppbar,CustomOverlay } from '../../components';
 import { screenStyles, commonPatterns, STRINGS, colors } from '../../importing-tokens';
@@ -36,7 +36,7 @@ export default function ForgotPasswordScreen() {
             <StatusBar 
                 barStyle="light-content" 
             />
-            <SafeAreaView style={screenStyles.safeAreaTop} />
+            <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']}/>
             <CustomAppbar
                 title={STRINGS.FORGOT_PASSWORD_TITLE}
                 backIcon={STRINGS.ICON_CHEVRON_BACK}

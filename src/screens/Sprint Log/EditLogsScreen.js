@@ -4,10 +4,10 @@ import {
     KeyboardAvoidingView,
     Platform,
     StatusBar,
-    SafeAreaView,
     ActivityIndicator,
     Text
 } from 'react-native';
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRoute } from '@react-navigation/native';
 import { CustomButton, CustomAppbar, LogForm, CustomOverlay } from '../../components';
 import {
@@ -44,9 +44,9 @@ export default function EditLogsScreen({ navigation }) {
         [STRINGS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
         [STRINGS.FIELD_ENGAGEMENT_PARTICIPATION]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
         [STRINGS.FIELD_ENGAGEMENT_COLLABORATION]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        [STRINGS.FIELD_METRICS_STORY_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        [STRINGS.FIELD_METRICS_STORY_POINT_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        [STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_METRICS_STORY_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE),
+        [STRINGS.FIELD_METRICS_STORY_POINT_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE),
+        [STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE),
     });
 
     const formik = useAuthForm({
@@ -185,7 +185,7 @@ export default function EditLogsScreen({ navigation }) {
     return (
         <View style={commonPatterns.screenContainer}>
             <StatusBar barStyle="light-content" />
-            <SafeAreaView style={screenStyles.safeAreaTop} />
+            <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']}/>
             <KeyboardAvoidingView
                 style={screenStyles.keyboardAvoidingView}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

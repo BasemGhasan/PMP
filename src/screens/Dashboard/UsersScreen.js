@@ -5,10 +5,10 @@ import {
     KeyboardAvoidingView,
     Platform,
     StatusBar,
-    SafeAreaView,
     ActivityIndicator,
     RefreshControl
 } from 'react-native';
+import { SafeAreaView } from "react-native-safe-area-context";
 import CustomInput from '../../components/CustomInput';
 import CustomAppbar from '../../components/CustomAppbar';
 import CustomButton from '../../components/CustomButton';
@@ -47,7 +47,7 @@ export default function UsersScreen({navigation}) {
             <StatusBar
                 barStyle="light-content"
             />
-            <SafeAreaView style={screenStyles.safeAreaTop} />
+            <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']}/>
             <CustomAppbar
                 notificationIcon={STRINGS.ICON_NOTIFICATIONS_OUTLINE}
                 profileIcon={STRINGS.ICON_PERSON_CIRCLE}

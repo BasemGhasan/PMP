@@ -3,9 +3,9 @@ import {
     View,
     KeyboardAvoidingView,
     Platform,
-    StatusBar,
-    SafeAreaView
+    StatusBar
 } from 'react-native';
+import { SafeAreaView } from "react-native-safe-area-context";
 import CustomButton from '../../components/CustomButton';
 import {
     colors,
@@ -29,7 +29,7 @@ export default function LogsScreen() {
             <StatusBar
                 barStyle="light-content"
             />
-            <SafeAreaView style={screenStyles.safeAreaTop} />
+            <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']}/>
             <KeyboardAvoidingView
                 style={screenStyles.keyboardAvoidingView}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

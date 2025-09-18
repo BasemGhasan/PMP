@@ -4,6 +4,8 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { View, ActivityIndicator } from 'react-native';
 
 import { STRINGS } from './src/text/strings';
+import { commonStyles } from './src/styles/commonStyles';
+import { colors } from './src/theme/colors';
 import { useAuth, AuthProvider } from './src/Hooks/useAuth';
 import { UsersProvider } from './src/Hooks/useUsers';
 
@@ -51,8 +53,8 @@ function RootNavigator() {
 
   if (loading) {
     return (
-      <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
-        <ActivityIndicator size="large" color="#0000ff" />
+      <View style={commonStyles.loadingContainer}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -64,12 +66,16 @@ function RootNavigator() {
   );
 }
 
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
 export default function App() {
   return (
-    <AuthProvider>
-      <UsersProvider>
-        <RootNavigator />
-      </UsersProvider>
-    </AuthProvider>
+    <SafeAreaProvider>
+      <AuthProvider>
+        <UsersProvider>
+          <RootNavigator />
+        </UsersProvider>
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }

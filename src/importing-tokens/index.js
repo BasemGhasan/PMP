@@ -4,4 +4,4 @@
 // DESIGN TOKENS ONLY
 export * from './styles';
 export * from './assets';
-export { STRINGS } from '../text/strings';
+export { STRINGS, sprintsPerQuarter } from '../text/strings';

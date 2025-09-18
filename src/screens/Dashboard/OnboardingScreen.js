@@ -4,7 +4,6 @@ import {
     Text,
     Image,
     StatusBar,
-    SafeAreaView,
 } from 'react-native';
 
 import { CustomButton, Header } from '../../components';

@@ -1,11 +1,11 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 import {
     View,
     KeyboardAvoidingView,
     Platform,
-    StatusBar,
-    SafeAreaView
+    StatusBar
 } from 'react-native';
+import { SafeAreaView } from "react-native-safe-area-context";
 import CustomButton from '../../components/CustomButton';
 import LogForm from '../../components/LogForm';
 import CustomOverlay from '../../components/CustomOverlay';
@@ -19,46 +19,24 @@ import {
 import useAuthForm from "../../Hooks/useAuthForm";
 import * as Yup from "yup";
 import { useAuth } from "../../Hooks/useAuth";
-import { getUsersByRole, getUsersInTeam } from "../../firebase/users";
-import { createLog, getLogsInSprint } from "../../firebase/logs";
+import useMemberOptions from "../../Hooks/useMemberOptions"; // Import the new hook
+import { createLog, getLogsInSprint, getLogsByUser } from "../../firebase/logs";
 import { calculateScoreAndPercentage } from "../../functions/logCalculations";
 
 export default function SubmitLogsScreen() {
     const { user } = useAuth();
     const [isOverlayVisible, setOverlayVisible] = useState(false);
-    const [memberOptions, setMemberOptions] = useState([]);
+    const [availableMemberOptions, setAvailableMemberOptions] = useState([]);
+    const [filteredSprintOptions, setFilteredSprintOptions] = useState(STRINGS.SPRINT_OPTIONS);
+    const [submissionCount, setSubmissionCount] = useState(0); // To trigger re-fetch
+    
+    // 1. Get the base list of members from our new hook
+    const allMemberOptions = useMemberOptions({ includeSelf: false });
 
-    const sprint = STRINGS.SPRINT_NUM.split(' ')[1];
     const formattedDate = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).replace(',', '');
 
-    const fetchUsersAndLogs = useCallback(async () => {
-        if (user) {
-            try {
-                let users = [];
-                if (user.role === 'admin') {
-                    users = await getUsersByRole('team member');
-                } else if (user.role === 'manager') {
-                    const teamMembers = await getUsersInTeam(user.team);
-                    users = teamMembers.filter(member => member.id !== user.id);
-                }
-
-                const logs = await getLogsInSprint(sprint);
-                const submittedUserIds = logs.map(log => log[STRINGS.FIELD_TEAM_MEMBER]);
-                const availableUsers = users.filter(u => !submittedUserIds.includes(u.id));
-
-                const options = availableUsers.map(u => ({ label: u.fullName, value: u.id }));
-                setMemberOptions(options);
-            } catch (error) {
-                console.error("Failed to fetch users:", error);
-            }
-        }
-    }, [user, sprint]);
-
-    useEffect(() => {
-        fetchUsersAndLogs();
-    }, [fetchUsersAndLogs]);
-
     const validationSchema = Yup.object().shape({
+        [STRINGS.FIELD_SPRINT_NUM]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
         [STRINGS.FIELD_TEAM_MEMBER]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
         [STRINGS.FIELD_COMPLIANCE_PR_CREATION]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
         [STRINGS.FIELD_COMPLIANCE_PR_NOTIFICATION]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
@@ -68,13 +46,14 @@ export default function SubmitLogsScreen() {
         [STRINGS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
         [STRINGS.FIELD_ENGAGEMENT_PARTICIPATION]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
         [STRINGS.FIELD_ENGAGEMENT_COLLABORATION]: Yup.string().required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        [STRINGS.FIELD_METRICS_STORY_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        [STRINGS.FIELD_METRICS_STORY_POINT_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
-        [STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE).required(STRINGS.FIELD_REQUIRED_MESSAGE),
+        [STRINGS.FIELD_METRICS_STORY_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE),
+        [STRINGS.FIELD_METRICS_STORY_POINT_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE),
+        [STRINGS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]: Yup.number().typeError(STRINGS.METRICS_INPUT_TYPE_ERROR_MESSAGE),
     });
 
     const formik = useAuthForm({
         initialValues: {
+            [STRINGS.FIELD_SPRINT_NUM]: '',
             [STRINGS.FIELD_TEAM_MEMBER]: '',
             [STRINGS.FIELD_COMPLIANCE_PR_CREATION]: '',
             [STRINGS.FIELD_NOTES_PR_CREATION]: '',
@@ -134,7 +113,7 @@ export default function SubmitLogsScreen() {
 
                 const logData = {
                     ...values,
-                    sprint: sprint,
+                    sprint: values[STRINGS.FIELD_SPRINT_NUM],
                     submittedBy: user.id,
                     createdAt: new Date(),
                     complianceScore: section1Score,
@@ -148,9 +127,10 @@ export default function SubmitLogsScreen() {
                 await createLog(logData);
                 setOverlayVisible(true);
                 resetForm();
-                await fetchUsersAndLogs();
+                // Manually trigger the useEffect to re-filter the user list
+                setSubmissionCount(count => count + 1); 
             } catch (error) {
-                console.error("Error submitting log:", error);
+                console.error(STRINGS.SUBMIT_LOG_ERROR, error);
             }
         },
     });
@@ -160,7 +140,6 @@ export default function SubmitLogsScreen() {
             <StatusBar
                 barStyle="light-content"
             />
-            <SafeAreaView style={screenStyles.safeAreaTop} />
             <KeyboardAvoidingView
                 style={screenStyles.keyboardAvoidingView}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -169,7 +148,13 @@ export default function SubmitLogsScreen() {
                     showSprintInfo={true}
                     isEditMode={false}
                     formik={formik}
-                    memberOptions={memberOptions}
+                    allMemberOptions={allMemberOptions}
+                    memberOptions={availableMemberOptions}
+                    setAvailableMemberOptions={setAvailableMemberOptions}
+                    sprintOptions={filteredSprintOptions}
+                    setFilteredSprintOptions={setFilteredSprintOptions}
+                    submissionCount={submissionCount}
+                    user={user}
                     sprintDate={formattedDate}
                 />
                 <View

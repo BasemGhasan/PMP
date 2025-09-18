@@ -61,7 +61,6 @@ export const layout = {
         md: 8,
         lg: 12,
         xl: 16,
-        xxl: "10%",       // Percentage border radius
         lg_pct: "5%",     // 5% border radius for containers
         round: 50,        // Circular
     },

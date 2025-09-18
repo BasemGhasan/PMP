@@ -5,9 +5,9 @@ import {
     KeyboardAvoidingView,
     Platform,
     StatusBar,
-    SafeAreaView,
     Text
 } from 'react-native';
+import { SafeAreaView } from "react-native-safe-area-context";
 // Import components, styles, theme tokens, and patterns from their respective sources
 import { Header, CustomInput, CustomButton, CustomLink, CustomAppbar, CustomOverlay } from '../../components';
 import useAuthForm from '../../Hooks/useAuthForm';
@@ -120,7 +120,7 @@ export default function EditProfileScreen({ navigation }) {
             <StatusBar
                 barStyle="light-content"
             />
-            <SafeAreaView style={screenStyles.safeAreaTop} />
+            <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']}/>
             <CustomAppbar
                 title={STRINGS.MANAGE_PROFILE_TITLE}
                 backIcon={STRINGS.ICON_CHEVRON_BACK}

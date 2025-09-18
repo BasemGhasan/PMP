@@ -7,6 +7,7 @@ import CustomLink from './CustomLink';
 import CustomOverlay from './CustomOverlay';
 import CustomCard from './CustomCard';
 import { calculateScoreAndPercentage } from '../functions/logCalculations';
+import { getLogsInSprint, getLogsByUser } from '../firebase/logs';
 import {
     screenStyles,
     commonPatterns,
@@ -20,11 +21,17 @@ const LogForm = ({
     showSprintInfo = false,
     isEditMode = false,
     formik,
+    allMemberOptions = [],
     memberOptions = [],
+    setAvailableMemberOptions,
+    sprintOptions = STRINGS.SPRINT_OPTIONS,
+    setFilteredSprintOptions,
     sprintDate,
     onDelete,
     readOnly = false,
     hideUserDropdown = false,
+    submissionCount,
+    user,
 }) => {
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
     const [isDeleting, setDeleting] = React.useState(false);
@@ -70,6 +77,52 @@ const LogForm = ({
         );
     }, [section3Values]);
 
+    React.useEffect(() => {
+        if (showSprintInfo) {
+            const sprint = formik.values[STRINGS.FIELD_SPRINT_NUM];
+            const filterSubmittedUsers = async () => {
+                if (allMemberOptions.length > 0 && sprint) {
+                    try {
+                        const logs = await getLogsInSprint(sprint);
+                        const submittedUserIds = logs.map(log => log[STRINGS.FIELD_TEAM_MEMBER]);
+                        const availableUsers = allMemberOptions.filter(u => !submittedUserIds.includes(u.value));
+                        setAvailableMemberOptions(availableUsers);
+                    } catch (error) {
+                        console.error(STRINGS.FILTER_SUBMITTED_USERS_ERROR, error);
+                    }
+                } else if (user && user.role !== 'admin' && user.role !== 'manager') {
+                    setAvailableMemberOptions([]);
+                } else {
+                    setAvailableMemberOptions(allMemberOptions);
+                }
+            };
+
+            filterSubmittedUsers();
+        }
+    }, [allMemberOptions, formik.values[STRINGS.FIELD_SPRINT_NUM], user?.role, submissionCount, showSprintInfo]);
+
+    React.useEffect(() => {
+        if (showSprintInfo) {
+            const teamMember = formik.values[STRINGS.FIELD_TEAM_MEMBER];
+            const filterSprintOptions = async () => {
+                if (teamMember) {
+                    try {
+                        const logs = await getLogsByUser(teamMember);
+                        const submittedSprints = logs.map(log => log.sprint);
+                        const availableSprints = STRINGS.SPRINT_OPTIONS.filter(sprint => !submittedSprints.includes(sprint.value));
+                        setFilteredSprintOptions(availableSprints);
+                    } catch (error) {
+                        console.error("Error filtering sprint options: ", error);
+                    }
+                } else {
+                    setFilteredSprintOptions(STRINGS.SPRINT_OPTIONS);
+                }
+            };
+
+            filterSprintOptions();
+        }
+    }, [formik.values[STRINGS.FIELD_TEAM_MEMBER], showSprintInfo]);
+
     return (
         <ScrollView
             contentContainerStyle={screenStyles.editProfileScrollContainer}
@@ -77,19 +130,33 @@ const LogForm = ({
             keyboardShouldPersistTaps="handled"
         >
             {showSprintInfo && (
-                <View style={[commonStyles.flexRowSpaceBetween, commonStyles.card, screenStyles.logsSprintInfo]}>
-                    <Header
-                        style={commonPatterns.transparentSection}
-                        title={STRINGS.CURRENT_SPRINT_LABEL}
-                        titleStyle={commonStyles.labelStyle}
-                        subtitle={STRINGS.SPRINT_NUM}
+                <>
+                    <View style={[commonStyles.flexRowSpaceBetween, commonStyles.card, screenStyles.logsSprintInfo]}>
+                        <Header
+                            style={commonPatterns.transparentSection}
+                            title={STRINGS.CURRENT_SPRINT_LABEL}
+                            titleStyle={commonStyles.labelStyle}
+                            subtitle={formik.values[STRINGS.FIELD_SPRINT_NUM] || ''}
+                        />
+                        <Header
+                            style={commonPatterns.transparentSection}
+                            title={sprintDate}
+                            titleStyle={commonStyles.labelStyle}
+                        />
+                    </View>
+                    <CustomDropdown
+                        label="Select Sprint"
+                        value={formik.values[STRINGS.FIELD_SPRINT_NUM]}
+                        onSelect={value => formik.setFieldValue(STRINGS.FIELD_SPRINT_NUM, value)}
+                        options={sprintOptions}
+                        placeholder="Select Sprint"
+                        style={screenStyles.logsDropdowns}
+                        error={formik.errors[STRINGS.FIELD_SPRINT_NUM]}
+                        touched={formik.touched[STRINGS.FIELD_SPRINT_NUM]}
+                        isRequired
+                        disabled={readOnly}
                     />
-                    <Header
-                        style={commonPatterns.transparentSection}
-                        title={sprintDate}
-                        titleStyle={commonStyles.labelStyle}
-                    />
-                </View>
+                </>
             )}
             {!hideUserDropdown && (
                 <CustomDropdown

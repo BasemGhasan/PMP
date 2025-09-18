@@ -2,6 +2,24 @@
 // This makes text editing and future internationalization easy
 //Just adding a comment to check git
 //checking commit from personal laptop
+
+export const sprintsPerQuarter = 6;
+
+const generateSprintOptions = () => {
+    const currentYear = new Date().getFullYear().toString().slice(-2);
+    const quarters = [1, 2, 3, 4];
+    const options = [];
+
+    quarters.forEach(q => {
+        for (let i = 1; i <= sprintsPerQuarter; i++) {
+            const sprintName = `${currentYear}Q${q}.${i}`;
+            options.push({ label: sprintName, value: sprintName });
+        }
+    });
+
+    return options;
+};
+
 export const STRINGS = {
     // App Branding
     APP_NAME: "Smart PMP",
@@ -103,7 +121,6 @@ export const STRINGS = {
     SPRINT_CARD_SUBTITLE: "Submitted on %s",
     LOADING_SPRINT_DETAILS: "Loading sprint details...",
     // Logs Sprint Dummy Data
-    SPRINT_NUM: "Sprint 22",
     SPRINT_DATE: "Sep 2 2025",
     TEAM_MEMBER_TITLE: "Team Member",
     EDIT_TEAM_MEMBER_TITLE: "Which member’s sprint to edit?",
@@ -185,10 +202,11 @@ export const STRINGS = {
     MEMBER_DROPDOWN_TITLE: "Select Member to Visualize",
     TEAM_DROPDOWN_TITLE: "Select Team to Visualize",
     AVG_STATUS: "Average",
+    AI_INSIGHT: "Insight:",
     PREFORMANCE_STATUS: "Top Performer",
     ENGAGEMENT_CHART: "Overall Engagement",
     QUALITY_CHART: "Overall Quality",
-    COMPLAINCE_CHART: "Overall Compliance",
+    COMPLIANCE_CHART: "Overall Compliance",
 
     // Dropdown Options
     USER_OPTIONS: [
@@ -222,8 +240,10 @@ export const STRINGS = {
         { label: "Low Engagement", value: "low-engagement" },
         { label: "Minimal Engagement", value: "minimal-engagement" },
     ],
+    SPRINT_OPTIONS: generateSprintOptions(),
 
     // Icons
+    ICON_REFRESH: "refresh",
     ICON_EYE: 'eye',
     ICON_EYE_OFF: 'eye-off',
     ICON_CHEVRON_BACK: 'chevron-back-outline',
@@ -257,6 +277,16 @@ export const STRINGS = {
     // Log Form Validation
     DUPLICATE_LOG_ERROR_MESSAGE: 'A log for this team member has already been submitted for the current sprint.',
 
+    // Error Messages
+    FETCH_USERS_ERROR: "Failed to fetch users: ",
+    FETCH_MEMBER_OPTIONS_ERROR: "Failed to fetch member options: ",
+    FILTER_SUBMITTED_USERS_ERROR: "Failed to filter submitted users: ",
+    SUBMIT_LOG_ERROR: "Error submitting log: ",
+    NO_DATA_AVAILABLE: "No Data Available",
+
+    // Log Messages
+    FETCHING_CHART_DATA_LOG: "Fetching chart data for: ",
+
     // Form Field Names
     FIELD_EMAIL: 'email',
     FIELD_PASSWORD: 'password',
@@ -274,6 +304,7 @@ export const STRINGS = {
     ADMIN_ROLE_LABEL: '(Admin)',
 
     // Log Form Field Names
+    FIELD_SPRINT_NUM: 'sprintNum',
     FIELD_TEAM_MEMBER: 'teamMember',
     FIELD_COMPLIANCE_PR_CREATION: 'compliance_prCreation',
     FIELD_NOTES_PR_CREATION: 'notes_prCreation',

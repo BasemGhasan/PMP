@@ -6,6 +6,7 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import CustomCard from '../../components/CustomCard';
+import SafeScreen from '../../components/SafeScreen';
 import { getAllLogs } from '../../firebase/logs';
 import { getUsersInTeam } from '../../firebase/users';
 import { useAuth } from '../../Hooks/useAuth';
@@ -14,7 +15,6 @@ import {
     screenStyles,
     STRINGS,
     commonStyles,
-    commonPatterns,
 } from '../../importing-tokens';
 
 export default function LogsHistoryScreen() {
@@ -86,7 +86,7 @@ export default function LogsHistoryScreen() {
     }
 
     return (
-        <View style={commonPatterns.screenContainer}>
+
             <FlatList
                 data={sprints}
                 keyExtractor={(item) => item.sprintNumber.toString()}
@@ -101,6 +101,5 @@ export default function LogsHistoryScreen() {
                 )}
                 contentContainerStyle={screenStyles.LogsHistoryContainer}
             />
-        </View>
     );
 }

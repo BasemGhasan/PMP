@@ -17,7 +17,7 @@ const commonPatterns = {
 
     standardButton: {
         width: layout.width.form,
-        borderRadius: layout.borderRadius.xxl,
+        borderRadius: layout.borderRadius.round,
         shadowRadius: shadows.radius.md,
         paddingVertical: spacing.lg_pct,
         paddingHorizontal: spacing.lg_pct,
@@ -347,6 +347,11 @@ export const screenStyles = StyleSheet.create({
         width: layout.width.miniCard,
         height: layout.icon.profile,
     },
+    insightCard: {
+        width: layout.width.full,
+        minHeight: layout.icon.profile, // Use minHeight to allow the card to grow
+        justifyContent: 'center', // Center content vertically when it's small
+    },
     LogsHistoryContainer: {
         height: layout.height.list,
     },
@@ -372,22 +377,19 @@ export const screenStyles = StyleSheet.create({
         shadowOpacity: shadows.opacity.medium,
         shadowRadius: shadows.radius.md,
     },
-    placeholdingChart: {
-        width: layout.width.lg,
-        height: layout.height.chart,
-        marginTop: spacing.sm,
-    },
     placeholdingChartContainer: {
+        minWidth: layout.width.xl,
+        height: layout.height.chart,
         backgroundColor: colors.white,
         borderRadius: borders.radius.md,
-        marginVertical: spacing.sm,
         shadowColor: colors.black,
         shadowOffset: shadows.offset.md,
         shadowOpacity: shadows.opacity.light,
         shadowRadius: shadows.radius.sm,
-        marginBottom: spacing.xxl,
+        marginVertical: spacing.lg,
         alignItems: 'center',
         justifyContent: 'center',
+        alignSelf: 'center',
     },
     chartContainer: {
         marginHorizontal: spacing.lg_pct,

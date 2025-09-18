@@ -10,11 +10,15 @@ import {
 
 // Shared style patterns used across multiple components and screens
 export const commonStyles = StyleSheet.create({
+    safeScreen: {
+        flex: 1,
+        backgroundColor: colors.background,
+    },
     // BUTTON PATTERNS
     formButton: {
         width: layout.width.form,
         padding: spacing.lg_pct,
-        borderRadius: layout.borderRadius.xxl,
+        borderRadius: layout.borderRadius.lg,
         shadowRadius: shadows.radius.sm,
         alignItems: 'center',
         justifyContent: 'center',

@@ -4,9 +4,9 @@ import {
     ScrollView,
     KeyboardAvoidingView,
     Platform,
-    StatusBar,
-    SafeAreaView
+    StatusBar
 } from 'react-native';
+import { SafeAreaView } from "react-native-safe-area-context";
 import { CustomInput, CustomAppbar, CustomDropdown, CustomButton, CustomOverlay, CustomLink } from '../../components';
 import {
     colors,
@@ -104,7 +104,7 @@ export default function EditUserScreen({navigation}) {
             <StatusBar
                 barStyle="light-content"
             />
-            <SafeAreaView style={screenStyles.safeAreaTop} />
+            <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']}/>
             <CustomAppbar
                 title={STRINGS.EDIT_USER_TITLE}
                 backIcon={STRINGS.ICON_CHEVRON_BACK}

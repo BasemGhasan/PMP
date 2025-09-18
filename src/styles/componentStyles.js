@@ -299,4 +299,10 @@ export const componentStyles = StyleSheet.create({
         fontWeight: typography.weight.medium,
         textAlign: 'center',
     },
+
+    warningText: {
+        color: colors.gray[500],
+        fontStyle: 'italic',
+        marginTop: 10,
+    },
 });
