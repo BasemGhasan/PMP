@@ -1,175 +1,151 @@
-# PMP Project
+## Application Architecture
 
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`expo-cli`](https://docs.expo.dev/).
+This application follows a component-based architecture with clear separation of concerns between UI Components, State Management, and Business Logic. This modular approach ensures scalability and maintainability.
 
-# Getting Started
+## Technology Stack
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+**Core Framework:** React Native 0.81.4 with Expo 54.0.6 and React 19.1.0
 
-## Environment Variables
+**Key Dependencies:**
+- **Navigation:** React Navigation v7 (Stack + Bottom Tabs)
+- **State Management:** React Context API with custom hooks
+- **Forms:** Formik + Yup validation
+- **Backend:** Firebase 12.2.1 (Firestore, Auth, Storage)
+- **AI Integration:** Google Gemini API for performance insights
+- **Visualization:** React Native Chart Kit
+- **Local Storage:** AsyncStorage for session persistence
 
-This project uses environment variables to handle sensitive information like API keys. To run the application locally, you will need to create a `.env` file in the root of the project.
+### State Management Architecture
 
-1.  Create a new file named `.env` in the project root.
-2.  Copy the contents of the `.env.example` file into your new `.env` file.
-3.  Replace the placeholder values in the `.env` file with your actual API keys.
+The application uses a hybrid state management model to efficiently handle different types of data.
 
-The `.env` file is included in `.gitignore` and should never be committed to the repository.
+## Component Architecture
 
-## Step 1: Install Dependencies
+### Design System Hierarchy
 
-First, you will need to install the project dependencies.
+**Atomic Components** - Basic UI building blocks:
+- `CustomInput`, `CustomButton`, `CustomDropdown` - Form elements with consistent styling
+- `CustomCard`, `CustomLink` - Content containers and navigation elements
 
-```sh
-# Using npm
-npm install
+**Molecular Components** - Combined functionality:
+- `CustomAppbar` - Navigation header with context-aware actions
+- `CustomOverlay` - Modal system for confirmations and forms
+- `Header` - Semantic headings with subtitle support
 
-# OR using Yarn
-yarn install
+**Organism Components** - Complex business features:
+- `LogForm` - Complete sprint evaluation with automated scoring
+- `ChartsForm` - Data visualization with AI-powered insights
+- `BottomNavi` - Main navigation with role-based access
+
+### Communication Patterns
+- **Data Flow:** Props down from parent to child components
+- **Event Flow:** Callbacks up from child to parent components  
+- **Global State:** Context API provides shared data (authentication, user lists)
+- **Form State:** Formik manages complex form validation and submission
+
+### State Management Architecture
+
+The application uses a hybrid state management approach:
+
+**Global State (React Context):**
+- **AuthProvider** - User authentication, profile data, and session management
+- **UsersProvider** - Cached list of all system users for dropdowns and filtering
+
+**Local State (useState):**
+- Component-specific UI state (modals, loading indicators, form inputs)
+- Temporary data that doesn't need to persist or be shared
+
+**Form State (Formik & Yup):**
+- Complex form validation with real-time error handling
+- Multi-step forms with field dependencies and conditional validation
+
+**Caching Strategy:**
+- AsyncStorage for session persistence and AI insight caching
+- Context providers for frequently accessed data
+- Component memoization for expensive calculations
+
+## Data Architecture
+
+### Service Layer Organization
+
+**Firebase Abstraction (`src/firebase/`):**
+- `users.js` - User CRUD operations with role validation
+- `logs.js` - Sprint log management with automated scoring
+
+**Business Logic (`src/functions/`):**
+- `auth.js` - Authentication utilities and session management  
+- `logCalculations.js` - Performance scoring algorithms
+
+**External Services (`src/services/`):**
+- `NavigationService.js` - Programmatic navigation from non-UI contexts
+- `gemini.js` - AI service integration with error handling and caching
+
+### Data Flow Pattern
+```
+User Action → Component Handler → Validation → Service Layer → Firebase → State Update → UI Refresh
 ```
 
-## Step 2: Start Metro
+### Navigation Architecture
 
-Next, you will need to run **Metro**, the JavaScript build tool for React Native.
+Navigation is managed by React Navigation with authentication-based routing:
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+**Stack Structure:**
+- **AuthStack** - Onboarding, Login, and Forgot Password screens
+- **MainStack** - Authenticated user experience with nested tab navigation
+- **BottomNavi** - Primary tab navigation (Users, Charts, Logs)
 
-```sh
-# Using npm
-npm start
+**Navigation Guard:** The app automatically routes users between auth and main stacks based on authentication state managed by the `useAuth` hook.
 
-# OR using Yarn
-yarn start
-```
+**Programmatic Navigation:** `NavigationService` enables navigation from non-UI contexts, particularly for authentication flow transitions and stack resets.
 
-## Step 3: Build and run your app
+This component navigation diagram shows the relationship between navigators and key screens:
+<img src="assets/High-Level%20Navigation%20Architecture.png" alt="UI Snapshots" width="700">
 
-With Metro running, you can run your app on Android, iOS, or web.
+## Security & Performance
 
-### Android
+### Security Architecture
+**Authentication Flow:** Firebase Auth → Profile Fetch → Session Storage → Navigation Reset
+**Authorization:** Role-based data filtering at both component and service levels
+**Data Validation:** Multi-layer validation (client Yup schemas, business logic, Firebase rules)
 
-```sh
-# Using npm
-npm run android
+### Performance Optimizations
+**Caching Strategy:**
+- AsyncStorage: User sessions and AI insights (persistent)
+- React Context: User lists and auth state (session-scoped)
+- Component state: UI state and form data (component-scoped)
 
-# OR using Yarn
-yarn android
-```
+**Optimization Techniques:**
+- Strategic data pre-fetching before navigation
+- Hash-based caching for AI insights
+- Dynamic user filtering to reduce dropdown sizes
+- Image optimization pipeline for profile pictures
 
-### iOS
+## Advanced Patterns
 
-```sh
-# Using npm
-npm run ios
+### Custom Hooks for Reusability
+- **`useProfilePictureManager`** - Encapsulates image upload/deletion with callback pattern for decoupled success handling
+- **`useMemberOptions`** - Provides role-based user filtering with automatic permission checks
+- **`useAuth`** - Manages authentication state with session persistence
+- **`useUsers`** - Caches user lists to avoid repeated API calls
 
-# OR using Yarn
-yarn ios
-```
-
-### Web
-
-```sh
-# Using npm
-npm run web
-
-# OR using Yarn
-yarn web
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your web browser.
-
-# UI Style Guide
-This guide defines the visual and functional reference for the application, ensuring a consistent look and feel across all screens.
-
-## Color Palette
-- **Primary**: `#1E3A5F` (For headers, navbars, and key accents)
-- **Secondary**: `#2C5E99` (Buttons, highlights, and bottom navigation bars)
-- **Background**: `#DCE6F2` (Page background)
-- **Surface**: `#F4F6F8` (Cards, containers)
-- **Text**: `#000000` (Dark), `#FFFFFF` (Light), `#6C757D` (Secondary)
-- **Semantic**:
-    - **Success**: `#28A745`
-    - **Warning**: `#FFC107`
-    - **Error**: `#DC3545`
-    - **Info**: `#17A2B8`
-
-## Typography
-- **Font Sizes (in px)**:
-    - `sm`: 14
-    - `base`: 16
-    - `lg`: 18
-    - `xl`: 26
-    - `xxl`: 32
-    - `xxxl`: 40
-- **Font Weights**:
-    - `light`: '300'
-    - `normal`: '400'
-    - `medium`: '500'
-    - `semibold`: '600'
-    - `bold`: '700'
-    - `heavy`: '800'
-
-## Spacing
-This project uses a T-shirt sizing system for spacing (all values in pixels):
-- `none`: 0
-- `xxs`: 4
-- `xs`: 5
-- `sm`: 8
-- `md`: 10
-- `lg`: 12
-- `xl`: 15
-- `xxl`: 20
-- `xxxl`: 35
-- `large`: 40
-- `xxxxl`: 50
-
-## Iconography
-The project uses icons from a library, likely **Ionicons**. The following icons are used:
-- `eye`
-- `eye-off`
-- `chevron-back-outline`
-- `person-circle-outline`
-- `trash-outline`
-- `log-out-outline`
-- `notifications-outline`
-- `person-circle`
-- `add`
-- `chevron-forward`
-- `people`
-- `people-outline`
-- `bar-chart`
-- `bar-chart-outline`
-- `list`
-- `list-outline`
-- `chevron-down-outline`
-- `chevron-up-outline`
-- `close`
-
-## Architecture Setup
-- **Frontend (UI)**: React Native (Expo)
-- **Backend**: Firebase APIs
-- **Database**: Firebase
-- **Authentication**: Firebase
-- **Local Storage**: AsyncStorage
-- **AI Integration**: Gemini API
-- **Navigation**: React Navigation
-- **Form Handling**: Formik & Yup
-- **Charting**: react-native-chart-kit
+### Service Integration
+- **AI Integration:** Google Gemini API with fallback handling and caching
+- **Navigation Service:** Programmatic navigation for authentication flows
+- **Error Handling:** Comprehensive try-catch patterns with user-friendly messaging
 
 ## Folder Structure
 
-- `App.js`            # Entry point of the application
-
-- `/assets`
-  # Store Images, logos, and placeholders
-
+- `App.js`              # Entry point with navigation and provider setup
+- `/assets`             # Images, logos, and static resources
 - `/src`
-  - `/components`     # Reusable UI Components (Buttons, Inputs, Cards, etc.)
-  - `/firebase`       # Firebase service integrations (e.g., `logs.js`, `users.js`)
-  - `/functions`      # Business logic and utility functions (e.g., `auth.js`)
-  - `/hooks`          # Custom React Hooks (e.g., `useAuth.js`)
-  - `/importing-tokens` # Style and asset imports
-  - `/screens`        # Application screens, organized by feature
-  - `/styles`         # Global and shared styles
-  - `/text`           # String constants (`strings.js`)
-  - `/theme`          # Application theme settings (`colors.js`, `sizing.js`)
+  - `/components`       # Reusable UI components (atomic to organism level)
+  - `/firebase`         # Data layer - Firebase service integrations
+  - `/functions`        # Business logic and utility functions
+  - `/Hooks`            # Custom React hooks for state management
+  - `/importing-tokens` # Centralized style and asset imports
+  - `/screens`          # Application screens organized by feature
+  - `/services`         # Shared services (navigation, AI integration)
+  - `/styles`           # Design system and global styles
+  - `/text`             # String constants and localization
+  - `/theme`            # Color schemes and sizing tokens
+  - `/utils`            # General utility functions

@@ -202,7 +202,7 @@ export default function ChartsScreen({
                 });
 
                 setEngagementData({
-                    labels: latestSprints,
+                    labels: chartLabels,
                     datasets: [{ data: formattedSprintData.map(s => s.engagement_score) }],
                 });
 
