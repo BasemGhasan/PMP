@@ -100,11 +100,13 @@ export default function EditProfileScreen({ navigation }) {
                 }
             }
 
+            let isNewPassword = false;
             if (currentPassword && newPassword) {
                 try {
                     const isValid = await reauthenticate(user.id, currentPassword);
                     if (isValid) {
                         updatedData.password = newPassword;
+                        isNewPassword = true;
                     } else {
                         formik.setFieldError(STRINGS.FIELD_CURRENT_PASSWORD, STRINGS.INVALID_PASSWORD_MESSAGE);
                         setFormLoading(false);
@@ -118,7 +120,7 @@ export default function EditProfileScreen({ navigation }) {
             }
 
             try {
-                await updateUser(user.id, updatedData);
+                await updateUser(user.id, updatedData, isNewPassword);
                 await refreshUser(user.id);
                 setSuccessOverlayVisible(true);
             } catch (error) {

@@ -172,7 +172,8 @@ export const screenStyles = StyleSheet.create({
     },
 
     forgotPasswordButton: {
-        marginTop: spacing.xl_pct,
+        marginTop: spacing.xxxl_pct,
+        alignSelf: 'center',
         ...commonPatterns.standardButton,
     },
 
@@ -422,5 +423,11 @@ export const screenStyles = StyleSheet.create({
 
     darkButtonText: {
         color: colors.darkText,
+    },
+
+    resetCodeTitle: {
+        textAlign: 'center',
+        margin: spacing.xxl,
+        paddingBottom: spacing.none,
     },
 });

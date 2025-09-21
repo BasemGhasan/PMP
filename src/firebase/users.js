@@ -67,16 +67,23 @@ export const createUser = async (userData) => {
     return { id: newUserRef.id, ...userWithoutPassword };
 };
 
-export const updateUser = async (userId, data) => {
+export const updateUser = async (userId, data, isNewPassword = false) => {
     const updateData = { ...data };
 
-    // If a new password is provided, hash it.
-    if (updateData.password && updateData.password.length > 0) {
-        const salt = await bcrypt.genSalt(10);
-        updateData.password = await bcrypt.hash(updateData.password, salt);
+    if (updateData.password) {
+        // If a new password is provided and needs hashing
+        if (isNewPassword) {
+            const salt = await bcrypt.genSalt(10);
+            updateData.password = await bcrypt.hash(updateData.password, salt);
+        }
+        // If isNewPassword is false, we assume the password is pre-hashed and use it as is.
     } else {
-        // Otherwise, remove the password field from the update data to avoid overwriting it.
+        // If no password is in the data, ensure it's not part of the update.
         delete updateData.password;
+    }
+
+    if (data.passwordReset === null) {
+        updateData.passwordReset = null;
     }
 
     const userDocRef = doc(db, "users", userId);
@@ -107,6 +114,32 @@ export const isEmailInUse = async (email, userId = null) => {
     }
 
     return true;
+};
+
+export const getUserByEmail = async (email) => {
+    const usersCollection = collection(db, "users");
+    const q = query(usersCollection, where("email", "==", email));
+    const querySnapshot = await getDocs(q);
+
+    if (querySnapshot.empty) {
+        return null;
+    }
+
+    const userDoc = querySnapshot.docs[0];
+    return { id: userDoc.id, ...userDoc.data() };
+}
+
+export const setUserPasswordResetCode = async (userId, code) => {
+    const userDocRef = doc(db, "users", userId);
+    const expires = new Date();
+    expires.setMinutes(expires.getMinutes() + 10); // Code expires in 10 minutes
+
+    await updateDoc(userDocRef, {
+        passwordReset: {
+            code,
+            expires: expires.getTime(),
+        }
+    });
 };
 
 export const getUsersByRole = async (role) => {
