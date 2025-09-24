@@ -15,10 +15,10 @@ import axios from 'axios';
 import { MAILJET_API_KEY, MAILJET_API_SECRET } from '@env';
 
 import { CustomInput, CustomButton, CustomAppbar, CustomOverlay } from '../../components';
-import { screenStyles, commonPatterns, STRINGS } from '../../importing-tokens';
-import { forgotPasswordImage } from '../../importing-tokens/assets';
-import useAuthForm from '../../Hooks/useAuthForm';
-import { getUserByEmail, setUserPasswordResetCode, updateUser } from '../../firebase/users';
+import { screenStyles, commonPatterns, STRINGS } from '../../design/tokens';
+import { forgotPasswordImage } from '../../design/tokens/assets';
+import useAuthForm from '../../hooks/useAuthForm';
+import { getUserByEmail, setUserPasswordResetCode, updateUser } from '../../services/usersService';
 
 export default function ForgotPasswordScreen({ navigation }) {
     const [step, setStep] = React.useState(1); // 1: Enter email, 2: Enter code and new password

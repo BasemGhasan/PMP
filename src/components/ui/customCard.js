@@ -7,7 +7,7 @@ import {
     componentStyles,
     opacity,
     STRINGS
-} from '../importing-tokens';
+} from '../../design/tokens';
 
 // This is a reusable card component
 const CustomCard = ({

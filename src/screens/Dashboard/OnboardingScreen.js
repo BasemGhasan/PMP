@@ -7,8 +7,8 @@ import {
 } from 'react-native';
 
 import { CustomButton, Header } from '../../components';
-import { screenStyles, commonPatterns, STRINGS } from '../../importing-tokens';
-import { logoPlaceholder, onboardingImage } from '../../importing-tokens/assets';
+import { screenStyles, commonPatterns, STRINGS } from '../../design/tokens';
+import { logoPlaceholder, onboardingImage } from '../../design/tokens/assets';
 
 export default function OnboardingScreen({ navigation }) {
     return (

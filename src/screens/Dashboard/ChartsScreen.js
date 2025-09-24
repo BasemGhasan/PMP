@@ -5,15 +5,16 @@ import {
     StatusBar
 } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
-import CustomAppbar from '../../components/customAppbar';
-import CustomDropdown from '../../components/customDropdown';
-import CustomButton from '../../components/customButton';
-import ChartsForm from "../../components/chartsForm";
-import { getLogsByUser, getLogsByUsers } from "../../firebase/logs";
-import { getUsersInTeam } from "../../firebase/users";
+import CustomAppbar from "../../components/ui/customAppbar";
+import CustomDropdown from "../../components/ui/customDropdown";
+import CustomButton from "../../components/ui/customButton";
+import ChartsForm from "../../components/forms/chartsForm";
+import { getLogsByUser, getLogsByUsers } from "../../services/logsService";
+import { getUsersInTeam } from "../../services/usersService";
 import geminiApiClient from '../../api/gemini';
 import hash from 'object-hash';
 import { getCachedInsight, setCachedInsight } from '../../utils/cache';
+import { useAuth } from "../../contexts/useAuth";
 import {
     colors,
     screenStyles,
@@ -21,14 +22,12 @@ import {
     STRINGS,
     commonStyles,
     sprintsPerQuarter,
-} from '../../importing-tokens';
+} from '../../design/tokens';
 
 const initialChartData = {
     labels: [],
     datasets: [{ data: [] }],
 };
-
-import { useAuth } from "../../hooks/useAuth";
 
 export default function ChartsScreen({
     formik,

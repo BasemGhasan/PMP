@@ -1,13 +1,13 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
-import CustomInput from './customInput';
-import CustomDropdown from './customDropdown';
-import Header from './header';
-import CustomLink from './customLink';
-import CustomOverlay from './customOverlay';
-import CustomCard from './customCard';
-import { calculateScoreAndPercentage } from '../functions/logCalculations';
-import { getLogsInSprint, getLogsByUser } from '../firebase/logs';
+import CustomInput from '../ui/customInput';
+import CustomDropdown from '../ui/customDropdown';
+import Header from '../ui/header';
+import CustomLink from '../ui/customLink';
+import CustomOverlay from '../ui/customOverlay';
+import CustomCard from '../ui/customCard';
+import { calculateScoreAndPercentage } from '../../services/logCalculationsService';
+import { getLogsInSprint, getLogsByUser } from '../../services/logsService';
 import {
     screenStyles,
     commonPatterns,
@@ -15,7 +15,7 @@ import {
     commonStyles,
     layout,
     colors
-} from '../importing-tokens';
+} from '../../design/tokens';
 
 const LogForm = ({
     showSprintInfo = false,

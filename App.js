@@ -3,21 +3,21 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { View, ActivityIndicator } from 'react-native';
 
-import { STRINGS } from './src/text/strings';
-import { commonStyles } from './src/styles/commonStyles';
-import { colors } from './src/theme/colors';
-import { useAuth, AuthProvider } from './src/Hooks/useAuth';
-import { UsersProvider } from './src/Hooks/useUsers';
-import { navigationRef } from './src/services/NavigationService';
+import { STRINGS } from './src/utils/strings';
+import { commonStyles } from './src/design/styles/commonStyles';
+import { colors } from './src/design/theme/colors';
+import { useAuth, AuthProvider } from './src/contexts/useAuth';
+import { UsersProvider } from './src/contexts/useUsers';
+import { navigationRef } from './src/services/navigationService';
 
-import LoginScreen from './src/screens/Authentication/LoginScreen';
-import ForgotPasswordScreen from './src/screens/Authentication/ForgotPasswordScreen';
-import OnboardingScreen from './src/screens/Dashboard/OnboardingScreen';
-import BottomNavi from './src/components/BottomNavi';
-import EditProfileScreen from './src/screens/User Management/EditProfileScreen';
-import CreateUserScreen from './src/screens/User Management/CreateUserScreen';
-import EditUserScreen from './src/screens/User Management/EditUserScreen';
-import EditLogsScreen from './src/screens/Sprint Log/EditLogsScreen';
+import LoginScreen from './src/screens/authentication/loginScreen';
+import ForgotPasswordScreen from './src/screens/authentication/forgotPasswordScreen';
+import OnboardingScreen from './src/screens/dashboard/onBoardingScreen';
+import BottomNavi from './src/components/navigation/bottomNavi';
+import EditProfileScreen from './src/screens/user management/editProfileScreen';
+import CreateUserScreen from './src/screens/user management/createUserScreen';
+import EditUserScreen from './src/screens/user management/editUserScreen';
+import EditLogsScreen from './src/screens/sprint log/editLogsScreen';
 
 const Stack = createStackNavigator();
 

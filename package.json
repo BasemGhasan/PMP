@@ -19,7 +19,7 @@
     "and": "^0.0.3",
     "axios": "^1.12.2",
     "bcryptjs": "^3.0.2",
-    "expo": "^54.0.6",
+    "expo": "~54.0.10",
     "expo-image-manipulator": "~14.0.7",
     "expo-image-picker": "^17.0.8",
     "expo-notifications": "^0.32.11",

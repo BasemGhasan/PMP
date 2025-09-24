@@ -7,5 +7,5 @@ export { componentStyles } from '../styles/componentStyles';
 export { screenStyles, commonPatterns } from '../styles/screenStyles';
 
 // THEME TOKENS
-export { colors, primaryColors, backgroundColors, textColors } from '../design/theme/colors';
-export { spacing, layout, typography, borders, shadows, opacity } from '../design/theme/sizing';
+export { colors, primaryColors, backgroundColors, textColors } from '../theme/colors';
+export { spacing, layout, typography, borders, shadows, opacity } from '../theme/sizing';

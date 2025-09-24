@@ -10,7 +10,7 @@ import {
     STRINGS,
     opacity,
     layout
-} from '../../tokens';
+} from '../../design/tokens';
 
 export default function CustomOverlay({ 
     visible = false,

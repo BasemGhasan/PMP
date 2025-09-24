@@ -9,11 +9,11 @@ import {
     RefreshControl
 } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
-import CustomInput from '../../components/customInput';
-import CustomAppbar from '../../components/customAppbar';
-import CustomButton from '../../components/customButton';
-import CustomCard from '../../components/customCard';
-import Header from '../../components/header';
+import CustomInput from '../../components/ui/customInput';
+import CustomAppbar from '../../components/ui/customAppbar';
+import CustomButton from '../../components/ui/customButton';
+import CustomCard from '../../components/ui/customCard';
+import Header from '../../components/ui/header';
 import {
     colors,
     screenStyles,
@@ -21,7 +21,7 @@ import {
     STRINGS,
     commonStyles,
     layout
-} from '../../tokens';
+} from '../../design/tokens';
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../contexts/useAuth";
 import { useUsers } from "../../contexts/useUsers";

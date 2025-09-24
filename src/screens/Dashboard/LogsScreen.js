@@ -6,14 +6,14 @@ import {
     StatusBar
 } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
-import CustomButton from '../../components/customButton';
+import CustomButton from '../../components/ui/customButton';
 import {
     colors,
     screenStyles,
     commonPatterns,
     STRINGS,
     commonStyles,
-} from '../../tokens';
+} from '../../design/tokens';
 import SubmitLogsScreen from "../sprint log/submitLogsScreen";
 import LogsHistoryScreen from "../sprint log/logsHistoryScreen";
 import { useAuth } from "../../contexts/useAuth";

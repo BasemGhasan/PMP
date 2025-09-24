@@ -4,7 +4,7 @@ import {
   colors, 
   commonStyles, 
   componentStyles 
-} from '../importing-tokens';
+} from '../../design/tokens';
 
 // Reusable button with optional icon
 const CustomButton = ({ 

@@ -6,8 +6,8 @@ import {
     StatusBar
 } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
-import CustomButton from '../../components/customButton';
-import LogForm from '../../components/logForm';
+import CustomButton from '../../components/ui/customButton';
+import LogForm from '../../components/forms/logForm';
 import CustomOverlay from '../../components/ui/customOverlay';
 import {
     colors,
@@ -15,7 +15,7 @@ import {
     commonPatterns,
     STRINGS,
     commonStyles,
-} from '../../tokens';
+} from '../../design/tokens';
 import useAuthForm from "../../hooks/useAuthForm";
 import * as Yup from "yup";
 import { useAuth } from "../../contexts/useAuth";

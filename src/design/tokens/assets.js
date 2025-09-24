@@ -2,6 +2,6 @@
 // This eliminates scattered require() calls and makes asset management easier
 
 // Export individual assets for direct importing
-export const logoPlaceholder = require('../../assets/PMP Logo.png');
-export const onboardingImage = require('../../assets/Onboarding-img.png');
-export const forgotPasswordImage = require('../../assets/ForgotPassword-img.png');
+export const logoPlaceholder = require('../../../assets/PMP Logo.png');
+export const onboardingImage = require('../../../assets/onBoarding-img.png');
+export const forgotPasswordImage = require('../../../assets/forgotPassword-img.png');

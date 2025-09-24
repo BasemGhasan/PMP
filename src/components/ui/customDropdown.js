@@ -13,7 +13,7 @@ import {
     commonStyles, 
     componentStyles,
     STRINGS
-} from '../importing-tokens';
+} from '../../design/tokens';
 
 import { Text as RNText } from 'react-native';
 

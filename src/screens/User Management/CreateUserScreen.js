@@ -14,13 +14,13 @@ import {
     commonPatterns,
     STRINGS,
     commonStyles
-} from '../../importing-tokens';
-import useAuthForm from "../../Hooks/useAuthForm";
+} from '../../design/tokens';
+import useAuthForm from "../../hooks/useAuthForm";
 import * as Yup from "yup";
-import { createUser } from "../../firebase/users";
+import { createUser } from "../../services/usersService";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
-import { useUsers } from "../../Hooks/useUsers";
+import { useUsers } from "../../contexts/useUsers";
 
 export default function CreateUserScreen({navigation}) {
     const { refreshUsers, users } = useUsers();

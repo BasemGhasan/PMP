@@ -18,15 +18,15 @@ import {
     STRINGS,
     commonStyles,
     layout
-} from '../../importing-tokens';
+} from '../../design/tokens';
 import { Ionicons } from "@expo/vector-icons";
-import useAuthForm from "../../Hooks/useAuthForm";
+import useAuthForm from "../../hooks/useAuthForm";
 import * as Yup from "yup";
 import { useRoute } from "@react-navigation/native";
-import { updateUser, deleteUser, getUser, getProfilePicture } from "../../firebase/users";
-import { useUsers } from "../../Hooks/useUsers";
+import { updateUser, deleteUser, getUser, getProfilePicture } from "../../services/usersService";
+import { useUsers } from "../../contexts/useUsers";
 import { deleteField } from "firebase/firestore";
-import { useProfilePictureManager } from "../../Hooks/useProfilePictureManager";
+import { useProfilePictureManager } from "../../hooks/useProfilePictureManager";
 
 export default function EditUserScreen({ navigation }) {
     const { refreshUsers, users } = useUsers();

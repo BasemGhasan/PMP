@@ -7,11 +7,11 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { STRINGS } from '../../utils/strings';
 import { colors } from '../../design/theme/colors';
 import { layout, spacing, shadows, opacity } from '../../design/theme/sizing';
-import { componentStyles } from '../../styles/componentStyles';
+import { componentStyles } from '../../design/styles/componentStyles';
 
 // Screens
 import UsersScreen from '../../screens/dashboard/usersScreen';
-import ChartsContainer from './chartsContainer';
+import ChartsContainer from '../charts/chartsContainer';
 import LogsScreen from '../../screens/dashboard/logsScreen';
 
 const Tab = createBottomTabNavigator();

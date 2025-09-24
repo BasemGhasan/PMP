@@ -16,12 +16,12 @@ import {
     commonPatterns,
     STRINGS,
     commonStyles,
-} from '../../importing-tokens';
-import useAuthForm from "../../Hooks/useAuthForm";
+} from '../../design/tokens';
+import useAuthForm from "../../hooks/useAuthForm";
 import * as Yup from "yup";
-import { calculateScoreAndPercentage } from "../../functions/logCalculations";
-import { getLogsInSprint, deleteLog, updateLog } from '../../firebase/logs';
-import { getUser, getUsersInTeam } from '../../firebase/users';
+import { calculateScoreAndPercentage } from "../../services/logCalculationsService";
+import { getLogsInSprint, deleteLog, updateLog } from '../../services/logsService';
+import { getUser, getUsersInTeam } from '../../services/usersService';
 import { useAuth } from '../../contexts/useAuth';
 
 export default function EditLogsScreen({ navigation }) {

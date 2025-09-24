@@ -8,15 +8,11 @@ import {
     Text,
 } from 'react-native';
 
-import Header from '../../components/Header';
-import CustomInput from '../../components/CustomInput';
-import CustomButton from '../../components/CustomButton';
-import CustomLink from '../../components/CustomLink';
-import SafeScreen from '../../components/SafeScreen';
-import { screenStyles, commonPatterns, STRINGS, commonStyles } from '../../importing-tokens';
-import { logoPlaceholder } from '../../importing-tokens/assets';
-import useAuthForm from '../../Hooks/useAuthForm';
-import { useAuth } from '../../Hooks/useAuth';
+import { Header, CustomInput, CustomButton, CustomLink, SafeScreen } from '../../components';
+import { screenStyles, commonPatterns, STRINGS, commonStyles } from '../../design/tokens';
+import { logoPlaceholder } from '../../design/tokens/assets';
+import useAuthForm from '../../hooks/useAuthForm';
+import { useAuth } from '../../contexts/useAuth';
 import * as Yup from 'yup';
 
 export default function LoginScreen({ navigation }) {
