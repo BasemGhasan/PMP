@@ -5,17 +5,17 @@ import {
     FlatList
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import CustomCard from '../../components/CustomCard';
-import SafeScreen from '../../components/SafeScreen';
-import { getAllLogs } from '../../firebase/logs';
-import { getUsersInTeam } from '../../firebase/users';
-import { useAuth } from '../../Hooks/useAuth';
+import CustomCard from '../../components/customCard';
+import SafeScreen from '../../components/safeScreen';
+import { getAllLogs } from '../../services/logsService';
+import { getUsersInTeam } from '../../services/usersService';
+import { useAuth } from '../../contexts/useAuth';
 import {
     colors,
     screenStyles,
     STRINGS,
     commonStyles,
-} from '../../importing-tokens';
+} from '../../tokens';
 
 export default function LogsHistoryScreen() {
     const navigation = useNavigation();

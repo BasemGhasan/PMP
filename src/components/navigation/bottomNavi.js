@@ -4,15 +4,15 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 // Tokens
-import { STRINGS } from '../text/strings';
-import { colors } from '../theme/colors';
-import { layout, spacing, shadows, opacity } from '../theme/sizing';
-import { componentStyles } from '../styles/componentStyles';
+import { STRINGS } from '../../utils/strings';
+import { colors } from '../../design/theme/colors';
+import { layout, spacing, shadows, opacity } from '../../design/theme/sizing';
+import { componentStyles } from '../../styles/componentStyles';
 
 // Screens
-import UsersScreen from '../screens/Dashboard/UsersScreen';
-import ChartsContainer from './ChartsContainer';
-import LogsScreen from '../screens/Dashboard/LogsScreen';
+import UsersScreen from '../../screens/dashboard/usersScreen';
+import ChartsContainer from './chartsContainer';
+import LogsScreen from '../../screens/dashboard/logsScreen';
 
 const Tab = createBottomTabNavigator();
 

@@ -9,11 +9,11 @@ import {
     RefreshControl
 } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
-import CustomInput from '../../components/CustomInput';
-import CustomAppbar from '../../components/CustomAppbar';
-import CustomButton from '../../components/CustomButton';
-import CustomCard from '../../components/CustomCard';
-import Header from '../../components/Header';
+import CustomInput from '../../components/customInput';
+import CustomAppbar from '../../components/customAppbar';
+import CustomButton from '../../components/customButton';
+import CustomCard from '../../components/customCard';
+import Header from '../../components/header';
 import {
     colors,
     screenStyles,
@@ -21,10 +21,10 @@ import {
     STRINGS,
     commonStyles,
     layout
-} from '../../importing-tokens';
+} from '../../tokens';
 import { Ionicons } from "@expo/vector-icons";
-import { useAuth } from "../../Hooks/useAuth";
-import { useUsers } from "../../Hooks/useUsers";
+import { useAuth } from "../../contexts/useAuth";
+import { useUsers } from "../../contexts/useUsers";
 
 export default function UsersScreen({navigation}) {
     const { user: currentUser } = useAuth();

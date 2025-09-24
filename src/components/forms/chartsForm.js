@@ -1,15 +1,15 @@
 import React, { useRef } from 'react';
 import { View, Text, ActivityIndicator, Animated } from 'react-native';
-import Header from './Header';
-import LineChart from './LineChart';
-import CustomCard from './CustomCard';
+import Header from '../header';
+import LineChart from './lineChart';
+import CustomCard from '../customCard';
 import {
     screenStyles,
     STRINGS,
     commonStyles,
     colors,
     componentStyles,
-} from '../importing-tokens';
+} from '../../tokens';
 
 const ChartsForm = ({ label, data, activeButton, sprintsWithMissingLogs = [], aiInsight, isInsightLoading, onRefreshInsight }) => {
     const { datasets, labels } = data;

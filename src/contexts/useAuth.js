@@ -1,9 +1,9 @@
 import React, { useEffect, useState, createContext, useContext, useMemo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { loginUser as apiLogin } from '../functions/auth';
-import { getUser, getProfilePicture } from '../firebase/users';
-import { reset } from '../services/NavigationService'
-import { STRINGS } from '../text/strings';
+import { loginUser as apiLogin } from '../services/authService';
+import { getUser, getProfilePicture } from '../services/usersService';
+import { reset } from '../services/navigationService'
+import { STRINGS } from '../utils/strings';
 
 const AuthContext = createContext(null);
 

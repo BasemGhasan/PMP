@@ -5,13 +5,13 @@ import {
     StatusBar
 } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
-import CustomAppbar from '../../components/CustomAppbar';
-import CustomDropdown from '../../components/CustomDropdown';
-import CustomButton from '../../components/CustomButton';
-import ChartsForm from "../../components/ChartsForm";
+import CustomAppbar from '../../components/customAppbar';
+import CustomDropdown from '../../components/customDropdown';
+import CustomButton from '../../components/customButton';
+import ChartsForm from "../../components/chartsForm";
 import { getLogsByUser, getLogsByUsers } from "../../firebase/logs";
 import { getUsersInTeam } from "../../firebase/users";
-import geminiApiClient from '../../services/gemini';
+import geminiApiClient from '../../api/gemini';
 import hash from 'object-hash';
 import { getCachedInsight, setCachedInsight } from '../../utils/cache';
 import {
@@ -28,7 +28,7 @@ const initialChartData = {
     datasets: [{ data: [] }],
 };
 
-import { useAuth } from "../../Hooks/useAuth";
+import { useAuth } from "../../hooks/useAuth";
 
 export default function ChartsScreen({
     formik,

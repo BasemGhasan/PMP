@@ -1,11 +1,11 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
-import CustomInput from './CustomInput';
-import CustomDropdown from './CustomDropdown';
-import Header from './Header';
-import CustomLink from './CustomLink';
-import CustomOverlay from './CustomOverlay';
-import CustomCard from './CustomCard';
+import CustomInput from './customInput';
+import CustomDropdown from './customDropdown';
+import Header from './header';
+import CustomLink from './customLink';
+import CustomOverlay from './customOverlay';
+import CustomCard from './customCard';
 import { calculateScoreAndPercentage } from '../functions/logCalculations';
 import { getLogsInSprint, getLogsByUser } from '../firebase/logs';
 import {

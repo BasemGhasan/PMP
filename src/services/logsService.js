@@ -1,6 +1,6 @@
 import { doc, setDoc, collection, query, where, getDocs, deleteDoc } from "firebase/firestore";
 import { db } from "../../firebaseConfig";
-import { STRINGS } from "../text/strings";
+import { STRINGS } from "../utils/strings";
 
 export const deleteLog = async (logId) => {
     const logRef = doc(db, "logs", logId);

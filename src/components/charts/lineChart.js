@@ -1,7 +1,7 @@
 import React from 'react';
 import { LineChart } from 'react-native-chart-kit';
 import { Dimensions } from 'react-native';
-import { colors, layout, spacing, borders } from '../importing-tokens';
+import { colors, layout, spacing, borders } from '../../importing-tokens';
 
 const screenWidth = Dimensions.get('window').width;
 

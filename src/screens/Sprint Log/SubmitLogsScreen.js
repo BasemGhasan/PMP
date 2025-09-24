@@ -6,22 +6,22 @@ import {
     StatusBar
 } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
-import CustomButton from '../../components/CustomButton';
-import LogForm from '../../components/LogForm';
-import CustomOverlay from '../../components/CustomOverlay';
+import CustomButton from '../../components/customButton';
+import LogForm from '../../components/logForm';
+import CustomOverlay from '../../components/ui/customOverlay';
 import {
     colors,
     screenStyles,
     commonPatterns,
     STRINGS,
     commonStyles,
-} from '../../importing-tokens';
-import useAuthForm from "../../Hooks/useAuthForm";
+} from '../../tokens';
+import useAuthForm from "../../hooks/useAuthForm";
 import * as Yup from "yup";
-import { useAuth } from "../../Hooks/useAuth";
-import useMemberOptions from "../../Hooks/useMemberOptions"; // Import the new hook
-import { createLog, getLogsInSprint, getLogsByUser } from "../../firebase/logs";
-import { calculateScoreAndPercentage } from "../../functions/logCalculations";
+import { useAuth } from "../../contexts/useAuth";
+import useMemberOptions from "../../hooks/useMemberOptions"; // Import the new hook
+import { createLog, getLogsInSprint, getLogsByUser } from "../../services/logsService";
+import { calculateScoreAndPercentage } from "../../services/logCalculationsService";
 
 export default function SubmitLogsScreen() {
     const { user } = useAuth();

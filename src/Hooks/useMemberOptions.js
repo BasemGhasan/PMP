@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAuth } from './useAuth';
-import { getUsersByRole, getUsersInTeam } from '../firebase/users';
+import { useAuth } from '../contexts/useAuth';
+import { getUsersByRole, getUsersInTeam } from '../services/usersService';
 
 /**
  * Custom hook to fetch and format a list of team members for dropdowns.

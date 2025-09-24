@@ -22,7 +22,7 @@ import * as Yup from "yup";
 import { calculateScoreAndPercentage } from "../../functions/logCalculations";
 import { getLogsInSprint, deleteLog, updateLog } from '../../firebase/logs';
 import { getUser, getUsersInTeam } from '../../firebase/users';
-import { useAuth } from '../../Hooks/useAuth';
+import { useAuth } from '../../contexts/useAuth';
 
 export default function EditLogsScreen({ navigation }) {
     const route = useRoute();

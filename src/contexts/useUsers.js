@@ -1,5 +1,5 @@
 import React, { useEffect, useState, createContext, useContext, useMemo } from 'react';
-import { getUsers } from '../firebase/users';
+import { getUsers } from '../services/usersService';
 
 const UsersContext = createContext(null);
 

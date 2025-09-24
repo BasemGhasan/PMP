@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import * as Yup from "yup";
-import { useAuth } from '../Hooks/useAuth';
-import useAuthForm from '../Hooks/useAuthForm';
-import useMemberOptions from '../Hooks/useMemberOptions'; 
+import { useAuth } from '../hooks/useAuth';
+import useAuthForm from '../hooks/useAuthForm';
+import useMemberOptions from '../hooks/useMemberOptions'; 
 import { STRINGS } from '../importing-tokens';
-import ChartsScreen from '../screens/Dashboard/ChartsScreen';
+import ChartsScreen from '../screens/dashboard/chartsScreen';
 
 export default function ChartsContainer() {
   const { user } = useAuth();
