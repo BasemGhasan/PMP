@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/useAuth';
-import { getUsersByRole, getUsersInTeam } from '../services/usersService';
+import { getUsersByRole, getUsersInTeam } from '../network/usersService';
 
 /**
  * Custom hook to fetch and format a list of team members for dropdowns.
@@ -38,7 +38,7 @@ export default function useMemberOptions({ includeSelf = true } = {}) {
       const options = users.map(u => ({ label: u.fullName, value: u.id }));
       setMemberOptions(options);
     } catch (error) {
-      console.error(STRINGS.FETCH_MEMBER_OPTIONS_ERROR, error);
+      console.error(CONSTANTS.FETCH_MEMBER_OPTIONS_ERROR, error);
       setMemberOptions([]); // Reset on error
     }
   }, [user?.role, user?.team, user?.id, includeSelf]);

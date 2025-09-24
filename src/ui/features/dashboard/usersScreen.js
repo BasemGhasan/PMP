@@ -1,0 +1,116 @@
+import React, { useState, useEffect } from "react";
+import {
+    View,
+    ScrollView,
+    KeyboardAvoidingView,
+    Platform,
+    StatusBar,
+    ActivityIndicator,
+    RefreshControl
+} from 'react-native';
+import { SafeAreaView } from "react-native-safe-area-context";
+import CustomInput from '../../components/uitemp/customInput';
+import CustomAppbar from '../../components/uitemp/customAppbar';
+import CustomButton from '../../components/uitemp/customButton';
+import CustomCard from '../../components/uitemp/customCard';
+import Header from '../../components/uitemp/header';
+import {
+    colors,
+    screenStyles,
+    commonPatterns,
+    CONSTANTS,
+    commonStyles,
+    layout
+} from '../../../design/tokens';
+import { Ionicons } from "@expo/vector-icons";
+import { useAuth } from "../../../contexts/useAuth";
+import { useUsers } from "../../../contexts/useUsers";
+
+export default function UsersScreen({navigation}) {
+    const { user: currentUser } = useAuth();
+    const { users, loading, refreshUsers } = useUsers();
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const filteredUsers = users.filter(user => {
+        if (currentUser.role === 'admin') {
+            return user.id !== currentUser.id;
+        }
+        return user.team === currentUser.team && user.id !== currentUser.id;
+    });
+
+    const searchedUsers = filteredUsers.filter(user =>
+        user.fullName.toLowerCase().startsWith(searchQuery.toLowerCase())
+    );
+
+    return (
+        <View style={commonPatterns.screenContainer}>
+            <StatusBar
+                barStyle="light-content"
+            />
+            <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']}/>
+            <CustomAppbar
+                notificationIcon={CONSTANTS.ICON_NOTIFICATIONS_OUTLINE}
+                profileIcon={CONSTANTS.ICON_PERSON_CIRCLE}
+                profileImageUrl={currentUser?.profilePicture ? `data:image/jpeg;base64,${currentUser.profilePicture}` : null}
+            />
+            <KeyboardAvoidingView
+                style={screenStyles.keyboardAvoidingView}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            >
+                <Header
+                    title={CONSTANTS.USERS_TITLE}
+                    style={screenStyles.UsersTitleContainer}
+                />
+                <View style={commonPatterns.horizontalPadding}>
+                    <View style={commonStyles.card}>
+                        <CustomInput
+                            placeholder={CONSTANTS.SEARCH_PLACEHOLDER}
+                            style={[commonPatterns.horizontalPadding, screenStyles.SearchBar]}
+                            value={searchQuery}
+                            onChangeText={setSearchQuery}
+                        />
+                    </View>
+                    {currentUser.role === 'admin' && (
+                        <CustomButton
+                            title={CONSTANTS.ADD_NEW_USER_LABEL}
+                            icon={<Ionicons name={CONSTANTS.ICON_ADD} size={layout.icon.sm} color={colors.white} />}
+                            textStyle={commonStyles.labelStyle}
+                            style={screenStyles.CreateUserBtns}
+                            backgroundColor={colors.primary}
+                            onPress={()=> navigation.navigate(CONSTANTS.SCREEN_CREATE_USER)}
+                        />
+                    )}
+                </View>
+                {loading ? (
+                    <View style={commonStyles.loadingContainer}>
+                        <ActivityIndicator size="large" color={colors.primary} />
+                    </View>
+                ) : (
+                    <ScrollView
+                        contentContainerStyle={screenStyles.editProfileScrollContainer}
+                        showsVerticalScrollIndicator={true}
+                        keyboardShouldPersistTaps="handled"
+                        refreshControl={
+                            <RefreshControl refreshing={loading} onRefresh={refreshUsers} />
+                        }
+                    >
+                        <View
+                            style={commonPatterns.horizontalPadding}
+                        >
+                            {searchedUsers.map((user) => (
+                                <CustomCard
+                                    key={user.id}
+                                    title={user.fullName}
+                                    subtitle={user.email}
+                                    icon={CONSTANTS.ICON_CHEVRON_FORWARD}
+                                    onPress={currentUser.role === 'admin' ? () => navigation.navigate(CONSTANTS.SCREEN_EDIT_USER, { user }) : undefined}
+                                    user={user}
+                                />
+                            ))}
+                        </View>
+                    </ScrollView>
+                )}
+            </KeyboardAvoidingView>
+        </View>
+    );
+}

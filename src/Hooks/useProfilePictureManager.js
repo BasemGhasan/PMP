@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
-import { uploadProfilePicture, deleteProfilePicture } from '../services/usersService';
+import { uploadProfilePicture, deleteProfilePicture } from '../network/usersService';
 
 /**
  * A custom hook to manage profile picture uploading, picking, and removal.

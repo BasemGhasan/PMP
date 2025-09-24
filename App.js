@@ -1,35 +1,34 @@
-import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-import { View, ActivityIndicator } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
-import { STRINGS } from './src/utils/strings';
-import { commonStyles } from './src/design/styles/commonStyles';
-import { colors } from './src/design/theme/colors';
-import { useAuth, AuthProvider } from './src/contexts/useAuth';
+import { AuthProvider, useAuth } from './src/contexts/useAuth';
 import { UsersProvider } from './src/contexts/useUsers';
-import { navigationRef } from './src/services/navigationService';
+import { commonStyles } from './src/ui/design/styles/commonStyles';
+import { colors } from './src/ui/design/theme/colors';
+import { CONSTANTS } from './src/utils/constants';
+import { navigationRef } from './src/utils/navigationService';
 
-import LoginScreen from './src/screens/authentication/loginScreen';
 import ForgotPasswordScreen from './src/screens/authentication/forgotPasswordScreen';
+import LoginScreen from './src/screens/authentication/loginScreen';
 import OnboardingScreen from './src/screens/dashboard/onBoardingScreen';
-import BottomNavi from './src/components/navigation/bottomNavi';
-import EditProfileScreen from './src/screens/user management/editProfileScreen';
-import CreateUserScreen from './src/screens/user management/createUserScreen';
-import EditUserScreen from './src/screens/user management/editUserScreen';
 import EditLogsScreen from './src/screens/sprint log/editLogsScreen';
+import CreateUserScreen from './src/screens/user management/createUserScreen';
+import EditProfileScreen from './src/screens/user management/editProfileScreen';
+import EditUserScreen from './src/screens/user management/editUserScreen';
+import BottomNavi from './src/ui/components/navigation/bottomNavi';
 
 const Stack = createStackNavigator();
 
 function AuthStack() {
   return (
     <Stack.Navigator 
-      initialRouteName={STRINGS.SCREEN_ONBOARDING}
+      initialRouteName={CONSTANTS.SCREEN_ONBOARDING}
       screenOptions={{ headerShown: false }}
     >
-      <Stack.Screen name={STRINGS.SCREEN_ONBOARDING} component={OnboardingScreen} />
-      <Stack.Screen name={STRINGS.SCREEN_LOGIN} component={LoginScreen} />
-      <Stack.Screen name={STRINGS.SCREEN_FORGOT_PASSWORD} component={ForgotPasswordScreen} />
+      <Stack.Screen name={CONSTANTS.SCREEN_ONBOARDING} component={OnboardingScreen} />
+      <Stack.Screen name={CONSTANTS.SCREEN_LOGIN} component={LoginScreen} />
+      <Stack.Screen name={CONSTANTS.SCREEN_FORGOT_PASSWORD} component={ForgotPasswordScreen} />
     </Stack.Navigator>
   );
 }
@@ -37,14 +36,14 @@ function AuthStack() {
 function MainStack() {
   return (
     <Stack.Navigator 
-      initialRouteName={STRINGS.SCREEN_MAIN}
+      initialRouteName={CONSTANTS.SCREEN_MAIN}
       screenOptions={{ headerShown: false }}
     >
-        <Stack.Screen name={STRINGS.SCREEN_MAIN} component={BottomNavi} />
-        <Stack.Screen name={STRINGS.SCREEN_EDIT_PROFILE} component={EditProfileScreen} />
-        <Stack.Screen name={STRINGS.SCREEN_CREATE_USER} component={CreateUserScreen} />
-        <Stack.Screen name={STRINGS.SCREEN_EDIT_USER} component={EditUserScreen} />
-        <Stack.Screen name={STRINGS.SCREEN_EDIT_LOG} component={EditLogsScreen} />
+        <Stack.Screen name={CONSTANTS.SCREEN_MAIN} component={BottomNavi} />
+        <Stack.Screen name={CONSTANTS.SCREEN_EDIT_PROFILE} component={EditProfileScreen} />
+        <Stack.Screen name={CONSTANTS.SCREEN_CREATE_USER} component={CreateUserScreen} />
+        <Stack.Screen name={CONSTANTS.SCREEN_EDIT_USER} component={EditUserScreen} />
+        <Stack.Screen name={CONSTANTS.SCREEN_EDIT_LOG} component={EditLogsScreen} />
     </Stack.Navigator>
   );
 }
