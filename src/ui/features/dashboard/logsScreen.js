@@ -6,7 +6,7 @@ import {
     StatusBar
 } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
-import CustomButton from '../../components/uitemp/customButton';
+import CustomButton from '../../components/forms/customButton';
 import {
     colors,
     screenStyles,
@@ -14,15 +14,15 @@ import {
     commonPatterns,
     CONSTANTS,
     commonStyles,
-} from '../../design/tokens';
-import SubmitLogsScreen from "../sprint log/submitLogsScreen";
-import LogsHistoryScreen from "../sprint log/logsHistoryScreen";
-import { useAuth } from "../../contexts/useAuth";
+} from '../../design';
+import SubmitLogsScreen from "../sprintLog/submitLogsScreen";
+import LogsHistoryScreen from "../sprintLog/logsHistoryScreen";
+import { useAuth } from "../authentication/context/useAuth";
 
 export default function LogsScreen() {
     const { user } = useAuth();
-    const isTeamMember = user?.role === 'team member';
-    const [activeButton, setActiveButton] = useState(isTeamMember ? 'history' : 'send');
+    const isTeamMember = user?.role === CONSTANTS.ROLE_TEAM_MEMBER;
+    const [activeButton, setActiveButton] = useState(isTeamMember ? CONSTANTS.BUTTON_STATE_HISTORY : CONSTANTS.BUTTON_STATE_SEND);
 
     // This is the main render function for the LogsScreen component
     return (
@@ -43,18 +43,18 @@ export default function LogsScreen() {
                             <CustomButton
                                 style={screenStyles.logsTopNavi}
                                 title={CONSTANTS.SEND_LOG}
-                                backgroundColor={activeButton === 'send' ? colors.primary : colors.secondary}
-                                onPress={() => setActiveButton('send')}
+                                backgroundColor={activeButton === CONSTANTS.BUTTON_STATE_SEND ? colors.primary : colors.secondary}
+                                onPress={() => setActiveButton(CONSTANTS.BUTTON_STATE_SEND)}
                             />
                             <CustomButton
                                 style={screenStyles.logsTopNavi}
                                 title={CONSTANTS.HISTORY}
-                                backgroundColor={activeButton === 'history' ? colors.primary : colors.secondary}
-                                onPress={() => setActiveButton('history')}
+                                backgroundColor={activeButton === CONSTANTS.BUTTON_STATE_HISTORY ? colors.primary : colors.secondary}
+                                onPress={() => setActiveButton(CONSTANTS.BUTTON_STATE_HISTORY)}
                             />
                         </View>
-                        {activeButton === 'send' && <SubmitLogsScreen />}
-                        {activeButton === 'history' && <LogsHistoryScreen />}
+                        {activeButton === CONSTANTS.BUTTON_STATE_SEND && <SubmitLogsScreen />}
+                        {activeButton === CONSTANTS.BUTTON_STATE_HISTORY && <LogsHistoryScreen />}
                     </>
                 )}
             </KeyboardAvoidingView>

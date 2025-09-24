@@ -1,21 +1,33 @@
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { ActivityIndicator, View } from 'react-native';
 
-import { AuthProvider, useAuth } from './src/contexts/useAuth';
-import { UsersProvider } from './src/contexts/useUsers';
+import { AuthProvider, useAuth } from './src/ui/features/authentication/context/useAuth';
+import { UsersProvider } from './src/ui/features/userManagement/context/useUsers';
 import { commonStyles } from './src/ui/design/styles/commonStyles';
 import { colors } from './src/ui/design/theme/colors';
 import { CONSTANTS } from './src/utils/constants';
-import { navigationRef } from './src/utils/navigationService';
 
-import ForgotPasswordScreen from './src/screens/authentication/forgotPasswordScreen';
-import LoginScreen from './src/screens/authentication/loginScreen';
-import OnboardingScreen from './src/screens/dashboard/onBoardingScreen';
-import EditLogsScreen from './src/screens/sprint log/editLogsScreen';
-import CreateUserScreen from './src/screens/user management/createUserScreen';
-import EditProfileScreen from './src/screens/user management/editProfileScreen';
-import EditUserScreen from './src/screens/user management/editUserScreen';
+// Navigation logic
+export const navigationRef = createNavigationContainerRef();
+
+// Clears the navigation history and resets the root
+export function resetNavigation(name, params) {
+  if (navigationRef.isReady()) {
+    navigationRef.reset({
+      index: 0,
+      routes: [{ name, params }],
+    });
+  }
+}
+
+import ForgotPasswordScreen from './src/ui/features/authentication/forgotPasswordScreen';
+import LoginScreen from './src/ui/features/authentication/loginScreen';
+import OnboardingScreen from './src/ui/main';
+import EditLogsScreen from './src/ui/features/sprintLog/editLogsScreen';
+import CreateUserScreen from './src/ui/features/userManagement/createUserScreen';
+import EditProfileScreen from './src/ui/features/userManagement/editProfileScreen';
+import EditUserScreen from './src/ui/features/userManagement/editUserScreen';
 import BottomNavi from './src/ui/components/navigation/bottomNavi';
 
 const Stack = createStackNavigator();
@@ -71,7 +83,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 export default function App() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
+      <AuthProvider resetNavigation={resetNavigation}>
         <UsersProvider>
           <RootNavigator />
         </UsersProvider>

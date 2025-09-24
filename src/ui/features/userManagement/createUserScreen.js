@@ -14,13 +14,13 @@ import {
     commonPatterns,
     CONSTANTS,
     commonStyles
-} from '../../design/tokens';
-import useAuthForm from "../../hooks/useAuthForm";
+} from '../../design';
+import useAuthForm from "../../../hooks/useAuthForm";
 import * as Yup from "yup";
-import { createUser } from "../../services/usersService";
+import { createUser } from "../../../network/usersService";
 import { collection, getDocs, query, where } from "firebase/firestore";
-import { db } from "../../../firebaseConfig";
-import { useUsers } from "../../contexts/useUsers";
+import { db } from "../../../../firebaseConfig";
+import { useUsers } from "./context/useUsers";
 
 export default function CreateUserScreen({navigation}) {
     const { refreshUsers, users } = useUsers();
@@ -32,18 +32,18 @@ export default function CreateUserScreen({navigation}) {
         [CONSTANTS.FIELD_EMAIL]: Yup.string().email(CONSTANTS.INVALID_EMAIL_MESSAGE).required(CONSTANTS.EMAIL_REQUIRED_MESSAGE),
         [CONSTANTS.FIELD_ROLE]: Yup.string().required(CONSTANTS.ROLE_REQUIRED_MESSAGE),
         [CONSTANTS.FIELD_TEAM]: Yup.string().when(CONSTANTS.FIELD_ROLE, {
-            is: (role) => role !== 'admin',
+            is: (role) => role !== CONSTANTS.ROLE_ADMIN,
             then: (schema) =>
                 schema.required(CONSTANTS.TEAM_REQUIRED_MESSAGE).test(
                     'is-team-managed',
                     CONSTANTS.TEAM_HAS_MANAGER_MESSAGE,
                     function (value) {
                         const { role } = this.parent;
-                        if (role !== 'manager') {
+                        if (role !== CONSTANTS.ROLE_MANAGER) {
                             return true;
                         }
                         const teamHasManager = users.some(
-                            (user) => user.team === value && user.role === 'manager'
+                            (user) => user.team === value && user.role === CONSTANTS.ROLE_MANAGER
                         );
                         return !teamHasManager;
                     }
@@ -136,7 +136,7 @@ export default function CreateUserScreen({navigation}) {
                             value={formik.values[CONSTANTS.FIELD_ROLE]}
                             onSelect={value => {
                                 formik.setFieldValue(CONSTANTS.FIELD_ROLE, value);
-                                if (value === 'admin') {
+                                if (value === CONSTANTS.ROLE_ADMIN) {
                                     formik.setFieldValue(CONSTANTS.FIELD_TEAM, '');
                                 }
                             }}
@@ -145,7 +145,7 @@ export default function CreateUserScreen({navigation}) {
                             error={formik.errors[CONSTANTS.FIELD_ROLE]}
                             touched={formik.touched[CONSTANTS.FIELD_ROLE]}
                         />
-                        {formik.values[CONSTANTS.FIELD_ROLE] !== 'admin' && (
+                        {formik.values[CONSTANTS.FIELD_ROLE] !== CONSTANTS.ROLE_ADMIN && (
                             <CustomDropdown
                                 label={CONSTANTS.TEAM_LABEL}
                                 value={formik.values[CONSTANTS.FIELD_TEAM]}

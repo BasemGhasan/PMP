@@ -1,6 +1,15 @@
 # UI Style Guide
 This guide defines the visual and functional reference for the application, ensuring a consistent look and feel across all screens.
 
+## Design System Location
+The design system is centrally located in `src/ui/design/` with the following structure:
+- `src/ui/design/index.js` - Main design tokens export
+- `src/ui/design/theme/` - Color schemes and sizing tokens
+- `src/ui/design/styles/` - Component and screen stylesheets
+- `src/ui/design/assets.js` - Centralized asset imports
+
+Components import design tokens from `../../design` (relative to their location).
+
 ## Color Palette
 - **Primary**: `#1E3A5F` (For headers, navbars, and key accents)
 - **Secondary**: `#2C5E99` (Buttons, highlights, and bottom navigation bars)

@@ -6,7 +6,7 @@ import {
     commonStyles, 
     componentStyles,
     opacity
-} from '../../../design/tokens';
+} from '../../design';
 
 const CustomLink = ({
   text,

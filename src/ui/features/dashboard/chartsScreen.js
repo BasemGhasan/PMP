@@ -5,16 +5,16 @@ import {
     StatusBar
 } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
-import CustomAppbar from "../../components/uitemp/customAppbar";
-import CustomDropdown from "../../components/uitemp/customDropdown";
-import CustomButton from "../../components/uitemp/customButton";
+import CustomAppbar from "../../components/navigation/customAppbar";
+import CustomDropdown from "../../components/forms/customDropdown";
+import CustomButton from "../../components/forms/customButton";
 import ChartsForm from "../../components/forms/chartsForm";
-import { getLogsByUser, getLogsByUsers } from "../../services/logsService";
-import { getUsersInTeam } from "../../services/usersService";
-import geminiApiClient from '../../api/gemini';
+import { getLogsByUser, getLogsByUsers } from "../../../network/logsService";
+import { getUsersInTeam } from "../../../network/usersService";
+import geminiApiClient from '../../../network/aiService/gemini';
 import hash from 'object-hash';
-import { getCachedInsight, setCachedInsight } from '../../utils/cache';
-import { useAuth } from "../../contexts/useAuth";
+import { getCachedInsight, setCachedInsight } from '../../../utils/localStorage';
+import { useAuth } from "../authentication/context/useAuth";
 import {
     colors,
     screenStyles,
@@ -22,7 +22,7 @@ import {
     CONSTANTS,
     commonStyles,
     sprintsPerQuarter,
-} from '../../design/tokens';
+} from '../../design';
 
 const initialChartData = {
     labels: [],
@@ -47,8 +47,8 @@ export default function ChartsScreen({
     const [isComplianceInsightLoading, setIsComplianceInsightLoading] = useState(false);
     const [isQualityInsightLoading, setIsQualityInsightLoading] = useState(false);
     const [isEngagementInsightLoading, setIsEngagementInsightLoading] = useState(false);
-    const isAdmin = user?.role === 'admin';
-    const isTeamMember = user?.role === 'team member';
+    const isAdmin = user?.role === CONSTANTS.ROLE_ADMIN;
+    const isTeamMember = user?.role === CONSTANTS.ROLE_TEAM_MEMBER;
     const selectedValue = formik.values[CONSTANTS.FIELD_TEAM_MEMBER];
 
     const fetchAndCacheInsight = async (chartLabel, chartData, insightSetter, loadingSetter, forceRefresh = false) => {

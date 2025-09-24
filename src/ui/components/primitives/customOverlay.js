@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Modal, TouchableOpacity, Text } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import Header from './header';
-import CustomButton from './customButton';
+import Header from '../navigation/header';
+import CustomButton from '../forms/customButton';
 import { 
     colors,
     componentStyles,
@@ -10,7 +10,7 @@ import {
     CONSTANTS,
     opacity,
     layout
-} from '../../../design/tokens';
+} from '../../design';
 
 export default function CustomOverlay({ 
     visible = false,

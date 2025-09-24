@@ -1,5 +1,5 @@
 import React, { useEffect, useState, createContext, useContext, useMemo } from 'react';
-import { getUsers } from '../services/usersService';
+import { getUsers } from '../../../../network/usersService';
 
 const UsersContext = createContext(null);
 

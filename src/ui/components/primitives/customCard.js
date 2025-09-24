@@ -7,7 +7,7 @@ import {
     componentStyles,
     opacity,
     CONSTANTS
-} from '../../../design/tokens';
+} from '../../design';
 
 // This is a reusable card component
 const CustomCard = ({
@@ -27,7 +27,7 @@ const CustomCard = ({
         if (!user) return null;
 
         const { role, team } = user;
-        if (role === 'admin') {
+        if (role === CONSTANTS.ROLE_ADMIN) {
             return CONSTANTS.ADMIN_ROLE_LABEL;
         }
         if (role && team) {

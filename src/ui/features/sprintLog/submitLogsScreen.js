@@ -6,22 +6,22 @@ import {
     StatusBar
 } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
-import CustomButton from '../../components/uitemp/customButton';
-import LogForm from '../../../components/forms/logForm';
-import CustomOverlay from '../../components/uitemp/customOverlay';
+import CustomButton from '../../components/forms/customButton';
+import LogForm from '../../components/forms/logForm';
+import CustomOverlay from '../../components/primitives/customOverlay';
 import {
     colors,
     screenStyles,
     commonPatterns,
     CONSTANTS,
     commonStyles,
-} from '../../../design/tokens';
+} from '../../design';
 import useAuthForm from "../../../hooks/useAuthForm";
 import * as Yup from "yup";
-import { useAuth } from "../../../contexts/useAuth";
+import { useAuth } from "../authentication/context/useAuth";
 import useMemberOptions from "../../../hooks/useMemberOptions"; // Import the new hook
-import { createLog, getLogsInSprint, getLogsByUser } from "../../../services/logsService";
-import { calculateScoreAndPercentage } from "../../../services/logCalculationsService";
+import { createLog, getLogsInSprint, getLogsByUser } from "../../../network/logsService";
+import { calculateScoreAndPercentage } from "../../../utils/logCalculations";
 
 export default function SubmitLogsScreen() {
     const { user } = useAuth();

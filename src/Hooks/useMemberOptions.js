@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '../contexts/useAuth';
+import { useAuth } from '../ui/features/authentication/context/useAuth';
 import { getUsersByRole, getUsersInTeam } from '../network/usersService';
+import { CONSTANTS } from '../utils/constants';
 
 /**
  * Custom hook to fetch and format a list of team members for dropdowns.

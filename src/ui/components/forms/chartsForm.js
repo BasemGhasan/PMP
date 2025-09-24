@@ -1,8 +1,8 @@
 import React, { useRef } from 'react';
 import { View, Text, ActivityIndicator, Animated } from 'react-native';
-import Header from '../uitemp/header';
+import Header from '../navigation/header';
 import LineChart from '../charts/lineChart';
-import CustomCard from '../uitemp/customCard';
+import CustomCard from '../primitives/customCard';
 import {
     screenStyles,
     CONSTANTS,

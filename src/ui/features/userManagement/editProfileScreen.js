@@ -14,7 +14,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 // Import components, styles, theme tokens, and patterns from their respective sources
 import { Header, CustomInput, CustomButton, CustomLink, CustomAppbar, CustomOverlay } from '../../components';
-import useAuthForm from '../../hooks/useAuthForm';
+import useAuthForm from '../../../hooks/useAuthForm';
 import * as Yup from 'yup';
 import {
     colors,
@@ -23,12 +23,12 @@ import {
     screenStyles,
     commonPatterns,
     CONSTANTS
-} from '../../design/tokens';
+} from '../../design';
 import { Ionicons } from "@expo/vector-icons";
-import { useAuth } from '../../contexts/useAuth';
-import { updateUser, isEmailInUse } from '../../services/usersService';
-import { useProfilePictureManager } from '../../hooks/useProfilePictureManager';
-import { reauthenticate } from '../../services/authService';
+import { useAuth } from '../authentication/context/useAuth';
+import { updateUser, isEmailInUse } from '../../../network/usersService';
+import { useProfilePictureManager } from '../../../hooks/useProfilePictureManager';
+import { reauthenticate } from '../../../network/authService';
 
 export default function EditProfileScreen({ navigation }) {
     const { user, logout, refreshUser } = useAuth();

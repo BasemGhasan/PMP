@@ -9,11 +9,11 @@ import {
     RefreshControl
 } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
-import CustomInput from '../../components/uitemp/customInput';
-import CustomAppbar from '../../components/uitemp/customAppbar';
-import CustomButton from '../../components/uitemp/customButton';
-import CustomCard from '../../components/uitemp/customCard';
-import Header from '../../components/uitemp/header';
+import CustomInput from '../../components/forms/customInput';
+import CustomAppbar from '../../components/navigation/customAppbar';
+import CustomButton from '../../components/forms/customButton';
+import CustomCard from '../../components/primitives/customCard';
+import Header from '../../components/navigation/header';
 import {
     colors,
     screenStyles,
@@ -21,10 +21,10 @@ import {
     CONSTANTS,
     commonStyles,
     layout
-} from '../../../design/tokens';
+} from '../../design';
 import { Ionicons } from "@expo/vector-icons";
-import { useAuth } from "../../../contexts/useAuth";
-import { useUsers } from "../../../contexts/useUsers";
+import { useAuth } from "../authentication/context/useAuth";
+import { useUsers } from "../userManagement/context/useUsers";
 
 export default function UsersScreen({navigation}) {
     const { user: currentUser } = useAuth();
@@ -32,7 +32,7 @@ export default function UsersScreen({navigation}) {
     const [searchQuery, setSearchQuery] = useState('');
 
     const filteredUsers = users.filter(user => {
-        if (currentUser.role === 'admin') {
+        if (currentUser.role === CONSTANTS.ROLE_ADMIN) {
             return user.id !== currentUser.id;
         }
         return user.team === currentUser.team && user.id !== currentUser.id;
@@ -70,7 +70,7 @@ export default function UsersScreen({navigation}) {
                             onChangeText={setSearchQuery}
                         />
                     </View>
-                    {currentUser.role === 'admin' && (
+                    {currentUser.role === CONSTANTS.ROLE_ADMIN && (
                         <CustomButton
                             title={CONSTANTS.ADD_NEW_USER_LABEL}
                             icon={<Ionicons name={CONSTANTS.ICON_ADD} size={layout.icon.sm} color={colors.white} />}
@@ -103,7 +103,7 @@ export default function UsersScreen({navigation}) {
                                     title={user.fullName}
                                     subtitle={user.email}
                                     icon={CONSTANTS.ICON_CHEVRON_FORWARD}
-                                    onPress={currentUser.role === 'admin' ? () => navigation.navigate(CONSTANTS.SCREEN_EDIT_USER, { user }) : undefined}
+                                    onPress={currentUser.role === CONSTANTS.ROLE_ADMIN ? () => navigation.navigate(CONSTANTS.SCREEN_EDIT_USER, { user }) : undefined}
                                     user={user}
                                 />
                             ))}

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import * as Yup from "yup";
-import { useAuth } from '../../../contexts/useAuth';
+import { useAuth } from '../../features/authentication/context/useAuth';
 import useAuthForm from '../../../hooks/useAuthForm';
 import useMemberOptions from '../../../hooks/useMemberOptions'; 
 import { CONSTANTS } from '../../design';
-import ChartsScreen from '../../screens/dashboard/chartsScreen';
+import ChartsScreen from '../../features/dashboard/chartsScreen';
 
 export default function ChartsContainer() {
   const { user } = useAuth();
@@ -15,7 +15,7 @@ export default function ChartsContainer() {
 
   const validationSchema = Yup.object().shape({
     // Only require selection if the dropdown is visible
-    [CONSTANTS.FIELD_TEAM_MEMBER]: user?.role !== 'team member' 
+    [CONSTANTS.FIELD_TEAM_MEMBER]: user?.role !== CONSTANTS.ROLE_TEAM_MEMBER 
       ? Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE)
       : Yup.string(),
   });
@@ -34,7 +34,7 @@ export default function ChartsContainer() {
   const { setFieldValue } = formik;
   // Set the dropdown value based on user role or view
   useEffect(() => {
-    if (user?.role === 'team member') {
+    if (user?.role === CONSTANTS.ROLE_TEAM_MEMBER) {
       setFieldValue(CONSTANTS.FIELD_TEAM_MEMBER, user.uid);
     } else {
       setFieldValue(CONSTANTS.FIELD_TEAM_MEMBER, '');

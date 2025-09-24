@@ -1,11 +1,11 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
-import CustomInput from '../uitemp/customInput';
-import CustomDropdown from '../uitemp/customDropdown';
-import Header from '../uitemp/header';
-import CustomLink from '../uitemp/customLink';
-import CustomOverlay from '../uitemp/customOverlay';
-import CustomCard from '../uitemp/customCard';
+import CustomInput from './customInput';
+import CustomDropdown from './customDropdown';
+import Header from '../navigation/header';
+import CustomLink from '../primitives/customLink';
+import CustomOverlay from '../primitives/customOverlay';
+import CustomCard from '../primitives/customCard';
 import { calculateScoreAndPercentage } from '../../../utils/logCalculations';
 import { getLogsInSprint, getLogsByUser } from '../../../network/logsService';
 import {
@@ -90,7 +90,7 @@ const LogForm = ({
                     } catch (error) {
                         console.error(CONSTANTS.FILTER_SUBMITTED_USERS_ERROR, error);
                     }
-                } else if (user && user.role !== 'admin' && user.role !== 'manager') {
+                } else if (user && user.role !== CONSTANTS.ROLE_ADMIN && user.role !== CONSTANTS.ROLE_MANAGER) {
                     setAvailableMemberOptions([]);
                 } else {
                     setAvailableMemberOptions(allMemberOptions);
@@ -145,11 +145,11 @@ const LogForm = ({
                         />
                     </View>
                     <CustomDropdown
-                        label="Select Sprint"
+                        label={CONSTANTS.SPRINT_LABEL}
                         value={formik.values[CONSTANTS.FIELD_SPRINT_NUM]}
                         onSelect={value => formik.setFieldValue(CONSTANTS.FIELD_SPRINT_NUM, value)}
                         options={sprintOptions}
-                        placeholder="Select Sprint"
+                        placeholder={CONSTANTS.SPRINT_LABEL}
                         style={screenStyles.logsDropdowns}
                         error={formik.errors[CONSTANTS.FIELD_SPRINT_NUM]}
                         touched={formik.touched[CONSTANTS.FIELD_SPRINT_NUM]}

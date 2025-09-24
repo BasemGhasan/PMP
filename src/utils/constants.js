@@ -142,6 +142,7 @@ export const CONSTANTS = {
     SPRINT_CARD_TITLE: "Sprint #%s",
     SPRINT_CARD_SUBTITLE: "Submitted on %s",
     LOADING_SPRINT_DETAILS: "Loading sprint details...",
+    SPRINT_LABEL: "Select Sprint",
     // Logs Sprint Dummy Data
     SPRINT_DATE: "Sep 2 2025",
     TEAM_MEMBER_TITLE: "Team Member",
@@ -323,7 +324,14 @@ export const CONSTANTS = {
     // Button States
     BUTTON_STATE_MEMBER: 'member',
     BUTTON_STATE_TEAM: 'team',
+    BUTTON_STATE_SEND: 'send',
+    BUTTON_STATE_HISTORY: 'history',
     ADMIN_ROLE_LABEL: '(Admin)',
+
+    // Role Values
+    ROLE_ADMIN: 'admin',
+    ROLE_MANAGER: 'manager',
+    ROLE_TEAM_MEMBER: 'team member',
 
     // Log Form Field Names
     FIELD_SPRINT_NUM: 'sprintNum',

@@ -1,13 +1,12 @@
 import React, { useEffect, useState, createContext, useContext, useMemo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { loginUser as apiLogin } from '../services/authService';
-import { getUser, getProfilePicture } from '../services/usersService';
-import { reset } from '../services/navigationService'
-import { CONSTANTS } from '../utils/CONSTANTS';
+import { loginUser as apiLogin } from '../../../../network/authService';
+import { getUser, getProfilePicture } from '../../../../network/usersService';
+import { CONSTANTS } from '../../../../utils/constants';
 
 const AuthContext = createContext(null);
 
-export const AuthProvider = ({ children }) => {
+export const AuthProvider = ({ children, resetNavigation }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
@@ -36,7 +35,7 @@ export const AuthProvider = ({ children }) => {
             const userWithProfilePicture = { ...loggedInUser, profilePicture };
             setUser(userWithProfilePicture);
             await AsyncStorage.setItem('user', JSON.stringify(userWithProfilePicture));
-            reset(CONSTANTS.SCREEN_MAIN);
+            resetNavigation(CONSTANTS.SCREEN_MAIN);
             return userWithProfilePicture;
         }
         return loggedInUser;
@@ -45,7 +44,7 @@ export const AuthProvider = ({ children }) => {
     const logout = async () => {
         setUser(null);
         await AsyncStorage.removeItem('user');
-        reset(CONSTANTS.SCREEN_ONBOARDING);
+        resetNavigation(CONSTANTS.SCREEN_ONBOARDING);
     };
 
     const refreshUser = async (userId) => {

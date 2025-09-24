@@ -8,7 +8,7 @@ import {
     layout,
     componentStyles,
     CONSTANTS
-} from '../../../design/tokens';
+} from '../../design';
 
 const CustomAppbar = ({
     title,

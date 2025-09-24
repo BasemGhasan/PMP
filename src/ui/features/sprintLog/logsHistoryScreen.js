@@ -5,17 +5,17 @@ import {
     FlatList
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import CustomCard from '../../components/uitemp/customCard';
-import SafeScreen from '../../components/uitemp/safeScreen';
-import { getAllLogs } from '../../services/logsService';
-import { getUsersInTeam } from '../../services/usersService';
-import { useAuth } from '../../contexts/useAuth';
+import CustomCard from '../../components/primitives/customCard';
+import SafeScreen from '../../components/primitives/safeScreen';
+import { getAllLogs } from '../../../network/logsService';
+import { getUsersInTeam } from '../../../network/usersService';
+import { useAuth } from '../authentication/context/useAuth';
 import {
     colors,
     screenStyles,
     CONSTANTS,
     commonStyles,
-} from '../../design/tokens';
+} from '../../design';
 
 export default function LogsHistoryScreen() {
     const navigation = useNavigation();
@@ -29,11 +29,11 @@ export default function LogsHistoryScreen() {
                 let logs = await getAllLogs();
 
                 if (user) {
-                    if (user.role === 'manager') {
+                    if (user.role === CONSTANTS.ROLE_MANAGER) {
                         const teamMembers = await getUsersInTeam(user.team);
                         const teamMemberIds = teamMembers.map(member => member.id);
                         logs = logs.filter(log => teamMemberIds.includes(log.teamMember));
-                    } else if (user.role === 'team member') {
+                    } else if (user.role === CONSTANTS.ROLE_TEAM_MEMBER) {
                         logs = logs.filter(log => log.teamMember === user.id);
                     }
                 }

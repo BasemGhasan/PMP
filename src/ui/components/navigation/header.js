@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { componentStyles } from '../../../design/tokens';
+import { componentStyles } from '../../design';
 
 // This is a reusable header component
 const Header = ({ title, subtitle, style, titleStyle, subtitleStyle }) => {

@@ -16,19 +16,19 @@ import {
     commonPatterns,
     CONSTANTS,
     commonStyles,
-} from '../../design/tokens';
-import useAuthForm from "../../hooks/useAuthForm";
+} from '../../design';
+import useAuthForm from "../../../hooks/useAuthForm";
 import * as Yup from "yup";
-import { calculateScoreAndPercentage } from "../../services/logCalculationsService";
-import { getLogsInSprint, deleteLog, updateLog } from '../../services/logsService';
-import { getUser, getUsersInTeam } from '../../services/usersService';
-import { useAuth } from '../../contexts/useAuth';
+import { calculateScoreAndPercentage } from "../../../utils/logCalculations";
+import { getLogsInSprint, deleteLog, updateLog } from '../../../network/logsService';
+import { getUser, getUsersInTeam } from '../../../network/usersService';
+import { useAuth } from '../authentication/context/useAuth';
 
 export default function EditLogsScreen({ navigation }) {
     const route = useRoute();
     const { user } = useAuth();
     const { sprintNumber } = route.params;
-    const isTeamMember = user?.role === 'team member';
+    const isTeamMember = user?.role === CONSTANTS.ROLE_TEAM_MEMBER;
     const [isOverlayVisible, setOverlayVisible] = useState(false);
     const [logs, setLogs] = useState([]);
     const [teamMemberOptions, setTeamMemberOptions] = useState([]);
@@ -127,7 +127,7 @@ export default function EditLogsScreen({ navigation }) {
             try {
                 let sprintLogs = await getLogsInSprint(sprintNumber);
 
-                if (user && user.role === 'manager') {
+                if (user && user.role === CONSTANTS.ROLE_MANAGER) {
                     const teamMembers = await getUsersInTeam(user.team);
                     const teamMemberIds = teamMembers.map(member => member.id);
                     sprintLogs = sprintLogs.filter(log => teamMemberIds.includes(log.teamMember));

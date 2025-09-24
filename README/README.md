@@ -21,16 +21,16 @@ This application follows a component-based architecture with clear separation of
 
 #### Design System Hierarchy
 
-*Atomic Components (src/components/)* - Basic UI building blocks:
+*Atomic Components (src/ui/components/)* - Basic UI building blocks:
 - customInput.js, customButton.js, customDropdown.js - Form elements with consistent styling
 - customCard.js, customLink.js - Content containers and navigation elements
 
-*Molecular Components (src/components/)* - Combined functionality:
+*Molecular Components (src/ui/components/)* - Combined functionality:
 - customAppbar.js - Navigation header with context-aware actions
 - customOverlay.js - Modal system for confirmations and forms
 - header.js - Semantic headings with subtitle support
 
-*Organism Components (src/components/)* - Complex business features:
+*Organism Components (src/ui/components/)* - Complex business features:
 - logForm.js - Complete sprint evaluation with automated scoring
 - chartsForm.js - Data visualization with AI-powered insights
 - bottomNavi.js - Main navigation with role-based access
@@ -68,8 +68,6 @@ The application uses a hybrid state management approach:
 ### Custom Hooks for Reusability (src/hooks/)
 - **useProfilePictureManager.js** - Encapsulates image upload/deletion with callback pattern for decoupled success handling
 - **useMemberOptions.js** - Provides role-based user filtering with automatic permission checks
-- **useAuth.js** - Manages authentication state with session persistence
-- **useUsers.js** - Caches user lists to avoid repeated API calls
 - **useAuthForm.js** - Handles authentication form logic and validation
 
 ### Navigation Architecture
@@ -82,21 +80,24 @@ Navigation is managed by React Navigation with authentication-based routing:
 - *BottomNavi* - Primary tab navigation (Users, Charts, Logs)
 
 *Screen Organization:*
-- **Authentication (src/screens/authentication/):** 
+- **Authentication (src/ui/features/authentication/):** 
 loginScreen.js, forgotPasswordScreen.js
 
-- **Dashboard (src/screens/dashboard/):** 
-chartsScreen.js, logsScreen.js, usersScreen.js, onboardingScreen.js
+- **Dashboard (src/ui/features/dashboard/):** 
+chartsScreen.js, logsScreen.js, usersScreen.js
 
-- **Sprint Log (src/screens/sprintLog/):** 
+- **Sprint Log (src/ui/features/sprintLog/):** 
 editLogsScreen.js, logsHistoryScreen.js, submitLogsScreen.js
 
-- **User Management (src/screens/userManagement/):** 
+- **User Management (src/ui/features/userManagement/):** 
 createUserScreen.js, editProfileScreen.js, editUserScreen.js
 
-*Navigation Guard:* The app automatically routes users between auth and main stacks based on authentication state managed by the useAuth hook.
+- **Main UI (src/ui/):** 
+main.js (onboarding screen)
 
-*Programmatic Navigation:* navigationService.js enables navigation from non-UI contexts, particularly for authentication flow transitions and stack resets.
+*Navigation Guard:* The app automatically routes users between auth and main stacks based on authentication state managed by the AuthProvider context.
+
+*Programmatic Navigation:* Navigation reset functionality is provided by App.js and passed through context to handle authentication flow transitions and stack resets.
 
 ### Security & Performance
 
@@ -119,21 +120,29 @@ createUserScreen.js, editProfileScreen.js, editUserScreen.js
 
 ### Application Folder Structure
 
-- App.js                          # Entry point with navigation and provider setup
-- /assets                         # Images, logos, and static resources
+- App.js                          # Entry point with navigation, provider setup, and navigation utilities
 - /src
-  - /components                   # Reusable UI components (atomic to organism level)
+  - /assets                       # Images, logos, and static resources  
   - /hooks                        # Custom React hooks for state management
-  - /importingTokens             # Centralized style and asset imports
-  - /screens                      # Application screens organized by feature
-    - /authentication             # Login and password recovery
-    - /dashboard                  # Main dashboard screens
-    - /sprintLog                 # Sprint logging functionality
-    - /userManagement            # User CRUD operations
-  - /styles                       # Design system and global styles
-  - /text                         # String constants and localization
-  - /theme                        # Color schemes and sizing tokens
-  - /utils                        # General utility functions
+  - /network                      # API services and backend communication
+    - /aiService                  # AI integration services (Gemini)
+  - /ui                           # User interface components and screens
+    - /components                 # Reusable UI components (atomic to organism level)
+      - /charts                   # Chart-specific components
+      - /forms                    # Form-related components
+      - /navigation               # Navigation components
+      - /primitives               # Basic UI building blocks
+    - /design                     # Design system and styling
+      - /styles                   # Stylesheet definitions
+      - /theme                    # Color schemes and sizing tokens
+      - /assets.js                # Centralized asset imports
+    - /features                   # Feature-based screen organization
+      - /authentication           # Login and password recovery
+      - /dashboard               # Main dashboard screens
+      - /sprintLog               # Sprint logging functionality
+      - /userManagement          # User CRUD operations
+    - main.js                     # Onboarding screen
+  - /utils                        # General utility functions and constants
 
 ## Server Architecture
 
@@ -141,16 +150,17 @@ createUserScreen.js, editProfileScreen.js, editUserScreen.js
 
 The server architecture is built around Firebase services with custom abstraction layers for business logic and external integrations.
 
-#### Firebase Abstraction (src/firebase/)
-- **users.js** - User CRUD operations with role validation and profile management
-- **logs.js** - Sprint log management with automated scoring and performance tracking
+#### Firebase Abstraction (src/network/)
+- **usersService.js** - User CRUD operations with role validation and profile management
+- **logsService.js** - Sprint log management with automated scoring and performance tracking
+- **authService.js** - Authentication utilities, session management, and role-based access control
 
-#### Business Logic Layer (src/functions/)
-- **auth.js** - Authentication utilities, session management, and role-based access control
+#### Business Logic Layer (src/utils/)
 - **logCalculations.js** - Performance scoring algorithms and analytics calculations
+- **constants.js** - Application constants including roles, field names, and UI strings
+- **localStorage.js** - AsyncStorage utilities for session persistence
 
-#### External Services Integration (src/services/)
-- **navigationService.js** - Programmatic navigation from non-UI contexts
+#### External Services Integration (src/network/aiService/)
 - **gemini.js** - AI service integration with error handling, response caching, and performance insights
 
 ### Data Flow Architecture
@@ -189,7 +199,9 @@ User Action → Component Handler → Validation → Service Layer → Firebase 
 ### Server Folder Structure
 
 - /src
-  - /firebase                     # Data layer - Firebase service integrations
-  - /functions                    # Business logic and utility functions
-  - /services                     # Shared services (navigation, AI integration)
-  - /utils                        # General utility functions
+  - /network                      # Data layer - API services and backend communication
+    - /aiService                  # AI service integration (Gemini API)
+  - /utils                        # Business logic and utility functions
+    - logCalculations.js          # Performance scoring algorithms
+    - constants.js                # Application constants and configuration
+    - localStorage.js             # Local storage utilities
