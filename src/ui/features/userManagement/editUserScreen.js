@@ -23,7 +23,7 @@ import { Ionicons } from "@expo/vector-icons";
 import useAuthForm from "../../../hooks/useAuthForm";
 import * as Yup from "yup";
 import { useRoute } from "@react-navigation/native";
-import { updateUser, deleteUser, getUser, getProfilePicture } from "../../../network/usersService";
+import { updateUser, deleteUser, getUser, getProfilePicture, isEmailInUse } from "../../../network/usersService";
 import { useUsers } from "./context/useUsers";
 import { deleteField } from "firebase/firestore";
 import { useProfilePictureManager } from "../../../hooks/useProfilePictureManager";
@@ -85,7 +85,7 @@ export default function EditUserScreen({ navigation }) {
                         }
                         const teamHasManager = users.some(
                             (u) =>
-                                u.id !== user.id &&
+                                u.id !== detailedUser.id &&
                                 u.team === value &&
                                 u.role === CONSTANTS.ROLE_MANAGER
                         );
@@ -107,23 +107,28 @@ export default function EditUserScreen({ navigation }) {
         },
         validationSchema: validationSchema,
         enableReinitialize: true,
-        onSubmit: async (values) => {
+        onSubmit: async (values, { setFieldError }) => {
             setIsLoading(true);
-            // We are creating a new object to avoid mutating the original values object
-            const updatedData = {
-                fullName: values.fullName,
-                email: values.email,
-                role: values.role,
-                team: values.team,
-                password: values.password,
-            };
-
-            // If the user is an admin, remove the team field.
-            if (updatedData.role === CONSTANTS.ROLE_ADMIN) {
-                updatedData.team = deleteField();
-            }
-
             try {
+                const emailInUse = await isEmailInUse(values.email, detailedUser.id);
+                if (emailInUse) {
+                    setFieldError(CONSTANTS.FIELD_EMAIL, 'That email address is already in use!');
+                    return;
+                }
+                // We are creating a new object to avoid mutating the original values object
+                const updatedData = {
+                    fullName: values.fullName,
+                    email: values.email,
+                    role: values.role,
+                    team: values.team,
+                    password: values.password,
+                };
+
+                // If the user is an admin, remove the team field.
+                if (updatedData.role === CONSTANTS.ROLE_ADMIN) {
+                    updatedData.team = deleteField();
+                }
+
                 await updateUser(detailedUser.id, updatedData);
                 setSuccessOverlayVisible(true);
             } catch (error) {

@@ -17,6 +17,99 @@ This application follows a component-based architecture with clear separation of
 - *Visualization:* React Native Chart Kit
 - *Local Storage:* AsyncStorage for session persistence
 
+### Application Modules
+
+The PMP application is organized into five core modules, each providing specific functionality for project management and performance tracking:
+
+### 🔐 Authentication Module
+*Location:* `src/ui/features/authentication/`
+
+The authentication system provides secure user access management with Firebase integration.
+
+**Key Features:**
+- **Login** - Secure user authentication with email/password
+- **Logout** - Session termination and state cleanup
+- **Forgot Password** - Password recovery via email reset links
+
+**Components:**
+- `loginScreen.js` - Main authentication interface
+- `forgotPasswordScreen.js` - Password recovery workflow
+- `useAuth.js` - Authentication context and state management
+
+### 👥 User Management Module
+*Location:* `src/ui/features/userManagement/`
+
+Comprehensive user administration system with role-based permissions and profile management.
+
+**Key Features:**
+- **Create Users** - Add new team members with role assignment
+- **Edit Users (Admin & Own)** - Update user profiles with permission-based access
+- **View Users** - Browse and filter user directory
+- **Delete Users** - Remove users from the system (admin-only)
+
+**Components:**
+- `createUserScreen.js` - New user creation interface
+- `editUserScreen.js` - User profile modification (admin)
+- `editProfileScreen.js` - Self-profile management
+- `useUsers.js` - User data context and operations
+
+### 📋 Sprint Log Module
+*Location:* `src/ui/features/sprintLog/`
+
+Sprint tracking and performance evaluation system with automated scoring and historical analysis.
+
+**Key Features:**
+- **Create Logs** - Submit new sprint evaluations with scoring
+- **Edit Logs** - Modify existing sprint entries
+- **View Logs** - Browse sprint history and performance data
+- **Delete Logs** - Remove sprint entries (with permission checks)
+
+**Components:**
+- `submitLogsScreen.js` - New sprint log creation
+- `editLogsScreen.js` - Sprint log modification interface
+- `logsHistoryScreen.js` - Historical sprint data browser
+
+**Business Logic:**
+- `logCalculations.js` - Automated performance scoring algorithms
+
+### 🤖 AI Module
+*Location:* `src/network/aiService/`
+
+Intelligent performance analysis powered by Google Gemini API with caching and insight generation.
+
+**Key Features:**
+- **View AI Summaries** - Generated performance insights and recommendations
+- **View Patterns & Charts** - Visual charts of logs data that can be analyzed using AI for insights generation
+
+**Components:**
+- `gemini.js` - AI service integration and response handling
+- Intelligent caching system for performance optimization
+- Error handling and retry logic for reliable AI interactions
+
+**Integration Points:**
+- Performance data analysis from sprint logs
+- Trend identification across user activities
+- Automated insights generation for dashboard displays
+
+### 📊 Dashboard Module
+*Location:* `src/ui/features/dashboard/`
+
+Multi-functional dashboard system providing three core interfaces: performance analytics with AI insights, sprint log management, and user administration - all with role-based access control.
+
+**Key Features:**
+- **Access Dashboard (Role-Based)** - Permission-controlled access with different views for admins, team managers, and team members
+- **Switch View** - Toggle between dashboard perspectives (charts, logs, users)
+
+**Screen Components:**
+- `chartsScreen.js` - Performance analytics with three chart types, AI insights, and role-based user selection
+- `logsScreen.js` - Sprint log hub that adapts by role — history-only for members, submit/history toggle for admins
+- `usersScreen.js` - User directory with search, role-based filtering, and management navigation
+
+**Chart System Components:**
+- `chartsContainer.js` - Container with form validation, member selection, and state management
+- `lineChart.js` - Reusable chart component using react-native-chart-kit with custom styling
+- `chartsForm.js` - Chart display with AI insights, refresh functionality, and performance statistics
+
 ### Component Architecture
 
 #### Design System Hierarchy

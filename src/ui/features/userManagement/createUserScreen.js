@@ -17,9 +17,7 @@ import {
 } from '../../design';
 import useAuthForm from "../../../hooks/useAuthForm";
 import * as Yup from "yup";
-import { createUser } from "../../../network/usersService";
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { db } from "../../../../firebaseConfig";
+import { createUser, isEmailInUse } from "../../../network/usersService";
 import { useUsers } from "./context/useUsers";
 
 export default function CreateUserScreen({navigation}) {
@@ -62,14 +60,11 @@ export default function CreateUserScreen({navigation}) {
             [CONSTANTS.FIELD_PASSWORD]: "",
         },
         validationSchema: validationSchema,
-        onSubmit: async (values, { resetForm, setFieldError }) => {
+        onSubmit: async (values, { setFieldError }) => {
             setIsLoading(true);
             try {
-                const usersCollection = collection(db, "users");
-                const q = query(usersCollection, where("email", "==", values[CONSTANTS.FIELD_EMAIL]));
-                const querySnapshot = await getDocs(q);
-
-                if (!querySnapshot.empty) {
+                const emailInUse = await isEmailInUse(values[CONSTANTS.FIELD_EMAIL]);
+                if (emailInUse) {
                     setFieldError(CONSTANTS.FIELD_EMAIL, 'That email address is already in use!');
                     return;
                 }
@@ -84,7 +79,6 @@ export default function CreateUserScreen({navigation}) {
                 setOverlayVisible(true);
             } catch (error) {
                 console.error("Error creating user: ", error);
-                // Optionally, show a generic error message to the user
             } finally {
                 setIsLoading(false);
             }
