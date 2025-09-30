@@ -1,23 +1,31 @@
 # PMP Architecture Documentation
-
-## Application Architecture
+# Application Architecture
 
 This application follows a component-based architecture with clear separation of concerns between UI Components, State Management, and Business Logic. This modular approach ensures scalability and maintainability.
 
+---
+
 ### Technology Stack
 
-*Core Framework:* React Native 0.81.4 with Expo 54.0.6 and React 19.1.0
+*Core Framework:* React Native with Expo and React
 
 *Key Dependencies:*
-- *Navigation:* React Navigation v7 (Stack + Bottom Tabs)
+- *Navigation:* React Navigation (Stack + Bottom Tabs)
 - *State Management:* React Context API with custom hooks
 - *Forms:* Formik + Yup validation
-- *Backend:* Firebase 12.2.1 (Firestore, Auth, Storage)
+- *Backend:* Firebase (Firestore, Auth, Storage)
 - *AI Integration:* Google Gemini API for performance insights
 - *Visualization:* React Native Chart Kit
 - *Local Storage:* AsyncStorage for session persistence
+- *Email Service:* MailJet for sending emails
 
-### Application Modules
+<br>
+
+<img src="../src/assets/PMP%20Abstract%20Architecture%20Diagram.png" width="600">
+
+---
+
+## Application Modules
 
 The PMP application is organized into five core modules, each providing specific functionality for project management and performance tracking:
 
@@ -25,6 +33,12 @@ The PMP application is organized into five core modules, each providing specific
 *Location:* `src/ui/features/authentication/`
 
 The authentication system provides secure user access management with Firebase integration.
+
+<br>
+
+<img src="../src/assets/Authentication%20Module%20Architecture%20Diagram.png" width="500">
+
+<br>
 
 **Key Features:**
 - **Login** - Secure user authentication with email/password
@@ -36,10 +50,18 @@ The authentication system provides secure user access management with Firebase i
 - `forgotPasswordScreen.js` - Password recovery workflow
 - `useAuth.js` - Authentication context and state management
 
+---
+
 ### 👥 User Management Module
 *Location:* `src/ui/features/userManagement/`
 
 Comprehensive user administration system with role-based permissions and profile management.
+
+<br>
+
+<img src="../src/assets/User%20Management%20Module%20Architecture%20Diagram.png" width="500">
+
+<br>
 
 **Key Features:**
 - **Create Users** - Add new team members with role assignment
@@ -53,10 +75,18 @@ Comprehensive user administration system with role-based permissions and profile
 - `editProfileScreen.js` - Self-profile management
 - `useUsers.js` - User data context and operations
 
+---
+
 ### 📋 Sprint Log Module
 *Location:* `src/ui/features/sprintLog/`
 
 Sprint tracking and performance evaluation system with automated scoring and historical analysis.
+
+<br>
+
+<img src="../src/assets/Sprint%20Log%20Module%20Architecture%20Diagram.png" width="500">
+
+<br>
 
 **Key Features:**
 - **Create Logs** - Submit new sprint evaluations with scoring
@@ -72,10 +102,18 @@ Sprint tracking and performance evaluation system with automated scoring and his
 **Business Logic:**
 - `logCalculations.js` - Automated performance scoring algorithms
 
+---
+
 ### 🤖 AI Module
 *Location:* `src/network/aiService/`
 
 Intelligent performance analysis powered by Google Gemini API with caching and insight generation.
+
+<br>
+
+<img src="../src/assets/AI%20Module%20Architecture%20Diagram.png" width="500">
+
+<br>
 
 **Key Features:**
 - **View AI Summaries** - Generated performance insights and recommendations
@@ -91,10 +129,18 @@ Intelligent performance analysis powered by Google Gemini API with caching and i
 - Trend identification across user activities
 - Automated insights generation for dashboard displays
 
+---
+
 ### 📊 Dashboard Module
 *Location:* `src/ui/features/dashboard/`
 
 Multi-functional dashboard system providing three core interfaces: performance analytics with AI insights, sprint log management, and user administration - all with role-based access control.
+
+<br>
+
+<img src="../src/assets/Dashboard%20Module%20Architecture%20Diagram.png" width="500">
+
+<br>
 
 **Key Features:**
 - **Access Dashboard (Role-Based)** - Permission-controlled access with different views for admins, team managers, and team members
@@ -110,7 +156,9 @@ Multi-functional dashboard system providing three core interfaces: performance a
 - `lineChart.js` - Reusable chart component using react-native-chart-kit with custom styling
 - `chartsForm.js` - Chart display with AI insights, refresh functionality, and performance statistics
 
-### Component Architecture
+---
+
+## Component Architecture
 
 #### Design System Hierarchy
 
@@ -137,7 +185,9 @@ Multi-functional dashboard system providing three core interfaces: performance a
 - *Global State:* Context API provides shared data (authentication, user lists)
 - *Form State:* Formik manages complex form validation and submission
 
-### State Management Architecture
+---
+
+## State Management Architecture
 
 The application uses a hybrid state management approach:
 
@@ -158,12 +208,18 @@ The application uses a hybrid state management approach:
 - Context providers for frequently accessed data
 - Component memoization for expensive calculations
 
-### Custom Hooks for Reusability (src/hooks/)
+---
+
+## Custom Hooks for Reusability
+*Location:* `src/hooks/`
+
 - **useProfilePictureManager.js** - Encapsulates image upload/deletion with callback pattern for decoupled success handling
 - **useMemberOptions.js** - Provides role-based user filtering with automatic permission checks
 - **useAuthForm.js** - Handles authentication form logic and validation
 
-### Navigation Architecture
+---
+
+## Navigation Architecture
 
 Navigation is managed by React Navigation with authentication-based routing:
 
@@ -192,7 +248,9 @@ main.js (onboarding screen)
 
 *Programmatic Navigation:* Navigation reset functionality is provided by App.js and passed through context to handle authentication flow transitions and stack resets.
 
-### Security & Performance
+---
+
+## Security & Performance
 
 #### Security Architecture
 *Authentication Flow:* Firebase Auth → Profile Fetch → Session Storage → Navigation Reset
@@ -211,33 +269,42 @@ main.js (onboarding screen)
 - Dynamic user filtering to reduce dropdown sizes
 - Image optimization pipeline for profile pictures
 
-### Application Folder Structure
+---
 
-- App.js                          # Entry point with navigation, provider setup, and navigation utilities
-- /src
-  - /assets                       # Images, logos, and static resources  
-  - /hooks                        # Custom React hooks for state management
-  - /network                      # API services and backend communication
-    - /aiService                  # AI integration services (Gemini)
-  - /ui                           # User interface components and screens
-    - /components                 # Reusable UI components (atomic to organism level)
-      - /charts                   # Chart-specific components
-      - /forms                    # Form-related components
-      - /navigation               # Navigation components
-      - /primitives               # Basic UI building blocks
-    - /design                     # Design system and styling
-      - /styles                   # Stylesheet definitions
-      - /theme                    # Color schemes and sizing tokens
-      - /assets.js                # Centralized asset imports
-    - /features                   # Feature-based screen organization
-      - /authentication           # Login and password recovery
-      - /dashboard               # Main dashboard screens
-      - /sprintLog               # Sprint logging functionality
-      - /userManagement          # User CRUD operations
-    - main.js                     # Onboarding screen
-  - /utils                        # General utility functions and constants
+## Application Folder Structure
 
-## Server Architecture
+```
+smart_pmp/
+├── App.js                          # Entry point with navigation provider setup & utilities
+└── src/
+    ├── assets/                     # Images, logos, and static resources
+    ├── hooks/                      # Custom React hooks for state management
+    ├── network/                    # API services and backend communication
+    │   └── aiService/              # AI integration services (Gemini)
+    ├── ui/                         # User interface components and screens
+    │   ├── components/             # Reusable UI components (atomic to organism level)
+    │   │   ├── charts/             # Chart-specific components
+    │   │   ├── forms/              # Form-related components
+    │   │   ├── navigation/         # Navigation components
+    │   │   └── primitives/         # Basic UI building blocks
+    │   ├── design/                 # Design system and styling
+    │   │   ├── styles/             # Stylesheet definitions
+    │   │   ├── theme/              # Color schemes and sizing tokens
+    │   │   └── assets.js           # Centralized asset imports
+    │   ├── features/               # Feature-based screen organization
+    │   │   ├── authentication/    # Login and password recovery
+    │   │   ├── dashboard/          # Main dashboard screens
+    │   │   ├── sprintLog/          # Sprint logging functionality
+    │   │   └── userManagement/     # User CRUD operations
+    │   └── main.js                 # Onboarding screen
+    └── utils/                      # General utility functions and constants
+```
+
+&nbsp;
+
+&nbsp;
+
+# Server Architecture
 
 ### Service Layer Organization
 
@@ -256,7 +323,9 @@ The server architecture is built around Firebase services with custom abstractio
 #### External Services Integration (src/network/aiService/)
 - **gemini.js** - AI service integration with error handling, response caching, and performance insights
 
-### Data Flow Architecture
+---
+
+## Data Flow Architecture
 
 
 User Action → Component Handler → Validation → Service Layer → Firebase → State Update → UI Refresh
@@ -270,7 +339,9 @@ User Action → Component Handler → Validation → Service Layer → Firebase 
 5. *State Management:* React Context updates global application state
 6. *UI Updates:* Components re-render based on state changes
 
-### Backend Integration
+---
+
+## Backend Integration
 
 *Firebase Services:*
 - *Firestore Database:* Real-time document storage with subcollections for user logs
@@ -282,19 +353,25 @@ User Action → Component Handler → Validation → Service Layer → Firebase 
 - *Error Handling:* Comprehensive try-catch patterns with user-friendly error messaging
 - *Retry Logic:* Automatic retry for failed API calls with exponential backoff
 
-### Server-Side Security
+---
+
+## Server-Side Security
 
 *Data Validation:* Multi-layer validation ensuring data integrity
 *Role-Based Access:* Server-side permission checks for all data operations  
 *API Security:* Secure API key management and request authentication
 *Data Sanitization:* Input sanitization before database operations
 
-### Server Folder Structure
+---
 
-- /src
-  - /network                      # Data layer - API services and backend communication
-    - /aiService                  # AI service integration (Gemini API)
-  - /utils                        # Business logic and utility functions
-    - logCalculations.js          # Performance scoring algorithms
-    - constants.js                # Application constants and configuration
-    - localStorage.js             # Local storage utilities
+## Server Folder Structure
+
+```
+src/
+├── network/                        # Data layer - API services and backend communication
+│   └── aiService/                  # AI service integration (Gemini API)
+└── utils/                          # Business logic and utility functions
+    ├── logCalculations.js          # Performance scoring algorithms
+    ├── constants.js                # Application constants and configuration
+    └── localStorage.js             # Local storage utilities
+```
