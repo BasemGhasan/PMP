@@ -17,14 +17,17 @@
     "@react-navigation/native": "^7.1.17",
     "@react-navigation/stack": "^7.4.7",
     "and": "^0.0.3",
+    "axios": "^1.12.2",
     "bcryptjs": "^3.0.2",
-    "expo": "^54.0.6",
+    "expo": "~54.0.10",
+    "expo-image-manipulator": "~14.0.7",
+    "expo-image-picker": "^17.0.8",
     "expo-notifications": "^0.32.11",
     "expo-status-bar": "~3.0.8",
     "firebase": "^12.2.1",
     "formik": "^2.4.6",
     "object-hash": "^2.2.0",
-    "react": "^19.1.0",
+    "react": "19.1.0",
     "react-dom": "^19.1.0",
     "react-native": "^0.81.4",
     "react-native-chart-kit": "^6.12.0",
@@ -40,6 +43,7 @@
   "devDependencies": {
     "@babel/core": "^7.20.0",
     "@types/bcryptjs": "^2.4.6",
+    "expo-module-scripts": "^5.0.7",
     "react-native-dotenv": "^3.4.11"
   },
   "private": true
