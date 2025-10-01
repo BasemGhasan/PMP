@@ -44,7 +44,7 @@ export const AuthProvider = ({ children, resetNavigation }) => {
     const logout = async () => {
         setUser(null);
         await AsyncStorage.removeItem('user');
-        resetNavigation(CONSTANTS.SCREEN_ONBOARDING);
+        resetNavigation(CONSTANTS.SCREEN_LOGIN);
     };
 
     const refreshUser = async (userId) => {

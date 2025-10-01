@@ -35,7 +35,7 @@ export default function LoginScreen({ navigation }) {
             setError(null);
             setIsLoading(true);
             try {
-                await login(values[CONSTANTS.FIELD_EMAIL], values[CONSTANTS.FIELD_PASSWORD]);
+                await login(values[CONSTANTS.FIELD_EMAIL].toLowerCase(), values[CONSTANTS.FIELD_PASSWORD]);
             } catch (error) {
                 setError(error.message);
             } finally {

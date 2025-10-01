@@ -49,7 +49,7 @@ export const createUser = async (userData) => {
     // Store user data in Firestore
     const dataToSave = {
         fullName,
-        email,
+        email: email.toLowerCase(),
         role,
         password: hashedPassword,
     };
@@ -97,7 +97,7 @@ export const deleteUser = async (userId) => {
 
 export const isEmailInUse = async (email, userId = null) => {
     const usersCollection = collection(db, "users");
-    const q = query(usersCollection, where("email", "==", email));
+    const q = query(usersCollection, where("email", "==", email.toLowerCase()));
     const querySnapshot = await getDocs(q);
 
     if (querySnapshot.empty) {
@@ -118,7 +118,7 @@ export const isEmailInUse = async (email, userId = null) => {
 
 export const getUserByEmail = async (email) => {
     const usersCollection = collection(db, "users");
-    const q = query(usersCollection, where("email", "==", email));
+    const q = query(usersCollection, where("email", "==", email.toLowerCase()));
     const querySnapshot = await getDocs(q);
 
     if (querySnapshot.empty) {

@@ -63,7 +63,7 @@ export default function ForgotPasswordScreen({ navigation }) {
     const handleSendCode = async ({ email }) => {
         setIsLoading(true);
         try {
-            const foundUser = await getUserByEmail(email);
+            const foundUser = await getUserByEmail(email.toLowerCase());
             if (!foundUser) {
                 Alert.alert(CONSTANTS.ERROR_SENDING_CODE_TITLE, CONSTANTS.ERROR_NO_USER_FOUND_MESSAGE);
                 setIsLoading(false);
