@@ -6,10 +6,8 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import CustomCard from '../../components/primitives/customCard';
-import SafeScreen from '../../components/primitives/safeScreen';
-import { getAllLogs } from '../../../network/logsService';
-import { getUsersInTeam } from '../../../network/usersService';
 import { useAuth } from '../authentication/context/useAuth';
+import { useLogs } from "./context/useLogs";
 import {
     colors,
     screenStyles,
@@ -20,57 +18,34 @@ import {
 export default function LogsHistoryScreen() {
     const navigation = useNavigation();
     const { user } = useAuth();
+    const { logs, loading } = useLogs();
     const [sprints, setSprints] = useState([]);
-    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const fetchLogs = async () => {
-            try {
-                let logs = await getAllLogs();
+        const sprintsMap = new Map();
 
-                if (user) {
-                    if (user.role === CONSTANTS.ROLE_MANAGER) {
-                        const teamMembers = await getUsersInTeam(user.team);
-                        const teamMemberIds = teamMembers.map(member => member.id);
-                        logs = logs.filter(log => teamMemberIds.includes(log.teamMember));
-                    } else if (user.role === CONSTANTS.ROLE_TEAM_MEMBER) {
-                        logs = logs.filter(log => log.teamMember === user.id);
-                    }
+        logs.forEach(log => {
+            const { sprint, createdAt } = log;
+            // Ensure createdAt is a Date object before calling toDate
+            const date = createdAt && typeof createdAt.toDate === 'function' ? createdAt.toDate() : new Date(createdAt);
+
+            if (sprintsMap.has(sprint)) {
+                const existing = sprintsMap.get(sprint);
+                if (date > existing.latestDate) {
+                    sprintsMap.set(sprint, { ...existing, latestDate: date });
                 }
-
-                const sprintsMap = new Map();
-
-                logs.forEach(log => {
-                    const { sprint, createdAt } = log;
-                    const date = createdAt.toDate();
-
-                    if (sprintsMap.has(sprint)) {
-                        const existing = sprintsMap.get(sprint);
-                        if (date > existing.latestDate) {
-                            sprintsMap.set(sprint, { ...existing, latestDate: date });
-                        }
-                    } else {
-                        sprintsMap.set(sprint, {
-                            sprintNumber: sprint,
-                            latestDate: date,
-                            logCount: 1,
-                        });
-                    }
+            } else {
+                sprintsMap.set(sprint, {
+                    sprintNumber: sprint,
+                    latestDate: date,
+                    logCount: 1,
                 });
-
-                const sprintsData = Array.from(sprintsMap.values()).sort((a, b) => b.sprintNumber - a.sprintNumber);
-                setSprints(sprintsData);
-            } catch (error) {
-                console.error("Error fetching logs:", error);
-            } finally {
-                setLoading(false);
             }
-        };
+        });
 
-        if (user) {
-            fetchLogs();
-        }
-    }, [user]);
+        const sprintsData = Array.from(sprintsMap.values()).sort((a, b) => b.sprintNumber - a.sprintNumber);
+        setSprints(sprintsData);
+    }, [logs]);
 
     const formatDate = (date) => {
         const options = { year: 'numeric', month: 'short', day: 'numeric' };

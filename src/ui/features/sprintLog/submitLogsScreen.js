@@ -19,12 +19,13 @@ import {
 import useAuthForm from "../../../hooks/useAuthForm";
 import * as Yup from "yup";
 import { useAuth } from "../authentication/context/useAuth";
-import useMemberOptions from "../../../hooks/useMemberOptions"; // Import the new hook
-import { createLog, getLogsInSprint, getLogsByUser } from "../../../network/logsService";
+import useMemberOptions from "../../../hooks/useMemberOptions";
+import { useLogs } from "./context/useLogs";
 import { calculateScoreAndPercentage } from "../../../utils/logCalculations";
 
 export default function SubmitLogsScreen() {
     const { user } = useAuth();
+    const { addLog } = useLogs();
     const [isOverlayVisible, setOverlayVisible] = useState(false);
     const [availableMemberOptions, setAvailableMemberOptions] = useState([]);
     const [filteredSprintOptions, setFilteredSprintOptions] = useState(CONSTANTS.SPRINT_OPTIONS);
@@ -124,7 +125,7 @@ export default function SubmitLogsScreen() {
                     engagementPercentage: section3Percentage,
                 };
 
-                await createLog(logData);
+                await addLog(logData);
                 setOverlayVisible(true);
                 resetForm();
                 // Manually trigger the useEffect to re-filter the user list

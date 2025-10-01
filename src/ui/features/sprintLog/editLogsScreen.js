@@ -20,19 +20,18 @@ import {
 import useAuthForm from "../../../hooks/useAuthForm";
 import * as Yup from "yup";
 import { calculateScoreAndPercentage } from "../../../utils/logCalculations";
-import { getLogsInSprint, deleteLog, updateLog } from '../../../network/logsService';
 import { getUser, getUsersInTeam } from '../../../network/usersService';
 import { useAuth } from '../authentication/context/useAuth';
+import { useLogs } from "./context/useLogs";
 
 export default function EditLogsScreen({ navigation }) {
     const route = useRoute();
     const { user } = useAuth();
     const { sprintNumber } = route.params;
+    const { logs: allLogs, loading, updateLog, deleteLog } = useLogs();
     const isTeamMember = user?.role === CONSTANTS.ROLE_TEAM_MEMBER;
     const [isOverlayVisible, setOverlayVisible] = useState(false);
-    const [logs, setLogs] = useState([]);
     const [teamMemberOptions, setTeamMemberOptions] = useState([]);
-    const [loading, setLoading] = useState(true);
 
     const validationSchema = Yup.object().shape({
         [CONSTANTS.FIELD_TEAM_MEMBER]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
@@ -73,7 +72,7 @@ export default function EditLogsScreen({ navigation }) {
             [CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]: '',
         },
         validationSchema: validationSchema,
-        onSubmit: (values) => {
+        onSubmit: async (values) => {
             const section1Values = [
                 values[CONSTANTS.FIELD_COMPLIANCE_PR_CREATION],
                 values[CONSTANTS.FIELD_COMPLIANCE_PR_NOTIFICATION],
@@ -116,62 +115,45 @@ export default function EditLogsScreen({ navigation }) {
                 engagementPercentage: section3Percentage,
             };
 
-            updateLog(logData, logData.id);
+            await updateLog(logData, logData.id);
             setOverlayVisible(true);
         },
     });
 
+
     useEffect(() => {
-        const fetchData = async () => {
-            setLoading(true);
-            try {
-                let sprintLogs = await getLogsInSprint(sprintNumber);
+        const sprintLogs = allLogs.filter(log => log.sprint === sprintNumber);
 
-                if (user && user.role === CONSTANTS.ROLE_MANAGER) {
-                    const teamMembers = await getUsersInTeam(user.team);
-                    const teamMemberIds = teamMembers.map(member => member.id);
-                    sprintLogs = sprintLogs.filter(log => teamMemberIds.includes(log.teamMember));
-                }
-                
-                setLogs(sprintLogs);
-
-                if (isTeamMember) {
-                    const userLog = sprintLogs.find(log => log.teamMember === user.id);
-                    if (userLog) {
-                        formik.setValues(userLog);
-                    }
-                    setTeamMemberOptions([{ label: user.fullName, value: user.id }]);
-                } else {
-                    const userIds = [...new Set(sprintLogs.map(log => log.teamMember))];
-                    const usersPromises = userIds.map(userId => getUser(userId));
-                    const users = await Promise.all(usersPromises);
-
-                    const options = users.filter(user => user).map(user => ({
-                        label: user.fullName,
-                        value: user.id,
-                    }));
-                    setTeamMemberOptions(options);
-                }
-            } catch (error) {
-                console.error("Error fetching data for EditLogsScreen:", error);
-            } finally {
-                setLoading(false);
+        if (isTeamMember) {
+            const userLog = sprintLogs.find(log => log.teamMember === user.id);
+            if (userLog) {
+                formik.setValues(userLog);
             }
-        };
-
-        if (user) {
-            fetchData();
+            setTeamMemberOptions([{ label: user.fullName, value: user.id }]);
+        } else {
+            const fetchUsers = async () => {
+                const userIds = [...new Set(sprintLogs.map(log => log.teamMember))];
+                const usersPromises = userIds.map(userId => getUser(userId));
+                const users = await Promise.all(usersPromises);
+                const options = users.filter(Boolean).map(user => ({
+                    label: user.fullName,
+                    value: user.id,
+                }));
+                setTeamMemberOptions(options);
+            };
+            fetchUsers();
         }
-    }, [sprintNumber, user]);
+    }, [allLogs, sprintNumber, isTeamMember, user]);
 
     useEffect(() => {
         if (!isTeamMember) {
-            const selectedLog = logs.find(log => log.teamMember === formik.values[CONSTANTS.FIELD_TEAM_MEMBER]);
+            const sprintLogs = allLogs.filter(log => log.sprint === sprintNumber);
+            const selectedLog = sprintLogs.find(log => log.teamMember === formik.values[CONSTANTS.FIELD_TEAM_MEMBER]);
             if (selectedLog) {
                 formik.setValues(selectedLog);
             }
         }
-    }, [formik.values[CONSTANTS.FIELD_TEAM_MEMBER], isTeamMember, logs]);
+    }, [formik.values[CONSTANTS.FIELD_TEAM_MEMBER], isTeamMember, allLogs, sprintNumber]);
 
     if (loading) {
         return (
@@ -203,7 +185,8 @@ export default function EditLogsScreen({ navigation }) {
                     formik={formik}
                     memberOptions={teamMemberOptions}
                     onDelete={async () => {
-                        const selectedLog = logs.find(log => log.teamMember === formik.values[CONSTANTS.FIELD_TEAM_MEMBER]);
+                        const sprintLogs = allLogs.filter(log => log.sprint === sprintNumber);
+                        const selectedLog = sprintLogs.find(log => log.teamMember === formik.values[CONSTANTS.FIELD_TEAM_MEMBER]);
                         if (selectedLog) {
                             await deleteLog(selectedLog.id);
                             navigation.goBack();
@@ -220,6 +203,7 @@ export default function EditLogsScreen({ navigation }) {
                             style={screenStyles.CreateUserBtns}
                             backgroundColor={colors.primary}
                             onPress={formik.handleSubmit}
+                            loading={formik.isSubmitting}
                         />
                         <CustomButton
                             title={CONSTANTS.OVERLAY_CANCEL_BUTTON}

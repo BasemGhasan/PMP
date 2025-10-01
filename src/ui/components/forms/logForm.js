@@ -7,7 +7,7 @@ import CustomLink from '../primitives/customLink';
 import CustomOverlay from '../primitives/customOverlay';
 import CustomCard from '../primitives/customCard';
 import { calculateScoreAndPercentage } from '../../../utils/logCalculations';
-import { getLogsInSprint, getLogsByUser } from '../../../network/logsService';
+import { useLogs } from '../../features/sprintLog/context/useLogs';
 import {
     screenStyles,
     commonPatterns,
@@ -35,6 +35,8 @@ const LogForm = ({
 }) => {
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
     const [isDeleting, setDeleting] = React.useState(false);
+    // Use the logs context to get all logs data
+    const { logs } = useLogs();
 
     const section1Values = [
         formik.values[CONSTANTS.FIELD_COMPLIANCE_PR_CREATION],
@@ -80,11 +82,12 @@ const LogForm = ({
     React.useEffect(() => {
         if (showSprintInfo) {
             const sprint = formik.values[CONSTANTS.FIELD_SPRINT_NUM];
-            const filterSubmittedUsers = async () => {
+            const filterSubmittedUsers = () => {
                 if (allMemberOptions.length > 0 && sprint) {
                     try {
-                        const logs = await getLogsInSprint(sprint);
-                        const submittedUserIds = logs.map(log => log[CONSTANTS.FIELD_TEAM_MEMBER]);
+                        // Filter logs by sprint using context data
+                        const sprintLogs = logs.filter(log => log.sprint === sprint);
+                        const submittedUserIds = sprintLogs.map(log => log[CONSTANTS.FIELD_TEAM_MEMBER]);
                         const availableUsers = allMemberOptions.filter(u => !submittedUserIds.includes(u.value));
                         setAvailableMemberOptions(availableUsers);
                     } catch (error) {
@@ -99,16 +102,17 @@ const LogForm = ({
 
             filterSubmittedUsers();
         }
-    }, [allMemberOptions, formik.values[CONSTANTS.FIELD_SPRINT_NUM], user?.role, submissionCount, showSprintInfo]);
+    }, [allMemberOptions, formik.values[CONSTANTS.FIELD_SPRINT_NUM], user?.role, submissionCount, showSprintInfo, logs]);
 
     React.useEffect(() => {
         if (showSprintInfo) {
             const teamMember = formik.values[CONSTANTS.FIELD_TEAM_MEMBER];
-            const filterSprintOptions = async () => {
+            const filterSprintOptions = () => {
                 if (teamMember) {
                     try {
-                        const logs = await getLogsByUser(teamMember);
-                        const submittedSprints = logs.map(log => log.sprint);
+                        // Filter logs by user using context data
+                        const userLogs = logs.filter(log => log[CONSTANTS.FIELD_TEAM_MEMBER] === teamMember);
+                        const submittedSprints = userLogs.map(log => log.sprint);
                         const availableSprints = CONSTANTS.SPRINT_OPTIONS.filter(sprint => !submittedSprints.includes(sprint.value));
                         setFilteredSprintOptions(availableSprints);
                     } catch (error) {
@@ -121,7 +125,7 @@ const LogForm = ({
 
             filterSprintOptions();
         }
-    }, [formik.values[CONSTANTS.FIELD_TEAM_MEMBER], showSprintInfo]);
+    }, [formik.values[CONSTANTS.FIELD_TEAM_MEMBER], showSprintInfo, logs]);
 
     return (
         <ScrollView

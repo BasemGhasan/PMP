@@ -9,12 +9,12 @@ import CustomAppbar from "../../components/navigation/customAppbar";
 import CustomDropdown from "../../components/forms/customDropdown";
 import CustomButton from "../../components/forms/customButton";
 import ChartsForm from "../../components/forms/chartsForm";
-import { getLogsByUser, getLogsByUsers } from "../../../network/logsService";
 import { getUsersInTeam } from "../../../network/usersService";
 import geminiApiClient from '../../../network/aiService/gemini';
 import hash from 'object-hash';
 import { getCachedInsight, setCachedInsight } from '../../../utils/localStorage';
 import { useAuth } from "../authentication/context/useAuth";
+import { useLogs } from "../sprintLog/context/useLogs";
 import {
     colors,
     screenStyles,
@@ -36,6 +36,7 @@ export default function ChartsScreen({
     setActiveButton,
 }) {
     const { user } = useAuth();
+    const { logs } = useLogs();
     const [complianceData, setComplianceData] = useState(initialChartData);
     const [qualityData, setQualityData] = useState(initialChartData);
     const [engagementData, setEngagementData] = useState(initialChartData);
@@ -113,7 +114,7 @@ export default function ChartsScreen({
 
         const fetchLogs = async () => {
             if (userIdToFetch) {
-                let logs = [];
+                let filteredLogs = [];
                 let teamMembersCount = 0;
 
                 if (activeButton === CONSTANTS.BUTTON_STATE_TEAM && !isTeamMember) {
@@ -121,16 +122,16 @@ export default function ChartsScreen({
                     teamMembersCount = members.length;
                     if (teamMembersCount > 0) {
                         const userIds = members.map(m => m.id);
-                        logs = await getLogsByUsers(userIds);
+                        filteredLogs = logs.filter(log => userIds.includes(log[CONSTANTS.FIELD_TEAM_MEMBER]));
                     }
                 } else {
-                    logs = await getLogsByUser(userIdToFetch);
+                    filteredLogs = logs.filter(log => log[CONSTANTS.FIELD_TEAM_MEMBER] === userIdToFetch);
                     setSprintsWithMissingLogs([]);
                 }
 
                 const sprints = {};
 
-                logs.forEach(log => {
+                filteredLogs.forEach(log => {
                     const sprintName = log.sprint;
                     if (!sprints[sprintName]) {
                         sprints[sprintName] = {
@@ -219,7 +220,7 @@ export default function ChartsScreen({
         };
 
         fetchLogs();
-    }, [selectedValue, user, isTeamMember, activeButton]);
+    }, [selectedValue, user, isTeamMember, activeButton, logs]);
 
     return (
         <View style={commonPatterns.screenContainer}>

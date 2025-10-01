@@ -4,6 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { AuthProvider, useAuth } from './src/ui/features/authentication/context/useAuth';
 import { UsersProvider } from './src/ui/features/userManagement/context/useUsers';
+import { LogsProvider } from './src/ui/features/sprintLog/context/useLogs';
 import { commonStyles } from './src/ui/design/styles/commonStyles';
 import { colors } from './src/ui/design/theme/colors';
 import { CONSTANTS } from './src/utils/constants';
@@ -85,7 +86,9 @@ export default function App() {
     <SafeAreaProvider>
       <AuthProvider resetNavigation={resetNavigation}>
         <UsersProvider>
-          <RootNavigator />
+          <LogsProvider>
+            <RootNavigator />
+          </LogsProvider>
         </UsersProvider>
       </AuthProvider>
     </SafeAreaProvider>
