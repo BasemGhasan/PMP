@@ -81,7 +81,7 @@ const LogForm = ({
 
     React.useEffect(() => {
         if (showSprintInfo) {
-            const sprint = formik.values[CONSTANTS.FIELD_SPRINT_NUM];
+            const sprint = formik.values[CONSTANTS.FIELD_SPRINT];
             const filterSubmittedUsers = () => {
                 if (allMemberOptions.length > 0 && sprint) {
                     try {
@@ -102,7 +102,7 @@ const LogForm = ({
 
             filterSubmittedUsers();
         }
-    }, [allMemberOptions, formik.values[CONSTANTS.FIELD_SPRINT_NUM], user?.role, submissionCount, showSprintInfo, logs]);
+    }, [allMemberOptions, formik.values[CONSTANTS.FIELD_SPRINT], user?.role, submissionCount, showSprintInfo, logs]);
 
     React.useEffect(() => {
         if (showSprintInfo) {
@@ -140,7 +140,7 @@ const LogForm = ({
                             style={commonPatterns.transparentSection}
                             title={CONSTANTS.CURRENT_SPRINT_LABEL}
                             titleStyle={commonStyles.labelStyle}
-                            subtitle={formik.values[CONSTANTS.FIELD_SPRINT_NUM] || ''}
+                            subtitle={formik.values[CONSTANTS.FIELD_SPRINT] || ''}
                         />
                         <Header
                             style={commonPatterns.transparentSection}
@@ -150,13 +150,13 @@ const LogForm = ({
                     </View>
                     <CustomDropdown
                         label={CONSTANTS.SPRINT_LABEL}
-                        value={formik.values[CONSTANTS.FIELD_SPRINT_NUM]}
-                        onSelect={value => formik.setFieldValue(CONSTANTS.FIELD_SPRINT_NUM, value)}
+                        value={formik.values[CONSTANTS.FIELD_SPRINT]}
+                        onSelect={value => formik.setFieldValue(CONSTANTS.FIELD_SPRINT, value)}
                         options={sprintOptions}
                         placeholder={CONSTANTS.SPRINT_LABEL}
                         style={screenStyles.logsDropdowns}
-                        error={formik.errors[CONSTANTS.FIELD_SPRINT_NUM]}
-                        touched={formik.touched[CONSTANTS.FIELD_SPRINT_NUM]}
+                        error={formik.errors[CONSTANTS.FIELD_SPRINT]}
+                        touched={formik.touched[CONSTANTS.FIELD_SPRINT]}
                         isRequired
                         disabled={readOnly}
                     />

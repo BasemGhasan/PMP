@@ -20,20 +20,27 @@ export const getUsers = async () => {
 };
 
 export const deleteProfilePicture = async (userId) => {
-    const profilePictureRef = doc(db, "profilePictures", userId);
-    await deleteDoc(profilePictureRef);
+    // Update user document to remove profilePicture field
+    const userDocRef = doc(db, "users", userId);
+    await updateDoc(userDocRef, {
+        profilePicture: null
+    });
 };
 
 export const uploadProfilePicture = async (userId, base64Image) => {
-    const profilePictureRef = doc(db, "profilePictures", userId);
-    await setDoc(profilePictureRef, { image: base64Image });
+    // Store profilePicture directly in user document
+    const userDocRef = doc(db, "users", userId);
+    await updateDoc(userDocRef, {
+        profilePicture: base64Image
+    });
 };
 
 export const getProfilePicture = async (userId) => {
-    const profilePictureRef = doc(db, "profilePictures", userId);
-    const profilePictureDoc = await getDoc(profilePictureRef);
-    if (profilePictureDoc.exists()) {
-        return profilePictureDoc.data().image;
+    // Get profilePicture from user document
+    const userDocRef = doc(db, "users", userId);
+    const userDoc = await getDoc(userDocRef);
+    if (userDoc.exists()) {
+        return userDoc.data().profilePicture || null;
     } else {
         return null;
     }

@@ -334,7 +334,7 @@ export const CONSTANTS = {
     ROLE_TEAM_MEMBER: 'team member',
 
     // Log Form Field Names
-    FIELD_SPRINT_NUM: 'sprintNum',
+    FIELD_SPRINT: 'sprint',
     FIELD_TEAM_MEMBER: 'teamMember',
     FIELD_COMPLIANCE_PR_CREATION: 'compliance_prCreation',
     FIELD_NOTES_PR_CREATION: 'notes_prCreation',

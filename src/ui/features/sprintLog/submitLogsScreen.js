@@ -37,7 +37,7 @@ export default function SubmitLogsScreen() {
     const formattedDate = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).replace(',', '');
 
     const validationSchema = Yup.object().shape({
-        [CONSTANTS.FIELD_SPRINT_NUM]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
+        [CONSTANTS.FIELD_SPRINT]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
         [CONSTANTS.FIELD_TEAM_MEMBER]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
         [CONSTANTS.FIELD_COMPLIANCE_PR_CREATION]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
         [CONSTANTS.FIELD_COMPLIANCE_PR_NOTIFICATION]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
@@ -54,7 +54,7 @@ export default function SubmitLogsScreen() {
 
     const formik = useAuthForm({
         initialValues: {
-            [CONSTANTS.FIELD_SPRINT_NUM]: '',
+            [CONSTANTS.FIELD_SPRINT]: '',
             [CONSTANTS.FIELD_TEAM_MEMBER]: '',
             [CONSTANTS.FIELD_COMPLIANCE_PR_CREATION]: '',
             [CONSTANTS.FIELD_NOTES_PR_CREATION]: '',
@@ -114,8 +114,8 @@ export default function SubmitLogsScreen() {
 
                 const logData = {
                     ...values,
-                    sprint: values[CONSTANTS.FIELD_SPRINT_NUM],
                     submittedBy: user.id,
+                    teamId: user.teamId || user.team, // Add teamId for optimized queries
                     createdAt: new Date(),
                     complianceScore: section1Score,
                     compliancePercentage: section1Percentage,

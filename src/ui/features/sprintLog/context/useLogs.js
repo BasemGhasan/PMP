@@ -1,7 +1,6 @@
 import React, { useState, useEffect, createContext, useContext } from 'react';
 import { useAuth } from '../../authentication/context/useAuth';
-import { getAllLogs, createLog as apiCreateLog, updateLog as apiUpdateLog, deleteLog as apiDeleteLog } from '../../../../network/logsService';
-import { getUsersInTeam } from '../../../../network/usersService';
+import { getLogsByUserRole, createLog as apiCreateLog, updateLog as apiUpdateLog, deleteLog as apiDeleteLog } from '../../../../network/logsService';
 import { CONSTANTS } from '../../../../utils/constants';
 
 const LogsContext = createContext();
@@ -21,16 +20,10 @@ export const LogsProvider = ({ children }) => {
 
             try {
                 setLoading(true);
-                let userLogs = await getAllLogs();
-
-                if (user.role === CONSTANTS.ROLE_MANAGER) {
-                    const teamMembers = await getUsersInTeam(user.team);
-                    const teamMemberIds = teamMembers.map(member => member.id);
-                    userLogs = userLogs.filter(log => teamMemberIds.includes(log.teamMember));
-                } else if (user.role === CONSTANTS.ROLE_TEAM_MEMBER) {
-                    userLogs = userLogs.filter(log => log.teamMember === user.id);
-                }
-
+                
+                // Use optimized query based on user role
+                const userLogs = await getLogsByUserRole(user);
+                
                 setLogs(userLogs);
             } catch (err) {
                 setError(err);

@@ -64,3 +64,45 @@ export const getAllLogs = async () => {
     const logsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     return logsList;
 };
+
+// =====================================
+// OPTIMIZED QUERIES FOR NEW STRUCTURE
+// =====================================
+
+export const getLogsByTeam = async (teamId) => {
+    const logsCollection = collection(db, "logs");
+    const q = query(logsCollection, where("teamId", "==", teamId));
+    const querySnapshot = await getDocs(q);
+    const logsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    return logsList;
+};
+
+export const getLogsByUserRole = async (user) => {
+    if (user.role === CONSTANTS.ROLE_ADMIN) {
+        // Admin sees all logs (keep current behavior)
+        return getAllLogs();
+    } else if (user.role === CONSTANTS.ROLE_MANAGER) {
+        // Manager sees team logs - use teamId if available, fallback to current method
+        try {
+            return await getLogsByTeam(user.team);
+        } catch (error) {
+            console.log("Falling back to old method for manager logs");
+            return getAllLogs();
+        }
+    } else {
+        // Team member sees own logs
+        return getLogsByUser(user.id);
+    }
+};
+
+export const getSprintLogsByTeam = async (sprint, teamId) => {
+    const logsCollection = collection(db, "logs");
+    const q = query(
+        logsCollection, 
+        where("sprint", "==", sprint),
+        where("teamId", "==", teamId)
+    );
+    const querySnapshot = await getDocs(q);
+    const logsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    return logsList;
+};
