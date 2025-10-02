@@ -14,10 +14,28 @@ import { CONSTANTS } from '../utils/constants';
 export default function useMemberOptions({ includeSelf = true } = {}) {
   const { user } = useAuth();
   const [memberOptions, setMemberOptions] = useState([]);
+  const [cacheTimestamp, setCacheTimestamp] = useState(null);
+  const [lastFetchKey, setLastFetchKey] = useState(null);
+  
+  // Cache duration: 10 minutes
+  const CACHE_DURATION = 10 * 60 * 1000;
 
   const fetchUsers = useCallback(async () => {
     if (!user) {
       setMemberOptions([]);
+      return;
+    }
+
+    // Create cache key based on user role, team, and includeSelf
+    const cacheKey = `${user.role}_${user.team}_${user.id}_${includeSelf}`;
+    const now = Date.now();
+    
+    // Check if we can use cached data
+    const cacheValid = cacheTimestamp && 
+                       lastFetchKey === cacheKey && 
+                       (now - cacheTimestamp) < CACHE_DURATION;
+
+    if (cacheValid && memberOptions.length > 0) {
       return;
     }
 
@@ -38,11 +56,13 @@ export default function useMemberOptions({ includeSelf = true } = {}) {
       
       const options = users.map(u => ({ label: u.fullName, value: u.id }));
       setMemberOptions(options);
+      setCacheTimestamp(now);
+      setLastFetchKey(cacheKey);
     } catch (error) {
       console.error(CONSTANTS.FETCH_MEMBER_OPTIONS_ERROR, error);
       setMemberOptions([]); // Reset on error
     }
-  }, [user?.role, user?.team, user?.id, includeSelf]);
+  }, [user?.role, user?.team, user?.id, includeSelf, cacheTimestamp, lastFetchKey, memberOptions.length]);
 
   useEffect(() => {
     fetchUsers();

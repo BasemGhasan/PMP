@@ -2,7 +2,8 @@ import React, { useState, useEffect } from "react";
 import {
     View,
     ActivityIndicator,
-    FlatList
+    FlatList,
+    Text
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import CustomCard from '../../components/primitives/customCard';
@@ -18,7 +19,7 @@ import {
 export default function LogsHistoryScreen() {
     const navigation = useNavigation();
     const { user } = useAuth();
-    const { logs, loading } = useLogs();
+    const { logs, loading, loadingMore, hasMore, loadMoreLogs } = useLogs();
     const [sprints, setSprints] = useState([]);
 
     useEffect(() => {
@@ -52,6 +53,18 @@ export default function LogsHistoryScreen() {
         return date.toLocaleDateString(undefined, options);
     };
 
+    const renderFooter = () => {
+        if (!loadingMore) return null;
+        return (
+            <View style={commonStyles.loadingContainer}>
+                <ActivityIndicator size="small" color={colors.primary} />
+                <Text style={{ marginTop: 10, color: colors.textSecondary }}>
+                    Loading more logs...
+                </Text>
+            </View>
+        );
+    };
+
     if (loading) {
         return (
             <View style={commonStyles.loadingContainer}>
@@ -61,7 +74,6 @@ export default function LogsHistoryScreen() {
     }
 
     return (
-
             <FlatList
                 data={sprints}
                 keyExtractor={(item) => item.sprintNumber.toString()}
@@ -75,6 +87,20 @@ export default function LogsHistoryScreen() {
                     />
                 )}
                 contentContainerStyle={screenStyles.LogsHistoryContainer}
+                // Infinite scroll optimizations
+                onEndReached={hasMore ? loadMoreLogs : null}
+                onEndReachedThreshold={0.1}
+                ListFooterComponent={renderFooter}
+                // Performance optimizations
+                initialNumToRender={20}
+                maxToRenderPerBatch={10}
+                windowSize={8}
+                removeClippedSubviews={true}
+                getItemLayout={(data, index) => ({
+                    length: 80, // Approximate height of CustomCard
+                    offset: 80 * index,
+                    index,
+                })}
             />
     );
 }

@@ -20,7 +20,7 @@ import {
 import useAuthForm from "../../../hooks/useAuthForm";
 import * as Yup from "yup";
 import { calculateScoreAndPercentage } from "../../../utils/logCalculations";
-import { getUser, getUsersInTeam } from '../../../network/usersService';
+import { getUser, getUsersInTeam, getUsersBatch } from '../../../network/usersService';
 import { useAuth } from '../authentication/context/useAuth';
 import { useLogs } from "./context/useLogs";
 
@@ -133,8 +133,8 @@ export default function EditLogsScreen({ navigation }) {
         } else {
             const fetchUsers = async () => {
                 const userIds = [...new Set(sprintLogs.map(log => log.teamMember))];
-                const usersPromises = userIds.map(userId => getUser(userId));
-                const users = await Promise.all(usersPromises);
+                // Use batch fetching instead of individual calls
+                const users = await getUsersBatch(userIds);
                 const options = users.filter(Boolean).map(user => ({
                     label: user.fullName,
                     value: user.id,

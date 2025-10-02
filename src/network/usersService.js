@@ -1,4 +1,4 @@
-import { doc, setDoc, collection, getDocs, updateDoc, deleteDoc, getDoc, query, where } from "firebase/firestore";
+import { doc, setDoc, collection, getDocs, updateDoc, deleteDoc, getDoc, query, where, documentId } from "firebase/firestore";
 import { db } from "../../firebaseConfig";
 import bcrypt from 'bcryptjs';
 
@@ -163,4 +163,30 @@ export const getUsersInTeam = async (team) => {
     const usersSnapshot = await getDocs(q);
     const usersList = usersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     return usersList;
+};
+
+// Batching user operations
+
+export const getUsersBatch = async (userIds) => {
+    if (!userIds || userIds.length === 0) {
+        return [];
+    }
+    
+    const users = [];
+    const userIdsChunks = [];
+    
+    // Split into chunks of 10
+    for (let i = 0; i < userIds.length; i += 10) {
+        userIdsChunks.push(userIds.slice(i, i + 10));
+    }
+    
+    for (const chunk of userIdsChunks) {
+        const usersCollection = collection(db, "users");
+        const q = query(usersCollection, where(documentId(), "in", chunk));
+        const usersSnapshot = await getDocs(q);
+        const usersList = usersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        users.push(...usersList);
+    }
+    
+    return users;
 };
