@@ -30,6 +30,7 @@ import CreateUserScreen from './src/ui/features/userManagement/createUserScreen'
 import EditProfileScreen from './src/ui/features/userManagement/editProfileScreen';
 import EditUserScreen from './src/ui/features/userManagement/editUserScreen';
 import BottomNavi from './src/ui/components/navigation/bottomNavi';
+import PerformanceTestScreen from './src/ui/features/performanceTest/performanceTestScreen';
 
 const Stack = createStackNavigator();
 
@@ -57,6 +58,7 @@ function MainStack() {
         <Stack.Screen name={CONSTANTS.SCREEN_CREATE_USER} component={CreateUserScreen} />
         <Stack.Screen name={CONSTANTS.SCREEN_EDIT_USER} component={EditUserScreen} />
         <Stack.Screen name={CONSTANTS.SCREEN_EDIT_LOG} component={EditLogsScreen} />
+        <Stack.Screen name="PerformanceTest" component={PerformanceTestScreen} />
     </Stack.Navigator>
   );
 }
