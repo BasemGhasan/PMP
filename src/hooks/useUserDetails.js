@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useUsers } from '../ui/features/userManagement/context/useUsers';
 
 /**
@@ -11,7 +11,7 @@ export default function useUserDetails(userId) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    const fetchUserDetails = async () => {
+    const fetchUserDetails = useCallback(async () => {
         if (!userId) {
             setLoading(false);
             return;
@@ -26,15 +26,15 @@ export default function useUserDetails(userId) {
         } finally {
             setLoading(false);
         }
-    };
+    }, [userId, getUserById]);
 
     useEffect(() => {
         fetchUserDetails();
-    }, [userId]);
+    }, [fetchUserDetails]);
 
-    const refreshUserDetails = async () => {
+    const refreshUserDetails = useCallback(async () => {
         await fetchUserDetails();
-    };
+    }, [fetchUserDetails]);
 
     return { user, loading, refreshUserDetails };
 }

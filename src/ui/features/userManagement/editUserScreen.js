@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
     View,
     ScrollView,
@@ -7,7 +7,8 @@ import {
     StatusBar,
     Image,
     TouchableOpacity,
-    ActivityIndicator
+    ActivityIndicator,
+    Alert
 } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CustomInput, CustomAppbar, CustomDropdown, CustomButton, CustomOverlay, CustomLink } from '../../components';
@@ -32,10 +33,17 @@ import { useProfilePictureManager } from "../../../hooks/useProfilePictureManage
 export default function EditUserScreen({ navigation }) {
     const { refreshUsers, users } = useUsers();
     const route = useRoute();
-    const initialUser = route.params.user;
+    const initialUser = route.params?.user;
 
-    const { user: detailedUser, loading: isScreenLoading, refreshUserDetails } = useUserDetails(initialUser?.id);
-    
+    // Fallback if no valid user ID
+    if (!initialUser?.id) {
+        Alert.alert("Error", "Invalid user data. Please try again.");
+        navigation.goBack();
+        return null;
+    }
+
+    const { user: detailedUser, loading: isScreenLoading, refreshUserDetails } = useUserDetails(initialUser.id);
+
     const [isSuccessOverlayVisible, setSuccessOverlayVisible] = React.useState(false);
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
     const [isDeletePictureOverlayVisible, setDeletePictureOverlayVisible] = React.useState(false);
@@ -44,12 +52,13 @@ export default function EditUserScreen({ navigation }) {
     const { handleImagePick, handleRemovePicture, isPictureLoading } = useProfilePictureManager(detailedUser?.id);
 
     const onPictureUpdateSuccess = () => {
-        refreshUserDetails(); // Refetch the user data to show the new picture
+        refreshUserDetails();
         setDeletePictureOverlayVisible(false);
         setSuccessOverlayVisible(true);
     };
 
-    const validationSchema = Yup.object().shape({
+    // Memoized validation schema to prevent unnecessary recreations
+    const validationSchema = useMemo(() => Yup.object().shape({
         [CONSTANTS.FIELD_FULL_NAME]: Yup.string().required(CONSTANTS.FULL_NAME_REQUIRED_MESSAGE),
         [CONSTANTS.FIELD_EMAIL]: Yup.string().email(CONSTANTS.INVALID_EMAIL_MESSAGE).required(CONSTANTS.EMAIL_REQUIRED_MESSAGE),
         [CONSTANTS.FIELD_ROLE]: Yup.string().required(CONSTANTS.ROLE_REQUIRED_MESSAGE),
@@ -76,7 +85,7 @@ export default function EditUserScreen({ navigation }) {
             otherwise: (schema) => schema.notRequired(),
         }),
         [CONSTANTS.FIELD_PASSWORD]: Yup.string().min(8, CONSTANTS.PASSWORD_MIN_LENGTH_MESSAGE),
-    });
+    }), [detailedUser?.id, users]); // Dependencies for memoization
 
     const formik = useAuthForm({
         initialValues: {
@@ -90,15 +99,15 @@ export default function EditUserScreen({ navigation }) {
         enableReinitialize: true,
         onSubmit: async (values, { setFieldError }) => {
             if (!detailedUser) return;
-            
+
             setIsLoading(true);
             try {
                 const emailInUse = await isEmailInUse(values.email, detailedUser.id);
                 if (emailInUse) {
                     setFieldError(CONSTANTS.FIELD_EMAIL, 'That email address is already in use!');
+                    setIsLoading(false);
                     return;
                 }
-                // We are creating a new object to avoid mutating the original values object
                 const updatedData = {
                     fullName: values.fullName,
                     email: values.email,
@@ -107,7 +116,6 @@ export default function EditUserScreen({ navigation }) {
                     password: values.password,
                 };
 
-                // If the user is an admin, remove the team field.
                 if (updatedData.role === CONSTANTS.ROLE_ADMIN) {
                     updatedData.team = deleteField();
                 }
@@ -122,20 +130,25 @@ export default function EditUserScreen({ navigation }) {
         },
     });
 
-    if (isScreenLoading) {
+    if (isScreenLoading || !detailedUser) {
         return (
-            <View style={commonStyles.loadingContainer}>
-                <StatusBar barStyle="dark-content"/>
-                <ActivityIndicator size="large" color={colors.primary} />
+            <View style={commonPatterns.screenContainer}>
+                <StatusBar barStyle="light-content" />
+                <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']} />
+                <CustomAppbar
+                    title={CONSTANTS.EDIT_USER_TITLE}
+                    backIcon={CONSTANTS.ICON_CHEVRON_BACK}
+                />
+                <View style={commonStyles.loadingContainer}>
+                    <ActivityIndicator size="large" color={colors.primary} />
+                </View>
             </View>
         );
     }
 
     return (
         <View style={commonPatterns.screenContainer}>
-            <StatusBar
-                barStyle="light-content"
-            />
+            <StatusBar barStyle="light-content" />
             <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']} />
             <CustomAppbar
                 title={CONSTANTS.EDIT_USER_TITLE}
@@ -245,8 +258,7 @@ export default function EditUserScreen({ navigation }) {
                             navigation.navigate(CONSTANTS.SCREEN_MAIN, { screen: CONSTANTS.USERS_TAB });
                             setSuccessOverlayVisible(false);
                         }}
-                    >
-                    </CustomOverlay>
+                    />
                     <CustomOverlay
                         visible={isDeleteOverlayVisible}
                         onClose={() => setDeleteOverlayVisible(false)}
@@ -289,9 +301,7 @@ export default function EditUserScreen({ navigation }) {
                         button2TextStyle={screenStyles.darkButtonText}
                     />
                 </ScrollView>
-                <View
-                    style={screenStyles.CreateUserBtnContainer}
-                >
+                <View style={screenStyles.CreateUserBtnContainer}>
                     <CustomButton
                         title={CONSTANTS.SAVE_BUTTON}
                         textStyle={commonStyles.labelStyle}
