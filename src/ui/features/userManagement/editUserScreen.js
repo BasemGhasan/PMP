@@ -21,9 +21,10 @@ import {
 } from '../../design';
 import { Ionicons } from "@expo/vector-icons";
 import useAuthForm from "../../../hooks/useAuthForm";
+import useUserDetails from "../../../hooks/useUserDetails";
 import * as Yup from "yup";
 import { useRoute } from "@react-navigation/native";
-import { updateUser, deleteUser, getUser, getProfilePicture, isEmailInUse } from "../../../network/usersService";
+import { updateUser, deleteUser, isEmailInUse } from "../../../network/usersService";
 import { useUsers } from "./context/useUsers";
 import { deleteField } from "firebase/firestore";
 import { useProfilePictureManager } from "../../../hooks/useProfilePictureManager";
@@ -33,37 +34,17 @@ export default function EditUserScreen({ navigation }) {
     const route = useRoute();
     const initialUser = route.params.user;
 
-    const [detailedUser, setDetailedUser] = React.useState(initialUser);
+    const { user: detailedUser, loading: isScreenLoading, refreshUserDetails } = useUserDetails(initialUser?.id);
+    
     const [isSuccessOverlayVisible, setSuccessOverlayVisible] = React.useState(false);
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
     const [isDeletePictureOverlayVisible, setDeletePictureOverlayVisible] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
-    const [isScreenLoading, setScreenLoading] = React.useState(true);
 
     const { handleImagePick, handleRemovePicture, isPictureLoading } = useProfilePictureManager(detailedUser?.id);
 
-    const fetchDetailedUser = async () => {
-        try {
-            if (initialUser?.id) {
-                const fullUser = await getUser(initialUser.id);
-                if (fullUser) {
-                    const profilePicture = await getProfilePicture(initialUser.id);
-                    setDetailedUser({ ...fullUser, profilePicture });
-                }
-            }
-        } catch (error) {
-            console.error("Failed to fetch detailed user:", error);
-        } finally {
-            setScreenLoading(false);
-        }
-    };
-
-    React.useEffect(() => {
-        fetchDetailedUser();
-    }, [initialUser?.id]);
-
     const onPictureUpdateSuccess = () => {
-        fetchDetailedUser(); // Refetch the user data to show the new picture
+        refreshUserDetails(); // Refetch the user data to show the new picture
         setDeletePictureOverlayVisible(false);
         setSuccessOverlayVisible(true);
     };
@@ -85,7 +66,7 @@ export default function EditUserScreen({ navigation }) {
                         }
                         const teamHasManager = users.some(
                             (u) =>
-                                u.id !== detailedUser.id &&
+                                u.id !== detailedUser?.id &&
                                 u.team === value &&
                                 u.role === CONSTANTS.ROLE_MANAGER
                         );
@@ -99,15 +80,17 @@ export default function EditUserScreen({ navigation }) {
 
     const formik = useAuthForm({
         initialValues: {
-            [CONSTANTS.FIELD_FULL_NAME]: detailedUser.fullName || "",
-            [CONSTANTS.FIELD_EMAIL]: detailedUser.email || "",
-            [CONSTANTS.FIELD_ROLE]: detailedUser.role || "",
-            [CONSTANTS.FIELD_TEAM]: detailedUser.team || "",
+            [CONSTANTS.FIELD_FULL_NAME]: detailedUser?.fullName || "",
+            [CONSTANTS.FIELD_EMAIL]: detailedUser?.email || "",
+            [CONSTANTS.FIELD_ROLE]: detailedUser?.role || "",
+            [CONSTANTS.FIELD_TEAM]: detailedUser?.team || "",
             [CONSTANTS.FIELD_PASSWORD]: "",
         },
         validationSchema: validationSchema,
         enableReinitialize: true,
         onSubmit: async (values, { setFieldError }) => {
+            if (!detailedUser) return;
+            
             setIsLoading(true);
             try {
                 const emailInUse = await isEmailInUse(values.email, detailedUser.id);
@@ -168,7 +151,7 @@ export default function EditUserScreen({ navigation }) {
                     keyboardShouldPersistTaps="handled"
                 >
                     <View style={screenStyles.pfpContainer}>
-                        {detailedUser.profilePicture ? (
+                        {detailedUser?.profilePicture ? (
                             <TouchableOpacity onPress={() => setDeletePictureOverlayVisible(true)}>
                                 <Image
                                     source={{ uri: `data:image/jpeg;base64,${detailedUser.profilePicture}` }}
@@ -274,10 +257,12 @@ export default function EditUserScreen({ navigation }) {
                         button1OnPress={async () => {
                             setIsLoading(true);
                             try {
-                                await deleteUser(detailedUser.id);
-                                await refreshUsers();
-                                navigation.navigate(CONSTANTS.SCREEN_MAIN, { screen: CONSTANTS.USERS_TAB });
-                                setDeleteOverlayVisible(false)
+                                if (detailedUser?.id) {
+                                    await deleteUser(detailedUser.id);
+                                    await refreshUsers();
+                                    navigation.navigate(CONSTANTS.SCREEN_MAIN, { screen: CONSTANTS.USERS_TAB });
+                                    setDeleteOverlayVisible(false);
+                                }
                             } catch (error) {
                                 console.error("Error deleting user: ", error);
                             } finally {

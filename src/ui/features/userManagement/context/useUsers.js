@@ -1,5 +1,5 @@
-import React, { useEffect, useState, createContext, useContext, useMemo } from 'react';
-import { getUsers } from '../../../../network/usersService';
+import React, { useEffect, useState, createContext, useContext, useMemo, useCallback } from 'react';
+import { getUsers, getUser, getProfilePicture } from '../../../../network/usersService';
 
 const UsersContext = createContext(null);
 
@@ -27,13 +27,28 @@ export const UsersProvider = ({ children }) => {
         await fetchUsers();
     };
 
+    const getUserById = useCallback(async (userId) => {
+        try {
+            const user = await getUser(userId);
+            if (user) {
+                const profilePicture = await getProfilePicture(userId);
+                return { ...user, profilePicture };
+            }
+            return user;
+        } catch (error) {
+            console.error("Failed to get user by id", error);
+            return null;
+        }
+    }, []);
+
     const value = useMemo(
         () => ({
             users,
             loading,
             refreshUsers,
+            getUserById,
         }),
-        [users, loading]
+        [users, loading, getUserById]
     );
 
     return <UsersContext.Provider value={value}>{children}</UsersContext.Provider>;

@@ -213,9 +213,12 @@ The application uses a hybrid state management approach:
 ## Custom Hooks for Reusability
 *Location:* `src/hooks/`
 
-- **useProfilePictureManager.js** - Encapsulates image upload/deletion with callback pattern for decoupled success handling
-- **useMemberOptions.js** - Provides role-based user filtering with automatic permission checks
 - **useAuthForm.js** - Handles authentication form logic and validation
+- **useMemberOptions.js** - Provides role-based user filtering with automatic permission checks
+- **useProfilePictureManager.js** - Encapsulates image upload/deletion with callback pattern for decoupled success handling
+- **useUserDetails.js** - Manages user data fetching with profile pictures and loading states
+- **useSprintAggregation.js** - Aggregates sprint data from logs with memoization for performance
+- **useChartData.js** - Processes chart data with filtering and aggregation logic
 
 ---
 
@@ -268,6 +271,8 @@ main.js (onboarding screen)
 - Hash-based caching for AI insights
 - Dynamic user filtering to reduce dropdown sizes
 - Image optimization pipeline for profile pictures
+- React memoization (`useMemo`, `useCallback`) for expensive computations
+- Custom hooks for data processing to prevent unnecessary re-renders
 
 ---
 

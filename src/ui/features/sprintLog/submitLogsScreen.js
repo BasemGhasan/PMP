@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
     View,
     KeyboardAvoidingView,
@@ -27,11 +27,9 @@ export default function SubmitLogsScreen() {
     const { user } = useAuth();
     const { addLog } = useLogs();
     const [isOverlayVisible, setOverlayVisible] = useState(false);
-    const [availableMemberOptions, setAvailableMemberOptions] = useState([]);
-    const [filteredSprintOptions, setFilteredSprintOptions] = useState(CONSTANTS.SPRINT_OPTIONS);
     const [submissionCount, setSubmissionCount] = useState(0); // To trigger re-fetch
     
-    // 1. Get the base list of members from our new hook
+    // Get the base list of members from our custom hook
     const allMemberOptions = useMemberOptions({ includeSelf: false });
 
     const formattedDate = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).replace(',', '');
@@ -129,7 +127,7 @@ export default function SubmitLogsScreen() {
                 await addLog(logData);
                 setOverlayVisible(true);
                 resetForm();
-                // Manually trigger the useEffect to re-filter the user list
+                // Manually trigger the re-render to update filtered lists
                 setSubmissionCount(count => count + 1); 
             } catch (error) {
                 console.error(CONSTANTS.SUBMIT_LOG_ERROR, error);
@@ -151,10 +149,6 @@ export default function SubmitLogsScreen() {
                     isEditMode={false}
                     formik={formik}
                     allMemberOptions={allMemberOptions}
-                    memberOptions={availableMemberOptions}
-                    setAvailableMemberOptions={setAvailableMemberOptions}
-                    sprintOptions={filteredSprintOptions}
-                    setFilteredSprintOptions={setFilteredSprintOptions}
                     submissionCount={submissionCount}
                     user={user}
                     sprintDate={formattedDate}

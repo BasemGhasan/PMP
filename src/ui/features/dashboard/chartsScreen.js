@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState } from "react";
 import {
     View,
     ScrollView,
@@ -9,25 +9,18 @@ import CustomAppbar from "../../components/navigation/customAppbar";
 import CustomDropdown from "../../components/forms/customDropdown";
 import CustomButton from "../../components/forms/customButton";
 import ChartsForm from "../../components/forms/chartsForm";
-import { getUsersInTeam } from "../../../network/usersService";
 import geminiApiClient from '../../../network/aiService/gemini';
 import hash from 'object-hash';
 import { getCachedInsight, setCachedInsight } from '../../../utils/localStorage';
 import { useAuth } from "../authentication/context/useAuth";
-import { useLogs } from "../sprintLog/context/useLogs";
+import useChartData from "../../../hooks/useChartData";
 import {
     colors,
     screenStyles,
     commonPatterns,
     CONSTANTS,
     commonStyles,
-    sprintsPerQuarter,
 } from '../../design';
-
-const initialChartData = {
-    labels: [],
-    datasets: [{ data: [] }],
-};
 
 export default function ChartsScreen({
     formik,
@@ -36,12 +29,6 @@ export default function ChartsScreen({
     setActiveButton,
 }) {
     const { user } = useAuth();
-    const { logs } = useLogs();
-    const [complianceData, setComplianceData] = useState(initialChartData);
-    const [qualityData, setQualityData] = useState(initialChartData);
-    const [engagementData, setEngagementData] = useState(initialChartData);
-    const [fullSprintData, setFullSprintData] = useState([]);
-    const [sprintsWithMissingLogs, setSprintsWithMissingLogs] = useState([]);
     const [complianceInsight, setComplianceInsight] = useState('');
     const [qualityInsight, setQualityInsight] = useState('');
     const [engagementInsight, setEngagementInsight] = useState('');
@@ -51,6 +38,15 @@ export default function ChartsScreen({
     const isAdmin = user?.role === CONSTANTS.ROLE_ADMIN;
     const isTeamMember = user?.role === CONSTANTS.ROLE_TEAM_MEMBER;
     const selectedValue = formik.values[CONSTANTS.FIELD_TEAM_MEMBER];
+
+    // Use custom hook for chart data processing
+    const {
+        complianceData,
+        qualityData,
+        engagementData,
+        fullSprintData,
+        sprintsWithMissingLogs,
+    } = useChartData(selectedValue, activeButton, isTeamMember, user?.id);
 
     const fetchAndCacheInsight = async (chartLabel, chartData, insightSetter, loadingSetter, forceRefresh = false) => {
         if (!chartData || chartData.length === 0) {
@@ -109,118 +105,14 @@ export default function ChartsScreen({
         }
     };
 
-    useEffect(() => {
-        const userIdToFetch = isTeamMember ? user?.id : selectedValue;
-
-        const fetchLogs = async () => {
-            if (userIdToFetch) {
-                let filteredLogs = [];
-                let teamMembersCount = 0;
-
-                if (activeButton === CONSTANTS.BUTTON_STATE_TEAM && !isTeamMember) {
-                    const members = await getUsersInTeam(userIdToFetch);
-                    teamMembersCount = members.length;
-                    if (teamMembersCount > 0) {
-                        const userIds = members.map(m => m.id);
-                        filteredLogs = logs.filter(log => userIds.includes(log[CONSTANTS.FIELD_TEAM_MEMBER]));
-                    }
-                } else {
-                    filteredLogs = logs.filter(log => log[CONSTANTS.FIELD_TEAM_MEMBER] === userIdToFetch);
-                    setSprintsWithMissingLogs([]);
-                }
-
-                const sprints = {};
-
-                filteredLogs.forEach(log => {
-                    const sprintName = log.sprint;
-                    if (!sprints[sprintName]) {
-                        sprints[sprintName] = {
-                            compliance_score: 0,
-                            quality_score: 0,
-                            engagement_score: 0,
-                            count: 0,
-                            submittedBy: new Set(),
-                        };
-                    }
-                    sprints[sprintName].compliance_score += log.complianceScore || 0;
-                    sprints[sprintName].quality_score += log.qualityScore || 0;
-                    sprints[sprintName].engagement_score += log.engagementScore || 0;
-                    sprints[sprintName].count++;
-                    sprints[sprintName].submittedBy.add(log.teamMember);
-                });
-
-                const latestSprints = Object.keys(sprints)
-                    .sort((a, b) => {
-                        const sprintA = a.replace('Sprint ', '');
-                        const sprintB = b.replace('Sprint ', '');
-                        return sprintA.localeCompare(sprintB, undefined, { numeric: true, sensitivity: 'base' });
-                    })
-                    .slice(-sprintsPerQuarter);
-
-                let sprintsWithMissingLogs = [];
-                const formattedSprintData = latestSprints.map(sprintName => {
-                    const sprint = sprints[sprintName];
-                    const sprintIdentifier = sprintName.replace('Sprint ', '');
-
-                    if (activeButton === CONSTANTS.BUTTON_STATE_TEAM) {
-                        const submittedCount = sprint.submittedBy.size;
-                        if (submittedCount < teamMembersCount) {
-                            sprintsWithMissingLogs.push(sprintIdentifier);
-                        }
-                        return {
-                            sprint_number: `${sprintIdentifier} (${submittedCount}/${teamMembersCount})`,
-                            sprintIdentifier,
-                            submittedCount,
-                            teamMembersCount,
-                            compliance_score: sprint.compliance_score,
-                            quality_score: sprint.quality_score,
-                            engagement_score: sprint.engagement_score,
-                        };
-                    } else {
-                        return {
-                            sprint_number: sprintIdentifier,
-                            compliance_score: sprint.count > 0 ? sprint.compliance_score / sprint.count : 0,
-                            quality_score: sprint.count > 0 ? sprint.quality_score / sprint.count : 0,
-                            engagement_score: sprint.count > 0 ? sprint.engagement_score / sprint.count : 0,
-                        };
-                    }
-                });
-
-                setSprintsWithMissingLogs(sprintsWithMissingLogs);
-                setFullSprintData(formattedSprintData);
-
-                const chartLabels = formattedSprintData.map(s => s.sprint_number);
-
-                setComplianceData({
-                    labels: chartLabels,
-                    datasets: [{ data: formattedSprintData.map(s => s.compliance_score) }],
-                });
-
-                setQualityData({
-                    labels: chartLabels,
-                    datasets: [{ data: formattedSprintData.map(s => s.quality_score) }],
-                });
-
-                setEngagementData({
-                    labels: chartLabels,
-                    datasets: [{ data: formattedSprintData.map(s => s.engagement_score) }],
-                });
-
-                // Restore automatic insight fetching
-                fetchAndCacheInsight(CONSTANTS.COMPLIANCE_CHART, formattedSprintData, setComplianceInsight, setIsComplianceInsightLoading);
-                fetchAndCacheInsight(CONSTANTS.QUALITY_CHART, formattedSprintData, setQualityInsight, setIsQualityInsightLoading);
-                fetchAndCacheInsight(CONSTANTS.ENGAGEMENT_CHART, formattedSprintData, setEngagementInsight, setIsEngagementInsightLoading);
-
-            } else {
-                setComplianceData(initialChartData);
-                setQualityData(initialChartData);
-                setEngagementData(initialChartData);
-                setFullSprintData([]);
-            }
-        };
-
-        fetchLogs();
-    }, [selectedValue, user, isTeamMember, activeButton, logs]);
+    // Auto-fetch insights when data changes
+    React.useEffect(() => {
+        if (fullSprintData.length > 0) {
+            fetchAndCacheInsight(CONSTANTS.COMPLIANCE_CHART, fullSprintData, setComplianceInsight, setIsComplianceInsightLoading);
+            fetchAndCacheInsight(CONSTANTS.QUALITY_CHART, fullSprintData, setQualityInsight, setIsQualityInsightLoading);
+            fetchAndCacheInsight(CONSTANTS.ENGAGEMENT_CHART, fullSprintData, setEngagementInsight, setIsEngagementInsightLoading);
+        }
+    }, [fullSprintData]);
 
     return (
         <View style={commonPatterns.screenContainer}>

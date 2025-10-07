@@ -20,7 +20,6 @@ import {
 import useAuthForm from "../../../hooks/useAuthForm";
 import * as Yup from "yup";
 import { calculateScoreAndPercentage } from "../../../utils/logCalculations";
-import { getUser, getUsersInTeam, getUsersBatch } from '../../../network/usersService';
 import { useAuth } from '../authentication/context/useAuth';
 import { useLogs } from "./context/useLogs";
 
@@ -28,10 +27,11 @@ export default function EditLogsScreen({ navigation }) {
     const route = useRoute();
     const { user } = useAuth();
     const { sprintNumber } = route.params;
-    const { logs: allLogs, loading, updateLog, deleteLog } = useLogs();
+    const { getLogsBySprint, getTeamMemberOptionsFromSprint, loading, updateLog, deleteLog } = useLogs();
     const isTeamMember = user?.role === CONSTANTS.ROLE_TEAM_MEMBER;
     const [isOverlayVisible, setOverlayVisible] = useState(false);
     const [teamMemberOptions, setTeamMemberOptions] = useState([]);
+    const [sprintLogs, setSprintLogs] = useState([]);
 
     const validationSchema = Yup.object().shape({
         [CONSTANTS.FIELD_TEAM_MEMBER]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
@@ -120,40 +120,38 @@ export default function EditLogsScreen({ navigation }) {
         },
     });
 
-
+    // Fetch sprint logs and team member options
     useEffect(() => {
-        const sprintLogs = allLogs.filter(log => log.sprint === sprintNumber);
+        const fetchSprintData = async () => {
+            const logs = getLogsBySprint(sprintNumber);
+            setSprintLogs(logs);
 
-        if (isTeamMember) {
-            const userLog = sprintLogs.find(log => log.teamMember === user.id);
-            if (userLog) {
-                formik.setValues(userLog);
-            }
-            setTeamMemberOptions([{ label: user.fullName, value: user.id }]);
-        } else {
-            const fetchUsers = async () => {
-                const userIds = [...new Set(sprintLogs.map(log => log.teamMember))];
-                // Use batch fetching instead of individual calls
-                const users = await getUsersBatch(userIds);
-                const options = users.filter(Boolean).map(user => ({
-                    label: user.fullName,
-                    value: user.id,
-                }));
+            if (isTeamMember) {
+                const userLog = logs.find(log => log.teamMember === user.id);
+                if (userLog) {
+                    formik.setValues(userLog);
+                }
+                setTeamMemberOptions([{ label: user.fullName, value: user.id }]);
+            } else {
+                const options = await getTeamMemberOptionsFromSprint(sprintNumber);
                 setTeamMemberOptions(options);
-            };
-            fetchUsers();
-        }
-    }, [allLogs, sprintNumber, isTeamMember, user]);
+            }
+        };
 
+        fetchSprintData();
+    }, [sprintNumber, isTeamMember, user]);
+
+    // Update form values when team member selection changes (for non-team members)
     useEffect(() => {
-        if (!isTeamMember) {
-            const sprintLogs = allLogs.filter(log => log.sprint === sprintNumber);
-            const selectedLog = sprintLogs.find(log => log.teamMember === formik.values[CONSTANTS.FIELD_TEAM_MEMBER]);
+        if (!isTeamMember && formik.values[CONSTANTS.FIELD_TEAM_MEMBER]) {
+            const selectedLog = sprintLogs.find(
+                log => log.teamMember === formik.values[CONSTANTS.FIELD_TEAM_MEMBER]
+            );
             if (selectedLog) {
                 formik.setValues(selectedLog);
             }
         }
-    }, [formik.values[CONSTANTS.FIELD_TEAM_MEMBER], isTeamMember, allLogs, sprintNumber]);
+    }, [formik.values[CONSTANTS.FIELD_TEAM_MEMBER], isTeamMember, sprintLogs]);
 
     if (loading) {
         return (
@@ -183,10 +181,11 @@ export default function EditLogsScreen({ navigation }) {
                     showSprintInfo={false}
                     isEditMode={true}
                     formik={formik}
-                    memberOptions={teamMemberOptions}
+                    allMemberOptions={teamMemberOptions}
                     onDelete={async () => {
-                        const sprintLogs = allLogs.filter(log => log.sprint === sprintNumber);
-                        const selectedLog = sprintLogs.find(log => log.teamMember === formik.values[CONSTANTS.FIELD_TEAM_MEMBER]);
+                        const selectedLog = sprintLogs.find(
+                            log => log.teamMember === formik.values[CONSTANTS.FIELD_TEAM_MEMBER]
+                        );
                         if (selectedLog) {
                             await deleteLog(selectedLog.id);
                             navigation.goBack();

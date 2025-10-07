@@ -1,6 +1,7 @@
-import React, { useState, useEffect, createContext, useContext } from 'react';
+import React, { useState, useEffect, createContext, useContext, useCallback, useMemo } from 'react';
 import { useAuth } from '../../authentication/context/useAuth';
 import { getLogsByUserRole, createLog as apiCreateLog, updateLog as apiUpdateLog, deleteLog as apiDeleteLog } from '../../../../network/logsService';
+import { getUsersBatch } from '../../../../network/usersService';
 import { CONSTANTS } from '../../../../utils/constants';
 
 const LogsContext = createContext();
@@ -136,21 +137,84 @@ export const LogsProvider = ({ children }) => {
         }
     };
 
+    // Helper function to get logs by sprint number
+    const getLogsBySprint = useCallback((sprintNumber) => {
+        return logs.filter(log => log.sprint === sprintNumber);
+    }, [logs]);
+
+    // Helper function to get team member options from sprint logs
+    const getTeamMemberOptionsFromSprint = useCallback(async (sprintNumber) => {
+        const sprintLogs = getLogsBySprint(sprintNumber);
+        const userIds = [...new Set(sprintLogs.map(log => log.teamMember))];
+        
+        if (userIds.length === 0) return [];
+        
+        try {
+            const users = await getUsersBatch(userIds);
+            return users.filter(Boolean).map(user => ({
+                label: user.fullName,
+                value: user.id,
+            }));
+        } catch (error) {
+            console.error("Failed to get team member options:", error);
+            return [];
+        }
+    }, [getLogsBySprint]);
+
+    // Helper function to filter available member options (not yet submitted for a sprint)
+    const getAvailableMemberOptions = useCallback((sprintNumber, allMemberOptions) => {
+        if (!sprintNumber || !allMemberOptions || allMemberOptions.length === 0) {
+            return allMemberOptions || [];
+        }
+        
+        const sprintLogs = getLogsBySprint(sprintNumber);
+        const submittedUserIds = sprintLogs.map(log => log[CONSTANTS.FIELD_TEAM_MEMBER]);
+        return allMemberOptions.filter(option => !submittedUserIds.includes(option.value));
+    }, [getLogsBySprint]);
+
+    // Helper function to filter available sprint options (not yet submitted by a user)
+    const getAvailableSprintOptions = useCallback((userId) => {
+        if (!userId) {
+            return CONSTANTS.SPRINT_OPTIONS;
+        }
+        
+        const userLogs = logs.filter(log => log[CONSTANTS.FIELD_TEAM_MEMBER] === userId);
+        const submittedSprints = userLogs.map(log => log.sprint);
+        return CONSTANTS.SPRINT_OPTIONS.filter(sprint => !submittedSprints.includes(sprint.value));
+    }, [logs]);
+
+    const contextValue = useMemo(
+        () => ({
+            logs,
+            loading,
+            loadingMore,
+            error,
+            hasMore,
+            addLog,
+            updateLog,
+            deleteLog,
+            refreshLogs,
+            loadMoreLogs,
+            getLogsBySprint,
+            getTeamMemberOptionsFromSprint,
+            getAvailableMemberOptions,
+            getAvailableSprintOptions,
+        }),
+        [
+            logs,
+            loading,
+            loadingMore,
+            error,
+            hasMore,
+            getLogsBySprint,
+            getTeamMemberOptionsFromSprint,
+            getAvailableMemberOptions,
+            getAvailableSprintOptions,
+        ]
+    );
+
     return (
-        <LogsContext.Provider
-            value={{
-                logs,
-                loading,
-                loadingMore,
-                error,
-                hasMore,
-                addLog,
-                updateLog,
-                deleteLog,
-                refreshLogs,
-                loadMoreLogs,
-            }}
-        >
+        <LogsContext.Provider value={contextValue}>
             {children}
         </LogsContext.Provider>
     );
