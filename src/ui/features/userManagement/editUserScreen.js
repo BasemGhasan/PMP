@@ -120,7 +120,8 @@ export default function EditUserScreen({ navigation }) {
                     updatedData.team = deleteField();
                 }
 
-                await updateUser(detailedUser.id, updatedData);
+                const isNewPassword = !!values.password;
+                await updateUser(detailedUser.id, updatedData, isNewPassword);
                 setSuccessOverlayVisible(true);
             } catch (error) {
                 console.error("Error updating user: ", error);
