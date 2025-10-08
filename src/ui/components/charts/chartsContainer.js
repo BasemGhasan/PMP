@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import * as Yup from "yup";
 import { useAuth } from '../../features/authentication/context/useAuth';
 import useAuthForm from '../../../hooks/useAuthForm';
@@ -9,6 +9,7 @@ import ChartsScreen from '../../features/dashboard/chartsScreen';
 export default function ChartsContainer() {
   const { user } = useAuth();
   const [activeButton, setActiveButton] = useState(CONSTANTS.BUTTON_STATE_MEMBER);
+  const initializedRef = useRef(false);
   
   // Use the new custom hook to get member options
   const memberOptions = useMemberOptions({includeSelf: false }); 
@@ -31,15 +32,23 @@ export default function ChartsContainer() {
     },
   });
   
-  const { setFieldValue } = formik;
-  // Set the dropdown value based on user role or view
+  // Set the dropdown value based on user role - only once on mount and when activeButton or user role changes
   useEffect(() => {
-    if (user?.role === CONSTANTS.ROLE_TEAM_MEMBER) {
-      setFieldValue(CONSTANTS.FIELD_TEAM_MEMBER, user.uid);
-    } else {
-      setFieldValue(CONSTANTS.FIELD_TEAM_MEMBER, '');
+    if (!user) return;
+    
+    if (user.role === CONSTANTS.ROLE_TEAM_MEMBER) {
+      if (formik.values[CONSTANTS.FIELD_TEAM_MEMBER] !== user.uid) {
+        formik.setFieldValue(CONSTANTS.FIELD_TEAM_MEMBER, user.uid);
+        initializedRef.current = true;
+      }
+    } else if (activeButton === CONSTANTS.BUTTON_STATE_MEMBER) {
+      // Only reset if switching back to member view
+      if (!initializedRef.current || formik.values[CONSTANTS.FIELD_TEAM_MEMBER] === '') {
+        formik.setFieldValue(CONSTANTS.FIELD_TEAM_MEMBER, '');
+        initializedRef.current = true;
+      }
     }
-  }, [user, activeButton, setFieldValue]);
+  }, [user?.role, user?.uid, activeButton]); // Remove setFieldValue from dependencies
 
   return (
     <ChartsScreen

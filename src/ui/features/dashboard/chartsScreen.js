@@ -9,11 +9,9 @@ import CustomAppbar from "../../components/navigation/customAppbar";
 import CustomDropdown from "../../components/forms/customDropdown";
 import CustomButton from "../../components/forms/customButton";
 import ChartsForm from "../../components/forms/chartsForm";
-import geminiApiClient from '../../../network/aiService/gemini';
-import hash from 'object-hash';
-import { getCachedInsight, setCachedInsight } from '../../../utils/localStorage';
 import { useAuth } from "../authentication/context/useAuth";
 import useChartData from "../../../hooks/useChartData";
+import useChartInsights from "../../../hooks/useChartInsights";
 import {
     colors,
     screenStyles,
@@ -29,12 +27,6 @@ export default function ChartsScreen({
     setActiveButton,
 }) {
     const { user } = useAuth();
-    const [complianceInsight, setComplianceInsight] = useState('');
-    const [qualityInsight, setQualityInsight] = useState('');
-    const [engagementInsight, setEngagementInsight] = useState('');
-    const [isComplianceInsightLoading, setIsComplianceInsightLoading] = useState(false);
-    const [isQualityInsightLoading, setIsQualityInsightLoading] = useState(false);
-    const [isEngagementInsightLoading, setIsEngagementInsightLoading] = useState(false);
     const isAdmin = user?.role === CONSTANTS.ROLE_ADMIN;
     const isTeamMember = user?.role === CONSTANTS.ROLE_TEAM_MEMBER;
     const selectedValue = formik.values[CONSTANTS.FIELD_TEAM_MEMBER];
@@ -48,71 +40,16 @@ export default function ChartsScreen({
         sprintsWithMissingLogs,
     } = useChartData(selectedValue, activeButton, isTeamMember, user?.id);
 
-    const fetchAndCacheInsight = async (chartLabel, chartData, insightSetter, loadingSetter, forceRefresh = false) => {
-        if (!chartData || chartData.length === 0) {
-            insightSetter('No data available to generate insight.');
-            return;
-        }
-
-        loadingSetter(true);
-        insightSetter('');
-
-        const dataHash = hash({ chartData, chartLabel });
-        const cacheKey = `insight_${selectedValue}_${dataHash}`;
-
-        try {
-            if (!forceRefresh) {
-                const cachedInsight = await getCachedInsight(cacheKey);
-                if (cachedInsight) {
-                    insightSetter(cachedInsight);
-                    loadingSetter(false);
-                    return;
-                }
-            }
-
-            const insight = await geminiApiClient.generateInsight(chartData, chartLabel);
-            insightSetter(insight);
-            await setCachedInsight(cacheKey, insight);
-        } catch (error) {
-            console.error(`Failed to get AI insight for ${chartLabel}:`, error);
-            insightSetter('Could not load insight. Please try again.');
-        } finally {
-            loadingSetter(false);
-        }
-    };
-
-    const handleRefreshInsight = (chartLabel) => {
-        let chartData;
-        let insightSetter;
-        let loadingSetter;
-
-        if (chartLabel === CONSTANTS.COMPLIANCE_CHART) {
-            chartData = fullSprintData;
-            insightSetter = setComplianceInsight;
-            loadingSetter = setIsComplianceInsightLoading;
-        } else if (chartLabel === CONSTANTS.QUALITY_CHART) {
-            chartData = fullSprintData;
-            insightSetter = setQualityInsight;
-            loadingSetter = setIsQualityInsightLoading;
-        } else if (chartLabel === CONSTANTS.ENGAGEMENT_CHART) {
-            chartData = fullSprintData;
-            insightSetter = setEngagementInsight;
-            loadingSetter = setIsEngagementInsightLoading;
-        }
-
-        if (chartData && insightSetter && loadingSetter) {
-            fetchAndCacheInsight(chartLabel, chartData, insightSetter, loadingSetter, true);
-        }
-    };
-
-    // Auto-fetch insights when data changes
-    React.useEffect(() => {
-        if (fullSprintData.length > 0) {
-            fetchAndCacheInsight(CONSTANTS.COMPLIANCE_CHART, fullSprintData, setComplianceInsight, setIsComplianceInsightLoading);
-            fetchAndCacheInsight(CONSTANTS.QUALITY_CHART, fullSprintData, setQualityInsight, setIsQualityInsightLoading);
-            fetchAndCacheInsight(CONSTANTS.ENGAGEMENT_CHART, fullSprintData, setEngagementInsight, setIsEngagementInsightLoading);
-        }
-    }, [fullSprintData]);
+    // Use custom hook for AI insights
+    const {
+        complianceInsight,
+        qualityInsight,
+        engagementInsight,
+        isComplianceInsightLoading,
+        isQualityInsightLoading,
+        isEngagementInsightLoading,
+        handleRefreshInsight,
+    } = useChartInsights(fullSprintData, selectedValue);
 
     return (
         <View style={commonPatterns.screenContainer}>

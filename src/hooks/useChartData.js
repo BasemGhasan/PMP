@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useLogs } from '../ui/features/sprintLog/context/useLogs';
 import { getUsersInTeam } from '../network/usersService';
 import { CONSTANTS, sprintsPerQuarter } from '../ui/design';
@@ -13,7 +13,7 @@ import { CONSTANTS, sprintsPerQuarter } from '../ui/design';
  */
 export default function useChartData(selectedValue, activeButton, isTeamMember, userId) {
     const { logs } = useLogs();
-    const [chartData, setChartData] = useState({
+    const [processedData, setProcessedData] = useState({
         complianceData: { labels: [], datasets: [{ data: [] }] },
         qualityData: { labels: [], datasets: [{ data: [] }] },
         engagementData: { labels: [], datasets: [{ data: [] }] },
@@ -26,7 +26,7 @@ export default function useChartData(selectedValue, activeButton, isTeamMember, 
             const userIdToFetch = isTeamMember ? userId : selectedValue;
             
             if (!userIdToFetch) {
-                setChartData({
+                setProcessedData({
                     complianceData: { labels: [], datasets: [{ data: [] }] },
                     qualityData: { labels: [], datasets: [{ data: [] }] },
                     engagementData: { labels: [], datasets: [{ data: [] }] },
@@ -111,7 +111,7 @@ export default function useChartData(selectedValue, activeButton, isTeamMember, 
 
             const chartLabels = formattedSprintData.map(s => s.sprint_number);
 
-            setChartData({
+            setProcessedData({
                 complianceData: {
                     labels: chartLabels,
                     datasets: [{ data: formattedSprintData.map(s => s.compliance_score) }],
@@ -132,5 +132,5 @@ export default function useChartData(selectedValue, activeButton, isTeamMember, 
         fetchAndProcessLogs();
     }, [selectedValue, userId, isTeamMember, activeButton, logs]);
 
-    return chartData;
+    return processedData;
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../ui/features/authentication/context/useAuth';
 import { getUsersByRole, getUsersInTeam } from '../network/usersService';
 import { CONSTANTS } from '../utils/constants';
@@ -14,59 +14,72 @@ import { CONSTANTS } from '../utils/constants';
 export default function useMemberOptions({ includeSelf = true } = {}) {
   const { user } = useAuth();
   const [memberOptions, setMemberOptions] = useState([]);
-  const [cacheTimestamp, setCacheTimestamp] = useState(null);
-  const [lastFetchKey, setLastFetchKey] = useState(null);
+  const cacheRef = useRef({
+    timestamp: null,
+    key: null,
+    data: []
+  });
   
   // Cache duration: 10 minutes
   const CACHE_DURATION = 10 * 60 * 1000;
 
-  const fetchUsers = useCallback(async () => {
-    if (!user) {
-      setMemberOptions([]);
-      return;
-    }
-
-    // Create cache key based on user role, team, and includeSelf
-    const cacheKey = `${user.role}_${user.team}_${user.id}_${includeSelf}`;
-    const now = Date.now();
-    
-    // Check if we can use cached data
-    const cacheValid = cacheTimestamp && 
-                       lastFetchKey === cacheKey && 
-                       (now - cacheTimestamp) < CACHE_DURATION;
-
-    if (cacheValid && memberOptions.length > 0) {
-      return;
-    }
-
-    try {
-      let users = [];
-      if (user.role === 'admin') {
-        // Admins can see all team members
-        users = await getUsersByRole('team member');
-      } else if (user.role === 'manager') {
-        // Managers can see their team members
-        const teamMembers = await getUsersInTeam(user.team);
-        if (includeSelf) {
-          users = teamMembers;
-        } else {
-          users = teamMembers.filter(member => member.id !== user.id);
-        }
-      }
-      
-      const options = users.map(u => ({ label: u.fullName, value: u.id }));
-      setMemberOptions(options);
-      setCacheTimestamp(now);
-      setLastFetchKey(cacheKey);
-    } catch (error) {
-      console.error(CONSTANTS.FETCH_MEMBER_OPTIONS_ERROR, error);
-      setMemberOptions([]); // Reset on error
-    }
-  }, [user?.role, user?.team, user?.id, includeSelf, cacheTimestamp, lastFetchKey, memberOptions.length]);
-
   useEffect(() => {
+    const fetchUsers = async () => {
+      if (!user) {
+        setMemberOptions([]);
+        return;
+      }
+
+      // Create cache key based on user role, team, and includeSelf
+      const cacheKey = `${user.role}_${user.team}_${user.id}_${includeSelf}`;
+      const now = Date.now();
+      
+      // Check if we can use cached data
+      const cacheValid = cacheRef.current.timestamp && 
+                         cacheRef.current.key === cacheKey && 
+                         (now - cacheRef.current.timestamp) < CACHE_DURATION;
+
+      if (cacheValid && cacheRef.current.data.length > 0) {
+        // Use cached data if still valid
+        if (JSON.stringify(memberOptions) !== JSON.stringify(cacheRef.current.data)) {
+          setMemberOptions(cacheRef.current.data);
+        }
+        return;
+      }
+
+      try {
+        let users = [];
+        if (user.role === 'admin') {
+          // Admins can see all team members
+          users = await getUsersByRole('team member');
+        } else if (user.role === 'manager') {
+          // Managers can see their team members
+          const teamMembers = await getUsersInTeam(user.team);
+          if (includeSelf) {
+            users = teamMembers;
+          } else {
+            users = teamMembers.filter(member => member.id !== user.id);
+          }
+        }
+        
+        const options = users.map(u => ({ label: u.fullName, value: u.id }));
+        
+        // Update cache
+        cacheRef.current = {
+          timestamp: now,
+          key: cacheKey,
+          data: options
+        };
+        
+        setMemberOptions(options);
+      } catch (error) {
+        console.error(CONSTANTS.FETCH_MEMBER_OPTIONS_ERROR, error);
+        setMemberOptions([]); // Reset on error
+      }
+    };
+
     fetchUsers();
-  }, [fetchUsers]);
+  }, [user?.role, user?.team, user?.id, includeSelf]); // Only depend on user properties and includeSelf
 
   return memberOptions;
 }
