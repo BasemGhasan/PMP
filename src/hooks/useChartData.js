@@ -41,9 +41,11 @@ export default function useChartData(selectedValue, activeButton, isTeamMember, 
 
             if (activeButton === CONSTANTS.BUTTON_STATE_TEAM && !isTeamMember) {
                 const members = await getUsersInTeam(userIdToFetch);
-                teamMembersCount = members.length;
+                // Filter to only include team members (exclude managers)
+                const teamMembers = members.filter(member => member.role === CONSTANTS.ROLE_TEAM_MEMBER);
+                teamMembersCount = teamMembers.length;
                 if (teamMembersCount > 0) {
-                    const userIds = members.map(m => m.id);
+                    const userIds = teamMembers.map(m => m.id);
                     filteredLogs = logs.filter(log => userIds.includes(log[CONSTANTS.FIELD_TEAM_MEMBER]));
                 }
             } else {
