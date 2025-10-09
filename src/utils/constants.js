@@ -333,6 +333,11 @@ export const CONSTANTS = {
     ROLE_MANAGER: 'manager',
     ROLE_TEAM_MEMBER: 'team member',
 
+    // Log Limits by Role
+    LOG_LIMIT_ADMIN: 2000,
+    LOG_LIMIT_MANAGER: 1000,
+    LOG_LIMIT_TEAM_MEMBER: 500,
+
     // Log Form Field Names
     FIELD_SPRINT: 'sprint',
     FIELD_TEAM_MEMBER: 'teamMember',

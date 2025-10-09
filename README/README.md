@@ -322,7 +322,7 @@ The server architecture is built around Firebase services with custom abstractio
 
 #### Business Logic Layer (src/utils/)
 - **logCalculations.js** - Performance scoring algorithms and analytics calculations
-- **constants.js** - Application constants including roles, field names, and UI strings
+- **constants.js** - Application constants including roles, field names, log limits, and UI strings
 - **localStorage.js** - AsyncStorage utilities for session persistence
 
 #### External Services Integration (src/network/aiService/)

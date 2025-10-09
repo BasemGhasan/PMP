@@ -13,7 +13,7 @@ This document outlines the major performance and scalability improvements implem
 
 ### Memory & Loading Management
 - **Lazy Infinite Loading**: Load data as users scroll
-- **Role-Based Smart Limits**: Different data limits per user type (Admin: 2000, Manager: 1000, Team: 500)
+- **Role-Based Smart Limits**: Centralized in `CONSTANTS` (Admin: 2000, Manager: 1000, Team Member: 500)
 - **FlatList Performance Optimization**: Built-in React Native optimizations
 
 ### Caching & State Management
@@ -74,51 +74,55 @@ Firebase Firestore (HYBRID OPTIMIZED)
 │   │   └── passwordReset?: { code: string, expires: number }
 │
 └── logs/
-    ├── ADMIN LOGS (Optimized Group - Range Query: admin_*):
-    │   ├── "admin_sprint01_admin123_20241002":
-    │   │   ├── teamId: "admin"
+    ├── ADMIN SUBMITTING LOGS (Team-Based Organization):
+    │   ├── "teamA_sprint01_user123_20241002":
+    │   │   ├── teamId: "teamA" (from team member's profile)
     │   │   ├── submitterRole: "admin"
-    │   │   ├── teamMember: "admin123"
+    │   │   ├── submittedBy: "admin456"
+    │   │   ├── teamMember: "user123"
     │   │   ├── sprint: "Sprint 1"
     │   │   ├── createdAt: Timestamp
     │   │   └── ... (other log fields)
-    │   ├── "admin_sprint01_admin456_20241002":
-    │   │   ├── teamId: "admin"
-    │   │   ├── submitterRole: "admin"
-    │   │   └── ... (other log fields)
-    │   └── "admin_sprint02_admin123_20241015":
-    │       ├── teamId: "admin"
+    │   └── "teamB_sprint01_user789_20241002":
+    │       ├── teamId: "teamB" (from team member's profile)
     │       ├── submitterRole: "admin"
+    │       ├── submittedBy: "admin456"
     │       └── ... (other log fields)
     │
     ├── TEAM A LOGS (Optimized Group - Range Query: teamA_*):
     │   ├── "teamA_sprint01_user123_20241002":
     │   │   ├── teamId: "teamA"
     │   │   ├── submitterRole: "manager"
+    │   │   ├── submittedBy: "manager123"
     │   │   └── ... (other log fields)
     │   ├── "teamA_sprint01_user456_20241002":
     │   │   ├── teamId: "teamA"
     │   │   ├── submitterRole: "team member"
+    │   │   ├── submittedBy: "user456"
     │   │   └── ... (other log fields)
     │   └── "teamA_sprint02_user123_20241015":
     │       ├── teamId: "teamA"
     │       ├── submitterRole: "manager"
+    │       ├── submittedBy: "manager123"
     │       └── ... (other log fields)
     │
     ├── TEAM B LOGS (Optimized Group - Range Query: teamB_*):
     │   ├── "teamB_sprint01_user789_20241002":
     │   │   ├── teamId: "teamB"
     │   │   ├── submitterRole: "manager"
+    │   │   ├── submittedBy: "manager789"
     │   │   └── ... (other log fields)
     │   └── "teamB_sprint02_user321_20241015":
     │       ├── teamId: "teamB"
     │       ├── submitterRole: "team member"
+    │       ├── submittedBy: "user321"
     │       └── ... (other log fields)
     │
     ├── TEAM C LOGS (Optimized Group - Range Query: teamC_*):
     │   └── "teamC_sprint01_user654_20241002":
     │       ├── teamId: "teamC"
     │       ├── submitterRole: "team member"
+    │       ├── submittedBy: "user654"
     │       └── ... (other log fields)
     │
     └── LEGACY LOGS (Random IDs - Backward Compatible):
@@ -127,12 +131,12 @@ Firebase Firestore (HYBRID OPTIMIZED)
         │   ├── teamMember: "user123"
         │   └── ... (original fields)
         ├── "xyz789ghi012":
-        │   ├── teamId: "admin"
-        │   ├── teamMember: "admin123"
+        │   ├── teamId: "teamB"
+        │   ├── teamMember: "user456"
         │   └── ... (original fields)
         └── "mno345pqr678":
-            ├── teamId: "teamB"
-            ├── teamMember: "user456"
+            ├── teamId: "teamC"
+            ├── teamMember: "user789"
             └── ... (original fields)
 ```
 
@@ -144,19 +148,22 @@ Firebase Firestore (HYBRID OPTIMIZED)
 ```
 
 **Components:**
-- `teamPrefix`: `"admin"` for admin users, `"teamA"`/`"teamB"`/`"teamC"` for team users
+- `teamPrefix`: Team ID of the team member (e.g., `"teamA"`, `"teamB"`, `"teamC"`) - automatically fetched from the team member's user profile
 - `sprintNumber`: Zero-padded (e.g., `"01"`, `"02"`)
-- `userId`: Firebase user ID
+- `userId`: Firebase user ID of the team member being evaluated
 - `date`: `YYYYMMDD` format
 
 ### New Required Fields
-- **`submitterRole`**: `"admin"` | `"manager"` | `"team member"`
+- **`submitterRole`**: Role of the person submitting the log (`"admin"` | `"manager"` | `"team member"`)
+- **`submittedBy`**: User ID of the person who submitted the log
+- **`teamMember`**: User ID of the team member being evaluated
 - **`createdAt`**: Firebase Timestamp (for ordering)
-- **`teamId`**: Normalized team identifier
+- **`teamId`**: Team identifier of the team member being evaluated (automatically fetched from user profile)
 
 ### Query Optimization
-- **Admin Logs**: `where(documentId(), ">=", "admin_")` + `where(documentId(), "<", "admin_z")`
-- **Team Logs**: `where(documentId(), ">=", "teamA_")` + `where(documentId(), "<", "teamA_z")`
+- **Team A Logs**: `where(documentId(), ">=", "teamA_")` + `where(documentId(), "<", "teamA_z")`
+- **Team B Logs**: `where(documentId(), ">=", "teamB_")` + `where(documentId(), "<", "teamB_z")`
+- **Team C Logs**: `where(documentId(), ">=", "teamC_")` + `where(documentId(), "<", "teamC_z")`
 - **Fallback**: Field-based queries for legacy compatibility
 
 ## 🎯 Scalability Achievements

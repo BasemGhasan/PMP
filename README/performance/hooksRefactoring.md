@@ -20,6 +20,9 @@ This document outlines the refactoring performed to eliminate hardcoded React ho
 1. **`useUsers.js`** - Added `getUserById()` function for single user fetching
 2. **`useLogs.js`** - Added 4 helper functions for log filtering and data retrieval
 
+### Enhanced Services
+1. **`logsService.js`** - Improved log creation to fetch team member's teamId from user profile, ensuring correct team-based organization regardless of submitter role
+
 ### Refactored Components
 1. **`editUserScreen.js`** - Replaced hardcoded user fetching with `useUserDetails` hook
 2. **`editLogsScreen.js`** - Utilized context helper functions for data filtering

@@ -22,9 +22,9 @@ export const LogsProvider = ({ children }) => {
     
     // Smart limits based on user role
     const getLimit = (userRole) => {
-        if (userRole === CONSTANTS.ROLE_ADMIN) return 2000;
-        if (userRole === CONSTANTS.ROLE_MANAGER) return 1000;
-        return 500; // Team member
+        if (userRole === CONSTANTS.ROLE_ADMIN) return CONSTANTS.LOG_LIMIT_ADMIN;
+        if (userRole === CONSTANTS.ROLE_MANAGER) return CONSTANTS.LOG_LIMIT_MANAGER;
+        return CONSTANTS.LOG_LIMIT_TEAM_MEMBER; // Team member
     };
 
     useEffect(() => {
@@ -101,12 +101,25 @@ export const LogsProvider = ({ children }) => {
     };
 
     const updateLog = async (logData, logId) => {
-        await apiUpdateLog(logData, logId);
-        setLogs(prevLogs =>
-            prevLogs.map(log => (log.id === logId ? { ...log, ...logData } : log))
-        );
+        const updatedLog = await apiUpdateLog(logData, logId, user);
+        
+        // If document ID changed, remove old and add new
+        if (updatedLog.id !== logId) {
+            setLogs(prevLogs => {
+                // Remove old log and add updated one at the beginning (most recent)
+                const filtered = prevLogs.filter(log => log.id !== logId);
+                return [updatedLog, ...filtered];
+            });
+        } else {
+            // Same ID, just update the log
+            setLogs(prevLogs =>
+                prevLogs.map(log => (log.id === logId ? updatedLog : log))
+            );
+        }
+        
         // Invalidate cache when log is updated
         setCacheTimestamp(null);
+        return updatedLog;
     };
 
     const deleteLog = async (logId) => {

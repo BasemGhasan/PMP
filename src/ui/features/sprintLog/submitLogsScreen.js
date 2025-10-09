@@ -113,8 +113,7 @@ export default function SubmitLogsScreen() {
                 const logData = {
                     ...values,
                     submittedBy: user.id,
-                    submitterRole: user.role, // Add submitter role for ID generation
-                    teamId: user.role === CONSTANTS.ROLE_ADMIN ? 'admin' : (user.teamId || user.team), // Handle admin teamId
+                    submitterRole: user.role,
                     createdAt: new Date(),
                     complianceScore: section1Score,
                     compliancePercentage: section1Percentage,

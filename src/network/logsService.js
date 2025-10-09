@@ -1,6 +1,7 @@
 import { doc, setDoc, collection, query, where, getDocs, deleteDoc, orderBy, limit as firestoreLimit, documentId } from "firebase/firestore";
 import { db } from "../../firebaseConfig";
 import { CONSTANTS } from "../utils/constants";
+import { getUser } from "./usersService";
 
 export const deleteLog = async (logId) => {
     const logRef = doc(db, "logs", logId);
@@ -14,19 +15,13 @@ export const createLog = async (logData) => {
     const sprintNumber = logData.sprint.replace('Sprint ', '').padStart(2, '0');
     const timestamp = new Date().toISOString().split('T')[0].replace(/-/g, '');
     
-    // Determine team prefix: use 'admin' for admin users, actual team for others
-    let teamPrefix;
-    if (logData.submitterRole === CONSTANTS.ROLE_ADMIN) {
-        teamPrefix = 'admin';
-        // Ensure teamId is set to 'admin' for admin logs
-        logData.teamId = 'admin';
-    } else {
-        teamPrefix = logData.teamId || logData.team || 'unknownTeam';
-        // Ensure teamId field exists for compatibility
-        if (!logData.teamId && logData.team) {
-            logData.teamId = logData.team;
-        }
-    }
+    // Get the team member's teamId from the user document
+    const teamMemberUser = await getUser(logData.teamMember);
+    const teamMemberTeamId = teamMemberUser?.teamId || teamMemberUser?.team || 'unknownTeam';
+    
+    // Use the team member's teamId for both the document ID and the teamId field
+    const teamPrefix = teamMemberTeamId;
+    logData.teamId = teamMemberTeamId;
     
     // Add createdAt timestamp if not present
     if (!logData.createdAt) {
@@ -40,10 +35,44 @@ export const createLog = async (logData) => {
     return { id: newLogRef.id, ...logData };
 };
 
-export const updateLog = async (logData, logId) => {
-    const logRef = doc(db, "logs", logId);
-    await setDoc(logRef, logData, { merge: true});
-}
+export const updateLog = async (logData, logId, currentUser) => {
+    const logsCollection = collection(db, "logs");
+    const oldLogRef = doc(db, "logs", logId);
+    
+    // Update submission metadata
+    const updatedLogData = {
+        ...logData,
+        submittedBy: currentUser.id,
+        submitterRole: currentUser.role,
+        createdAt: new Date(), // Update to current timestamp
+    };
+    
+    // Get the team member's teamId from the user document
+    const teamMemberUser = await getUser(logData.teamMember);
+    const teamMemberTeamId = teamMemberUser?.teamId || teamMemberUser?.team || 'unknownTeam';
+    updatedLogData.teamId = teamMemberTeamId;
+    
+    // Generate new document ID based on current data
+    const sprintNumber = logData.sprint.replace('Sprint ', '').padStart(2, '0');
+    const timestamp = new Date().toISOString().split('T')[0].replace(/-/g, '');
+    const newStructuredId = `${teamMemberTeamId}_sprint${sprintNumber}_${logData.teamMember}_${timestamp}`;
+    
+    // If the document ID needs to change, delete old and create new
+    if (logId !== newStructuredId) {
+        // Delete the old document
+        await deleteDoc(oldLogRef);
+        
+        // Create new document with updated ID
+        const newLogRef = doc(logsCollection, newStructuredId);
+        await setDoc(newLogRef, updatedLogData);
+        
+        return { id: newLogRef.id, ...updatedLogData };
+    } else {
+        // Same ID, just update the existing document
+        await setDoc(oldLogRef, updatedLogData, { merge: true });
+        return { id: logId, ...updatedLogData };
+    }
+};
 
 export const getLogsInSprint = async (sprint) => {
     const logsCollection = collection(db, "logs");
@@ -94,27 +123,12 @@ export const getAllLogs = async () => {
 export const getLogsByTeam = async (teamId) => {
     const logsCollection = collection(db, "logs");
     
-    // Try structured ID range query first (more efficient)
-    try {
-        const q = query(
-            logsCollection,
-            where(documentId(), ">=", `${teamId}_`),
-            where(documentId(), "<", `${teamId}_z`),
-            orderBy(documentId(), "desc")
-        );
-        const querySnapshot = await getDocs(q);
-        const structuredLogs = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        
-        // If we got results from structured query, return them
-        if (structuredLogs.length > 0) {
-            return structuredLogs;
-        }
-    } catch (error) {
-        console.log("Structured query failed, falling back to field query");
-    }
-    
-    // Fallback to traditional field-based query for compatibility
-    const q = query(logsCollection, where("teamId", "==", teamId));
+    // Use field-based query with createdAt ordering for consistency
+    const q = query(
+        logsCollection,
+        where("teamId", "==", teamId),
+        orderBy("createdAt", "desc")
+    );
     const querySnapshot = await getDocs(q);
     const logsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     return logsList;
@@ -123,14 +137,14 @@ export const getLogsByTeam = async (teamId) => {
 export const getLogsByUserRole = async (user, offset = 0, limit = 2000) => {
     if (user.role === CONSTANTS.ROLE_ADMIN) {
         // Admin sees all logs with smart limits
-        return getAdminLogsWithOffset(offset, Math.min(limit, 2000));
+        return getAdminLogsWithOffset(offset, Math.min(limit, CONSTANTS.LOG_LIMIT_ADMIN));
     } else if (user.role === CONSTANTS.ROLE_MANAGER) {
         // Manager sees team logs with smart limits
         const teamId = user.teamId || user.team;
-        return getTeamLogsWithOffset(teamId, offset, Math.min(limit, 1000));
+        return getTeamLogsWithOffset(teamId, offset, Math.min(limit, CONSTANTS.LOG_LIMIT_MANAGER));
     } else {
         // Team member sees own logs with smart limits
-        return getUserLogsWithOffset(user.id, offset, Math.min(limit, 500));
+        return getUserLogsWithOffset(user.id, offset, Math.min(limit, CONSTANTS.LOG_LIMIT_TEAM_MEMBER));
     }
 };
 
@@ -154,13 +168,13 @@ export const getAdminLogs = async () => {
     const q = query(
         logsCollection,
         orderBy("createdAt", "desc"),
-        firestoreLimit(1000)
+        firestoreLimit(CONSTANTS.LOG_LIMIT_ADMIN)
     );
     const querySnapshot = await getDocs(q);
     return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 };
 
-export const getAdminLogsWithOffset = async (offset = 0, limit = 2000) => {
+export const getAdminLogsWithOffset = async (offset = 0, limit = CONSTANTS.LOG_LIMIT_ADMIN) => {
     const logsCollection = collection(db, "logs");
     
     try {
@@ -186,29 +200,10 @@ export const getAdminLogsWithOffset = async (offset = 0, limit = 2000) => {
     }
 };
 
-export const getTeamLogsWithOffset = async (teamId, offset = 0, limit = 1000) => {
+export const getTeamLogsWithOffset = async (teamId, offset = 0, limit = CONSTANTS.LOG_LIMIT_MANAGER) => {
     const logsCollection = collection(db, "logs");
     
-    // Try structured ID range query first (most efficient)
-    try {
-        const q = query(
-            logsCollection,
-            where(documentId(), ">=", `${teamId}_`),
-            where(documentId(), "<", `${teamId}_z`),
-            orderBy(documentId(), "desc"),
-            firestoreLimit(limit + offset)
-        );
-        const querySnapshot = await getDocs(q);
-        const structuredLogs = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        
-        if (structuredLogs.length > 0) {
-            return structuredLogs.slice(offset, offset + limit);
-        }
-    } catch (error) {
-        console.log("Structured team query failed, falling back to field query");
-    }
-    
-    // Fallback to traditional field-based query
+    // Use field-based query with createdAt ordering for consistent chronological results
     const q = query(
         logsCollection,
         where("teamId", "==", teamId),
@@ -220,7 +215,7 @@ export const getTeamLogsWithOffset = async (teamId, offset = 0, limit = 1000) =>
     return teamLogs.slice(offset, offset + limit);
 };
 
-export const getUserLogsWithOffset = async (userId, offset = 0, limit = 500) => {
+export const getUserLogsWithOffset = async (userId, offset = 0, limit = CONSTANTS.LOG_LIMIT_TEAM_MEMBER) => {
     const logsCollection = collection(db, "logs");
     const q = query(
         logsCollection,
