@@ -30,7 +30,7 @@ export default function useChartInsights(fullSprintData, selectedValue) {
     // Define fetchAndCacheInsight as a stable function
     const fetchAndCacheInsight = async (chartLabel, chartData, insightSetter, loadingSetter, forceRefresh = false) => {
         if (!chartData || chartData.length === 0) {
-            insightSetter('No data available to generate insight.');
+            insightSetter(CONSTANTS.NO_INSIGHTS_DATA_AVAILABLE);
             return;
         }
 
