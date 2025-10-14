@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { useAuth } from '../ui/features/authentication/context/useAuth';
+import { useSelector } from 'react-redux';
+import { selectUser } from '../store/slices/authSlice';
 import { getUsersByRole, getUsersInTeam } from '../network/usersService';
 import { CONSTANTS } from '../utils/constants';
 
@@ -12,7 +13,7 @@ import { CONSTANTS } from '../utils/constants';
  * @returns {object[]} An array of member options formatted for a dropdown ({ label, value }).
  */
 export default function useMemberOptions({ includeSelf = true } = {}) {
-  const { user } = useAuth();
+  const user = useSelector(selectUser);
   const [memberOptions, setMemberOptions] = useState([]);
   const cacheRef = useRef({
     timestamp: null,

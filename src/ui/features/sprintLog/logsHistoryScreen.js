@@ -7,7 +7,9 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import CustomCard from '../../components/primitives/customCard';
-import { useLogs } from "./context/useLogs";
+import { useDispatch, useSelector } from 'react-redux';
+import { selectUser } from '../../../store/slices/authSlice';
+import { selectLogsLoading, selectLogsLoadingMore, selectLogsHasMore, loadMoreLogs as loadMoreLogsAction } from '../../../store/slices/logsSlice';
 import useSprintAggregation from "../../../hooks/useSprintAggregation";
 import {
     colors,
@@ -17,9 +19,17 @@ import {
 } from '../../design';
 
 export default function LogsHistoryScreen() {
+    const dispatch = useDispatch();
     const navigation = useNavigation();
-    const { loading, loadingMore, hasMore, loadMoreLogs } = useLogs();
+    const user = useSelector(selectUser);
+    const loading = useSelector(selectLogsLoading);
+    const loadingMore = useSelector(selectLogsLoadingMore);
+    const hasMore = useSelector(selectLogsHasMore);
     const sprints = useSprintAggregation();
+    
+    const loadMoreLogs = () => {
+        dispatch(loadMoreLogsAction(user));
+    };
 
     const formatDate = (date) => {
         const options = { year: 'numeric', month: 'short', day: 'numeric' };

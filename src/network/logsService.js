@@ -3,6 +3,24 @@ import { db } from "../../firebaseConfig";
 import { CONSTANTS } from "../utils/constants";
 import { getUser } from "./usersService";
 
+// Helper function to convert Firestore Timestamps and Date objects to serializable format
+const serializeLog = (log) => {
+    if (!log) return log;
+    
+    const serialized = { ...log };
+    
+    // Convert Firestore Timestamp to ISO string
+    if (serialized.createdAt && typeof serialized.createdAt.toDate === 'function') {
+        serialized.createdAt = serialized.createdAt.toDate().toISOString();
+    }
+    // Convert JavaScript Date object to ISO string
+    else if (serialized.createdAt instanceof Date) {
+        serialized.createdAt = serialized.createdAt.toISOString();
+    }
+    
+    return serialized;
+};
+
 export const deleteLog = async (logId) => {
     const logRef = doc(db, "logs", logId);
     await deleteDoc(logRef);
@@ -23,16 +41,20 @@ export const createLog = async (logData) => {
     const teamPrefix = teamMemberTeamId;
     logData.teamId = teamMemberTeamId;
     
-    // Add createdAt timestamp if not present
+    // Ensure createdAt is always a serializable ISO string
     if (!logData.createdAt) {
-        logData.createdAt = new Date();
+        logData.createdAt = new Date().toISOString();
+    } else if (logData.createdAt instanceof Date) {
+        logData.createdAt = logData.createdAt.toISOString();
     }
     
     const structuredId = `${teamPrefix}_sprint${sprintNumber}_${logData.teamMember}_${timestamp}`;
     
     const newLogRef = doc(logsCollection, structuredId);
     await setDoc(newLogRef, logData);
-    return { id: newLogRef.id, ...logData };
+    
+    // Return serialized log data
+    return serializeLog({ id: newLogRef.id, ...logData });
 };
 
 export const updateLog = async (logData, logId, currentUser) => {
@@ -44,7 +66,7 @@ export const updateLog = async (logData, logId, currentUser) => {
         ...logData,
         submittedBy: currentUser.id,
         submitterRole: currentUser.role,
-        createdAt: new Date(), // Update to current timestamp
+        createdAt: new Date().toISOString(), // Update to current timestamp as ISO string
     };
     
     // Get the team member's teamId from the user document
@@ -66,11 +88,11 @@ export const updateLog = async (logData, logId, currentUser) => {
         const newLogRef = doc(logsCollection, newStructuredId);
         await setDoc(newLogRef, updatedLogData);
         
-        return { id: newLogRef.id, ...updatedLogData };
+        return serializeLog({ id: newLogRef.id, ...updatedLogData });
     } else {
         // Same ID, just update the existing document
         await setDoc(oldLogRef, updatedLogData, { merge: true });
-        return { id: logId, ...updatedLogData };
+        return serializeLog({ id: logId, ...updatedLogData });
     }
 };
 
@@ -78,7 +100,7 @@ export const getLogsInSprint = async (sprint) => {
     const logsCollection = collection(db, "logs");
     const q = query(logsCollection, where("sprint", "==", sprint));
     const querySnapshot = await getDocs(q);
-    const logsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const logsList = querySnapshot.docs.map(doc => serializeLog({ id: doc.id, ...doc.data() }));
     return logsList;
 };
 
@@ -98,7 +120,7 @@ export const getLogsByUsers = async (userIds) => {
     for (const chunk of userIdsChunks) {
         const q = query(logsCollection, where(CONSTANTS.FIELD_TEAM_MEMBER, "in", chunk));
         const querySnapshot = await getDocs(q);
-        const logsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const logsList = querySnapshot.docs.map(doc => serializeLog({ id: doc.id, ...doc.data() }));
         allLogs.push(...logsList);
     }
 
@@ -109,14 +131,14 @@ export const getLogsByUser = async (userId) => {
     const logsCollection = collection(db, "logs");
     const q = query(logsCollection, where(CONSTANTS.FIELD_TEAM_MEMBER, "==", userId));
     const querySnapshot = await getDocs(q);
-    const logsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const logsList = querySnapshot.docs.map(doc => serializeLog({ id: doc.id, ...doc.data() }));
     return logsList;
 };
 
 export const getAllLogs = async () => {
     const logsCollection = collection(db, "logs");
     const querySnapshot = await getDocs(logsCollection);
-    const logsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const logsList = querySnapshot.docs.map(doc => serializeLog({ id: doc.id, ...doc.data() }));
     return logsList;
 };
 
@@ -130,7 +152,7 @@ export const getLogsByTeam = async (teamId) => {
         orderBy("createdAt", "desc")
     );
     const querySnapshot = await getDocs(q);
-    const logsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const logsList = querySnapshot.docs.map(doc => serializeLog({ id: doc.id, ...doc.data() }));
     return logsList;
 };
 
@@ -156,7 +178,7 @@ export const getSprintLogsByTeam = async (sprint, teamId) => {
         where("teamId", "==", teamId)
     );
     const querySnapshot = await getDocs(q);
-    const logsList = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const logsList = querySnapshot.docs.map(doc => serializeLog({ id: doc.id, ...doc.data() }));
     return logsList;
 };
 
@@ -171,7 +193,7 @@ export const getAdminLogs = async () => {
         firestoreLimit(CONSTANTS.LOG_LIMIT_ADMIN)
     );
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    return querySnapshot.docs.map(doc => serializeLog({ id: doc.id, ...doc.data() }));
 };
 
 export const getAdminLogsWithOffset = async (offset = 0, limit = CONSTANTS.LOG_LIMIT_ADMIN) => {
@@ -185,7 +207,7 @@ export const getAdminLogsWithOffset = async (offset = 0, limit = CONSTANTS.LOG_L
             firestoreLimit(limit + offset)
         );
         const querySnapshot = await getDocs(q);
-        const allLogs = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const allLogs = querySnapshot.docs.map(doc => serializeLog({ id: doc.id, ...doc.data() }));
         
         return allLogs.slice(offset, offset + limit);
     } catch (error) {
@@ -194,7 +216,7 @@ export const getAdminLogsWithOffset = async (offset = 0, limit = CONSTANTS.LOG_L
         // Fallback: try without ordering
         const fallbackQuery = query(logsCollection, firestoreLimit(limit + offset));
         const fallbackSnapshot = await getDocs(fallbackQuery);
-        const fallbackLogs = fallbackSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const fallbackLogs = fallbackSnapshot.docs.map(doc => serializeLog({ id: doc.id, ...doc.data() }));
         
         return fallbackLogs.slice(offset, offset + limit);
     }
@@ -211,7 +233,7 @@ export const getTeamLogsWithOffset = async (teamId, offset = 0, limit = CONSTANT
         firestoreLimit(limit + offset)
     );
     const querySnapshot = await getDocs(q);
-    const teamLogs = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const teamLogs = querySnapshot.docs.map(doc => serializeLog({ id: doc.id, ...doc.data() }));
     return teamLogs.slice(offset, offset + limit);
 };
 
@@ -224,7 +246,7 @@ export const getUserLogsWithOffset = async (userId, offset = 0, limit = CONSTANT
         firestoreLimit(limit + offset)
     );
     const querySnapshot = await getDocs(q);
-    const userLogs = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const userLogs = querySnapshot.docs.map(doc => serializeLog({ id: doc.id, ...doc.data() }));
     return userLogs.slice(offset, offset + limit);
 };
 

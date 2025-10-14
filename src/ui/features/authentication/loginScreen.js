@@ -12,13 +12,15 @@ import { Header, CustomInput, CustomButton, CustomLink, SafeScreen } from '../..
 import { screenStyles, commonPatterns, CONSTANTS, commonStyles } from '../../design';
 import { logoPlaceholder } from '../../design/assets';
 import useAuthForm from '../../../hooks/useAuthForm';
-import { useAuth } from './context/useAuth';
+import { useDispatch } from 'react-redux';
+import { login } from '../../../store/slices/authSlice';
+import { resetNavigation } from '../../../utils/navigation';
 import * as Yup from 'yup';
 
 export default function LoginScreen({ navigation }) {
+    const dispatch = useDispatch();
     const [error, setError] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
-    const { login } = useAuth();
     const loginValidationSchema = Yup.object().shape({
         [CONSTANTS.FIELD_EMAIL]: Yup.string()
             .email(CONSTANTS.INVALID_EMAIL_MESSAGE)
@@ -35,9 +37,14 @@ export default function LoginScreen({ navigation }) {
             setError(null);
             setIsLoading(true);
             try {
-                await login(values[CONSTANTS.FIELD_EMAIL].toLowerCase(), values[CONSTANTS.FIELD_PASSWORD]);
+                const result = await dispatch(login({
+                    email: values[CONSTANTS.FIELD_EMAIL].toLowerCase(),
+                    password: values[CONSTANTS.FIELD_PASSWORD]
+                })).unwrap();
+                // Navigate to main screen after successful login
+                resetNavigation(CONSTANTS.SCREEN_MAIN);
             } catch (error) {
-                setError(error.message);
+                setError(error);
             } finally {
                 setIsLoading(false);
             }

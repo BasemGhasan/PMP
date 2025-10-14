@@ -30,10 +30,14 @@ jest.mock('../../src/network/aiService/gemini', () => ({
     generateInsight: jest.fn(() => Promise.resolve('Mock insight')),
 }));
 
-// Mock the useAuth hook
-const mockUseAuth = jest.fn();
-jest.mock('../../src/ui/features/authentication/context/useAuth', () => ({
-    useAuth: () => mockUseAuth(),
+// Mock Redux hooks
+const mockUseSelector = jest.fn();
+const mockUseDispatch = jest.fn(() => jest.fn());
+
+jest.mock('react-redux', () => ({
+    useSelector: (selector) => mockUseSelector(selector),
+    useDispatch: () => mockUseDispatch(),
+    Provider: ({ children }) => children,
 }));
 
 describe('Access Dashboard Successfully Based on Role', () => {
@@ -58,6 +62,9 @@ describe('Access Dashboard Successfully Based on Role', () => {
         CustomDropdown.mockImplementation(MockCustomDropdown);
         CustomButton.mockImplementation(MockCustomButton);
         ChartsForm.mockImplementation(MockChartsForm);
+        
+        // Reset selector mock
+        mockUseSelector.mockClear();
     });
 
     afterEach(() => {
@@ -66,7 +73,7 @@ describe('Access Dashboard Successfully Based on Role', () => {
 
     it('Admin - should see Member and Team tabs', () => {
         // Given: User is logged in as Admin
-        mockUseAuth.mockReturnValue({ user: { role: CONSTANTS.ROLE_ADMIN } });
+        mockUseSelector.mockReturnValue({ role: CONSTANTS.ROLE_ADMIN });
         
         // When: User navigates to Charts Dashboard
         const { getByText } = render(
@@ -85,7 +92,7 @@ describe('Access Dashboard Successfully Based on Role', () => {
 
     it('Manager - should see select member dropdown but no tabs', () => {
         // Given: User is logged in as Manager
-        mockUseAuth.mockReturnValue({ user: { role: CONSTANTS.ROLE_MANAGER } });
+        mockUseSelector.mockReturnValue({ role: CONSTANTS.ROLE_MANAGER });
         
         // When: User navigates to Charts Dashboard
         const { getByText, queryByText } = render(
@@ -105,7 +112,7 @@ describe('Access Dashboard Successfully Based on Role', () => {
 
     it('Team Member (Employee) - should see neither tabs nor dropdown', () => {
         // Given: User is logged in as Team Member
-        mockUseAuth.mockReturnValue({ user: { role: CONSTANTS.ROLE_TEAM_MEMBER } });
+        mockUseSelector.mockReturnValue({ role: CONSTANTS.ROLE_TEAM_MEMBER });
         
         // When: User navigates to Charts Dashboard
         const { queryByText } = render(

@@ -25,19 +25,32 @@ import {
     CONSTANTS
 } from '../../design';
 import { Ionicons } from "@expo/vector-icons";
-import { useAuth } from '../authentication/context/useAuth';
+import { useDispatch, useSelector } from 'react-redux';
+import { selectUser, logout as logoutAction, refreshUser as refreshUserAction } from '../../../store/slices/authSlice';
+import { resetNavigation } from '../../../utils/navigation';
 import { updateUser, isEmailInUse } from '../../../network/usersService';
 import { useProfilePictureManager } from '../../../hooks/useProfilePictureManager';
 import { reauthenticate } from '../../../network/authService';
 
 export default function EditProfileScreen({ navigation }) {
-    const { user, logout, refreshUser } = useAuth();
+    const dispatch = useDispatch();
+    const user = useSelector(selectUser);
     const [isSuccessOverlayVisible, setSuccessOverlayVisible] = React.useState(false);
     const [isLogoutOverlayVisible, setLogoutOverlayVisible] = React.useState(false);
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
     const [isFormLoading, setFormLoading] = React.useState(false);
 
     const { handleImagePick, handleRemovePicture, isPictureLoading } = useProfilePictureManager(user?.id);
+
+    const refreshUser = async (userId) => {
+        await dispatch(refreshUserAction(userId));
+    };
+
+    const logout = async () => {
+        await dispatch(logoutAction());
+        // Navigate to login screen after logout
+        resetNavigation(CONSTANTS.SCREEN_LOGIN);
+    };
 
     const onPictureUpdateSuccess = () => {
         refreshUser(user.id);

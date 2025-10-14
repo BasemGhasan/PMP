@@ -18,14 +18,15 @@ import {
 } from '../../design';
 import useAuthForm from "../../../hooks/useAuthForm";
 import * as Yup from "yup";
-import { useAuth } from "../authentication/context/useAuth";
+import { useDispatch, useSelector } from 'react-redux';
+import { selectUser } from '../../../store/slices/authSlice';
+import { addLog as addLogAction } from '../../../store/slices/logsSlice';
 import useMemberOptions from "../../../hooks/useMemberOptions";
-import { useLogs } from "./context/useLogs";
 import { calculateScoreAndPercentage } from "../../../utils/logCalculations";
 
 export default function SubmitLogsScreen() {
-    const { user } = useAuth();
-    const { addLog } = useLogs();
+    const dispatch = useDispatch();
+    const user = useSelector(selectUser);
     const [isOverlayVisible, setOverlayVisible] = useState(false);
     const [submissionCount, setSubmissionCount] = useState(0); // To trigger re-fetch
     
@@ -111,7 +112,7 @@ export default function SubmitLogsScreen() {
                     ...values,
                     submittedBy: user.id,
                     submitterRole: user.role,
-                    createdAt: new Date(),
+                    createdAt: new Date().toISOString(),
                     complianceScore: section1Score,
                     compliancePercentage: section1Percentage,
                     qualityScore: section2Score,
@@ -120,7 +121,7 @@ export default function SubmitLogsScreen() {
                     engagementPercentage: section3Percentage,
                 };
 
-                await addLog(logData);
+                await dispatch(addLogAction(logData)).unwrap();
                 setOverlayVisible(true);
                 resetForm();
                 // Manually trigger the re-render to update filtered lists

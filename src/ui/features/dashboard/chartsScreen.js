@@ -9,7 +9,8 @@ import CustomAppbar from "../../components/navigation/customAppbar";
 import CustomDropdown from "../../components/forms/customDropdown";
 import CustomButton from "../../components/forms/customButton";
 import ChartsForm from "../../components/forms/chartsForm";
-import { useAuth } from "../authentication/context/useAuth";
+import { useSelector } from 'react-redux';
+import { selectUser } from '../../../store/slices/authSlice';
 import useChartData from "../../../hooks/useChartData";
 import useChartInsights from "../../../hooks/useChartInsights";
 import {
@@ -26,7 +27,7 @@ export default function ChartsScreen({
     activeButton,
     setActiveButton,
 }) {
-    const { user } = useAuth();
+    const user = useSelector(selectUser);
     const isAdmin = user?.role === CONSTANTS.ROLE_ADMIN;
     const isTeamMember = user?.role === CONSTANTS.ROLE_TEAM_MEMBER;
     const selectedValue = formik.values[CONSTANTS.FIELD_TEAM_MEMBER];

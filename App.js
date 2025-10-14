@@ -1,35 +1,27 @@
-import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
+import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+import { Provider, useSelector, useDispatch } from 'react-redux';
 
-import { AuthProvider, useAuth } from './src/ui/features/authentication/context/useAuth';
-import { UsersProvider } from './src/ui/features/userManagement/context/useUsers';
-import { LogsProvider } from './src/ui/features/sprintLog/context/useLogs';
+import store from './src/store/store';
+import { initializeAuth, selectUser, selectAuthLoading } from './src/store/slices/authSlice';
+import { fetchUsers } from './src/store/slices/usersSlice';
+import { fetchLogs } from './src/store/slices/logsSlice';
+import { navigationRef } from './src/utils/navigation';
 import { commonStyles } from './src/ui/design/styles/commonStyles';
 import { colors } from './src/ui/design/theme/colors';
 import { CONSTANTS } from './src/utils/constants';
 
-// Navigation logic
-export const navigationRef = createNavigationContainerRef();
-
-// Clears the navigation history and resets the root
-export function resetNavigation(name, params) {
-  if (navigationRef.isReady()) {
-    navigationRef.reset({
-      index: 0,
-      routes: [{ name, params }],
-    });
-  }
-}
-
-import ForgotPasswordScreen from './src/ui/features/authentication/forgotPasswordScreen';
-import LoginScreen from './src/ui/features/authentication/loginScreen';
 import OnboardingScreen from './src/ui/main';
-import EditLogsScreen from './src/ui/features/sprintLog/editLogsScreen';
-import CreateUserScreen from './src/ui/features/userManagement/createUserScreen';
-import EditProfileScreen from './src/ui/features/userManagement/editProfileScreen';
-import EditUserScreen from './src/ui/features/userManagement/editUserScreen';
+import LoginScreen from './src/ui/features/authentication/loginScreen';
+import ForgotPasswordScreen from './src/ui/features/authentication/forgotPasswordScreen';
 import BottomNavi from './src/ui/components/navigation/bottomNavi';
+import EditProfileScreen from './src/ui/features/userManagement/editProfileScreen';
+import CreateUserScreen from './src/ui/features/userManagement/createUserScreen';
+import EditUserScreen from './src/ui/features/userManagement/editUserScreen';
+import EditLogsScreen from './src/ui/features/sprintLog/editLogsScreen';
 import PerformanceTestScreen from './src/ui/features/performanceTest/performanceTestScreen';
 
 const Stack = createStackNavigator();
@@ -64,7 +56,21 @@ function MainStack() {
 }
 
 function RootNavigator() {
-  const { user, loading } = useAuth();
+  const dispatch = useDispatch();
+  const user = useSelector(selectUser);
+  const loading = useSelector(selectAuthLoading);
+
+  useEffect(() => {
+    dispatch(initializeAuth());
+  }, [dispatch]);
+
+  // Fetch users and logs when user is authenticated
+  useEffect(() => {
+    if (user) {
+      dispatch(fetchUsers());
+      dispatch(fetchLogs({ user, forceRefresh: false }));
+    }
+  }, [user, dispatch]);
 
   if (loading) {
     return (
@@ -81,18 +87,12 @@ function RootNavigator() {
   );
 }
 
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <AuthProvider resetNavigation={resetNavigation}>
-        <UsersProvider>
-          <LogsProvider>
-            <RootNavigator />
-          </LogsProvider>
-        </UsersProvider>
-      </AuthProvider>
-    </SafeAreaProvider>
+    <Provider store={store}>
+      <SafeAreaProvider>
+        <RootNavigator />
+      </SafeAreaProvider>
+    </Provider>
   );
 }

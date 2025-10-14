@@ -23,12 +23,19 @@ import {
     layout
 } from '../../design';
 import { Ionicons } from "@expo/vector-icons";
-import { useAuth } from "../authentication/context/useAuth";
-import { useUsers } from "../userManagement/context/useUsers";
+import { useDispatch, useSelector } from 'react-redux';
+import { selectUser } from '../../../store/slices/authSlice';
+import { selectUsers, selectUsersLoading, refreshUsers as refreshUsersAction } from '../../../store/slices/usersSlice';
 
 export default function UsersScreen({navigation}) {
-    const { user: currentUser } = useAuth();
-    const { users, loading, refreshUsers } = useUsers();
+    const dispatch = useDispatch();
+    const currentUser = useSelector(selectUser);
+    const users = useSelector(selectUsers);
+    const loading = useSelector(selectUsersLoading);
+    
+    const refreshUsers = async () => {
+        await dispatch(refreshUsersAction());
+    };
     const [searchQuery, setSearchQuery] = useState('');
 
     const filteredUsers = users.filter(user => {

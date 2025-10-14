@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import * as Yup from "yup";
-import { useAuth } from '../../features/authentication/context/useAuth';
+import { useSelector } from 'react-redux';
+import { selectUser } from '../../../store/slices/authSlice';
 import useAuthForm from '../../../hooks/useAuthForm';
 import useMemberOptions from '../../../hooks/useMemberOptions'; 
 import { CONSTANTS } from '../../design';
 import ChartsScreen from '../../features/dashboard/chartsScreen';
 
 export default function ChartsContainer() {
-  const { user } = useAuth();
+  const user = useSelector(selectUser);
   const [activeButton, setActiveButton] = useState(CONSTANTS.BUTTON_STATE_MEMBER);
   const initializedRef = useRef(false);
   
@@ -27,8 +28,7 @@ export default function ChartsContainer() {
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {
-      // Handle form submission for charts, e.g., fetching chart data
-      console.log(CONSTANTS.FETCHING_CHART_DATA_LOG, values[CONSTANTS.FIELD_TEAM_MEMBER]);
+      // Handle form submission for charts
     },
   });
   

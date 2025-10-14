@@ -18,10 +18,16 @@ import {
 import useAuthForm from "../../../hooks/useAuthForm";
 import * as Yup from "yup";
 import { createUser, isEmailInUse } from "../../../network/usersService";
-import { useUsers } from "./context/useUsers";
+import { useDispatch, useSelector } from 'react-redux';
+import { selectUsers, refreshUsers as refreshUsersAction } from '../../../store/slices/usersSlice';
 
 export default function CreateUserScreen({navigation}) {
-    const { refreshUsers, users } = useUsers();
+    const dispatch = useDispatch();
+    const users = useSelector(selectUsers);
+    
+    const refreshUsers = async () => {
+        await dispatch(refreshUsersAction());
+    };
     const [isOverlayVisible, setOverlayVisible] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
 

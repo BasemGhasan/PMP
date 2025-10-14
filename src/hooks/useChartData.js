@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useLogs } from '../ui/features/sprintLog/context/useLogs';
+import { useSelector } from 'react-redux';
+import { selectLogs } from '../store/slices/logsSlice';
 import { getUsersInTeam } from '../network/usersService';
 import { CONSTANTS, sprintsPerQuarter } from '../ui/design';
 
@@ -12,7 +13,7 @@ import { CONSTANTS, sprintsPerQuarter } from '../ui/design';
  * @returns {object} Chart data and sprint information
  */
 export default function useChartData(selectedValue, activeButton, isTeamMember, userId) {
-    const { logs } = useLogs();
+    const logs = useSelector(selectLogs);
     const [processedData, setProcessedData] = useState({
         complianceData: { labels: [], datasets: [{ data: [] }] },
         qualityData: { labels: [], datasets: [{ data: [] }] },

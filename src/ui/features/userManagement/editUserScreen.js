@@ -26,12 +26,18 @@ import useUserDetails from "../../../hooks/useUserDetails";
 import * as Yup from "yup";
 import { useRoute } from "@react-navigation/native";
 import { updateUser, deleteUser, isEmailInUse } from "../../../network/usersService";
-import { useUsers } from "./context/useUsers";
+import { useDispatch, useSelector } from 'react-redux';
+import { selectUsers, refreshUsers as refreshUsersAction } from '../../../store/slices/usersSlice';
 import { deleteField } from "firebase/firestore";
 import { useProfilePictureManager } from "../../../hooks/useProfilePictureManager";
 
 export default function EditUserScreen({ navigation }) {
-    const { refreshUsers, users } = useUsers();
+    const dispatch = useDispatch();
+    const users = useSelector(selectUsers);
+    
+    const refreshUsers = async () => {
+        await dispatch(refreshUsersAction());
+    };
     const route = useRoute();
     const initialUser = route.params?.user;
 

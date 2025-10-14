@@ -7,7 +7,8 @@ import CustomLink from '../primitives/customLink';
 import CustomOverlay from '../primitives/customOverlay';
 import CustomCard from '../primitives/customCard';
 import { calculateScoreAndPercentage } from '../../../utils/logCalculations';
-import { useLogs } from '../../features/sprintLog/context/useLogs';
+import { useSelector } from 'react-redux';
+import { selectLogs, selectAvailableMemberOptions, selectAvailableSprintOptions } from '../../../store/slices/logsSlice';
 import {
     screenStyles,
     commonPatterns,
@@ -32,8 +33,29 @@ const LogForm = ({
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
     const [isDeleting, setDeleting] = React.useState(false);
     
-    // Use the logs context to get helper functions
-    const { getAvailableMemberOptions, getAvailableSprintOptions } = useLogs();
+    // Get all logs from Redux for filtering
+    const allLogs = useSelector(selectLogs);
+    
+    // Helper functions to filter options based on submitted logs
+    const getAvailableMemberOptions = React.useCallback((sprint, options) => {
+        if (!sprint || !options || options.length === 0) {
+            return options || [];
+        }
+        
+        const sprintLogs = allLogs.filter(log => log.sprint === sprint);
+        const submittedUserIds = sprintLogs.map(log => log[CONSTANTS.FIELD_TEAM_MEMBER]);
+        return options.filter(option => !submittedUserIds.includes(option.value));
+    }, [allLogs]);
+    
+    const getAvailableSprintOptions = React.useCallback((uid) => {
+        if (!uid) {
+            return CONSTANTS.SPRINT_OPTIONS;
+        }
+        
+        const userLogs = allLogs.filter(log => log[CONSTANTS.FIELD_TEAM_MEMBER] === uid);
+        const submittedSprints = userLogs.map(log => log.sprint);
+        return CONSTANTS.SPRINT_OPTIONS.filter(sprint => !submittedSprints.includes(sprint.value));
+    }, [allLogs]);
 
     const section1Values = [
         formik.values[CONSTANTS.FIELD_COMPLIANCE_PR_CREATION],

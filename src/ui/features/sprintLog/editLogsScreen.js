@@ -20,14 +20,28 @@ import {
 import useAuthForm from "../../../hooks/useAuthForm";
 import * as Yup from "yup";
 import { calculateScoreAndPercentage } from "../../../utils/logCalculations";
-import { useAuth } from '../authentication/context/useAuth';
-import { useLogs } from "./context/useLogs";
+import { useDispatch, useSelector } from 'react-redux';
+import { selectUser } from '../../../store/slices/authSlice';
+import { 
+    selectLogs, 
+    selectLogsLoading, 
+    updateLog as updateLogAction, 
+    deleteLog as deleteLogAction,
+    getTeamMemberOptionsFromSprint as getTeamMemberOptionsAction,
+    selectLogsBySprint
+} from '../../../store/slices/logsSlice';
 
 export default function EditLogsScreen({ navigation }) {
+    const dispatch = useDispatch();
     const route = useRoute();
-    const { user } = useAuth();
+    const user = useSelector(selectUser);
     const { sprintNumber } = route.params;
-    const { getLogsBySprint, getTeamMemberOptionsFromSprint, loading, updateLog, deleteLog } = useLogs();
+    const logs = useSelector(selectLogs);
+    const loading = useSelector(selectLogsLoading);
+    
+    const getLogsBySprint = (sprintNum) => {
+        return logs.filter(log => log.sprint === sprintNum);
+    };
     const isTeamMember = user?.role === CONSTANTS.ROLE_TEAM_MEMBER;
     const [isOverlayVisible, setOverlayVisible] = useState(false);
     const [teamMemberOptions, setTeamMemberOptions] = useState([]);
@@ -112,7 +126,7 @@ export default function EditLogsScreen({ navigation }) {
                 engagementPercentage: section3Percentage,
             };
 
-            await updateLog(logData, logData.id);
+            await dispatch(updateLogAction({ logData, logId: logData.id, user })).unwrap();
             setOverlayVisible(true);
         },
     });
@@ -130,7 +144,7 @@ export default function EditLogsScreen({ navigation }) {
                 }
                 setTeamMemberOptions([{ label: user.fullName, value: user.id }]);
             } else {
-                const options = await getTeamMemberOptionsFromSprint(sprintNumber);
+                const options = await dispatch(getTeamMemberOptionsAction(sprintNumber)).unwrap();
                 setTeamMemberOptions(options);
             }
         };
@@ -184,7 +198,7 @@ export default function EditLogsScreen({ navigation }) {
                             log => log.teamMember === formik.values[CONSTANTS.FIELD_TEAM_MEMBER]
                         );
                         if (selectedLog) {
-                            await deleteLog(selectedLog.id);
+                            await dispatch(deleteLogAction(selectedLog.id)).unwrap();
                             navigation.goBack();
                         }
                     }}

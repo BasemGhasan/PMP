@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
-import { useLogs } from '../ui/features/sprintLog/context/useLogs';
+import { useSelector } from 'react-redux';
+import { selectLogs } from '../store/slices/logsSlice';
 
 /**
  * Custom hook to aggregate logs into sprint summaries for the history view
  * @returns {object[]} Array of sprint data with sprint number, latest date, and log count
  */
 export default function useSprintAggregation() {
-    const { logs } = useLogs();
+    const logs = useSelector(selectLogs);
 
     const sprints = useMemo(() => {
         const sprintsMap = new Map();
