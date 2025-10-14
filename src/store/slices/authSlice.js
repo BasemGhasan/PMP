@@ -35,7 +35,6 @@ export const login = createAsyncThunk(
       }
       return rejectWithValue('Login failed');
     } catch (error) {
-      console.error('Login error:', error);
       return rejectWithValue(error.message);
     }
   }

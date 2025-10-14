@@ -26,31 +26,27 @@ import PerformanceTestScreen from './src/ui/features/performanceTest/performance
 
 const Stack = createStackNavigator();
 
-function AuthStack() {
+function LoadingScreen() {
   return (
-    <Stack.Navigator 
-      initialRouteName={CONSTANTS.SCREEN_ONBOARDING}
-      screenOptions={{ headerShown: false }}
-    >
-      <Stack.Screen name={CONSTANTS.SCREEN_ONBOARDING} component={OnboardingScreen} />
-      <Stack.Screen name={CONSTANTS.SCREEN_LOGIN} component={LoginScreen} />
-      <Stack.Screen name={CONSTANTS.SCREEN_FORGOT_PASSWORD} component={ForgotPasswordScreen} />
-    </Stack.Navigator>
+    <View style={commonStyles.loadingContainer}>
+      <ActivityIndicator size="large" color={colors.primary} />
+    </View>
   );
 }
 
-function MainStack() {
+function AppNavigator() {
   return (
-    <Stack.Navigator 
-      initialRouteName={CONSTANTS.SCREEN_MAIN}
-      screenOptions={{ headerShown: false }}
-    >
-        <Stack.Screen name={CONSTANTS.SCREEN_MAIN} component={BottomNavi} />
-        <Stack.Screen name={CONSTANTS.SCREEN_EDIT_PROFILE} component={EditProfileScreen} />
-        <Stack.Screen name={CONSTANTS.SCREEN_CREATE_USER} component={CreateUserScreen} />
-        <Stack.Screen name={CONSTANTS.SCREEN_EDIT_USER} component={EditUserScreen} />
-        <Stack.Screen name={CONSTANTS.SCREEN_EDIT_LOG} component={EditLogsScreen} />
-        <Stack.Screen name="PerformanceTest" component={PerformanceTestScreen} />
+    <Stack.Navigator initialRouteName="Loading" screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="Loading" component={LoadingScreen} />
+      <Stack.Screen name={CONSTANTS.SCREEN_ONBOARDING} component={OnboardingScreen} />
+      <Stack.Screen name={CONSTANTS.SCREEN_LOGIN} component={LoginScreen} />
+      <Stack.Screen name={CONSTANTS.SCREEN_FORGOT_PASSWORD} component={ForgotPasswordScreen} />
+      <Stack.Screen name={CONSTANTS.SCREEN_MAIN} component={BottomNavi} />
+      <Stack.Screen name={CONSTANTS.SCREEN_EDIT_PROFILE} component={EditProfileScreen} />
+      <Stack.Screen name={CONSTANTS.SCREEN_CREATE_USER} component={CreateUserScreen} />
+      <Stack.Screen name={CONSTANTS.SCREEN_EDIT_USER} component={EditUserScreen} />
+      <Stack.Screen name={CONSTANTS.SCREEN_EDIT_LOG} component={EditLogsScreen} />
+      <Stack.Screen name="PerformanceTest" component={PerformanceTestScreen} />
     </Stack.Navigator>
   );
 }
@@ -72,17 +68,32 @@ function RootNavigator() {
     }
   }, [user, dispatch]);
 
-  if (loading) {
-    return (
-      <View style={commonStyles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
-  }
+  useEffect(() => {
+    if (navigationRef.isReady()) {
+      const currentRoute = navigationRef.getCurrentRoute();
+      if (loading) {
+        if (!currentRoute || !['Onboarding', 'Login', 'ForgotPassword'].includes(currentRoute.name)) {
+          navigationRef.navigate('Loading');
+        }
+      } else if (user) {
+        navigationRef.reset({
+          index: 0,
+          routes: [{ name: CONSTANTS.SCREEN_MAIN }],
+        });
+      } else {
+        if (!currentRoute || !['Onboarding', 'Login', 'ForgotPassword'].includes(currentRoute.name)) {
+          navigationRef.reset({
+            index: 0,
+            routes: [{ name: CONSTANTS.SCREEN_ONBOARDING }],
+          });
+        }
+      }
+    }
+  }, [loading, user]);
 
   return (
     <NavigationContainer ref={navigationRef}>
-      {user ? <MainStack /> : <AuthStack />}
+      <AppNavigator />
     </NavigationContainer>
   );
 }
