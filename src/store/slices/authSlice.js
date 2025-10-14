@@ -128,16 +128,11 @@ const authSlice = createSlice({
         state.error = action.payload;
       })
       // Refresh user
-      .addCase(refreshUser.pending, (state) => {
-        state.loading = true;
-      })
       .addCase(refreshUser.fulfilled, (state, action) => {
         state.user = action.payload;
-        state.loading = false;
         state.error = null;
       })
       .addCase(refreshUser.rejected, (state, action) => {
-        state.loading = false;
         state.error = action.payload;
       });
   },

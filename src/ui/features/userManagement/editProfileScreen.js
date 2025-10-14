@@ -271,7 +271,10 @@ export default function EditProfileScreen({ navigation }) {
                 headerTitle={CONSTANTS.OVERLAY_SUCCESS_TITLE}
                 headerTitleStyle={screenStyles.successHeaderText}
                 button1Title={CONSTANTS.OVERLAY_OK_BUTTON}
-                button1OnPress={() => setSuccessOverlayVisible(false)}
+                button1OnPress={() => {
+                    setSuccessOverlayVisible(false);
+                    navigation.goBack();
+                }}
             >
                 <Text>{CONSTANTS.OVERLAY_SUCCESS_BODY}</Text>
             </CustomOverlay>
