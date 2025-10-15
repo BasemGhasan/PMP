@@ -44,7 +44,11 @@ export default function EditUserScreen({ navigation }) {
     // Fallback if no valid user ID
     if (!initialUser?.id) {
         Alert.alert("Error", "Invalid user data. Please try again.");
-        navigation.goBack();
+        if (navigation.canGoBack()) {
+            navigation.goBack();
+        } else {
+            navigation.navigate(CONSTANTS.SCREEN_MAIN);
+        }
         return null;
     }
 
@@ -174,7 +178,7 @@ export default function EditUserScreen({ navigation }) {
                         {detailedUser?.profilePicture ? (
                             <TouchableOpacity onPress={() => setDeletePictureOverlayVisible(true)}>
                                 <Image
-                                    source={{ uri: `data:image/jpeg;base64,${detailedUser.profilePicture}` }}
+                                    source={{ uri: `data:image/jpeg;base64,${detailedUser?.profilePicture}` }}
                                     style={{ width: layout.icon.profile, height: layout.icon.profile, borderRadius: layout.icon.profile / 2 }}
                                 />
                             </TouchableOpacity>
@@ -323,7 +327,13 @@ export default function EditUserScreen({ navigation }) {
                         style={screenStyles.CreateUserBtns}
                         backgroundColor={colors.white}
                         textColor={colors.darkText}
-                        onPress={() => navigation.goBack()}
+                        onPress={() => {
+                            if (navigation.canGoBack()) {
+                                navigation.goBack();
+                            } else {
+                                navigation.navigate(CONSTANTS.SCREEN_MAIN);
+                            }
+                        }}
                     />
                 </View>
             </KeyboardAvoidingView>

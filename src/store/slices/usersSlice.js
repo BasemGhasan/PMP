@@ -1,13 +1,26 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { getUsers, getUser, getProfilePicture } from '../../network/usersService';
 
+const CACHE_DURATION = 5 * 60 * 1000;
+
 // Async thunks
 export const fetchUsers = createAsyncThunk(
   'users/fetchUsers',
-  async (_, { rejectWithValue }) => {
+  async (_, { getState, rejectWithValue }) => {
     try {
+      const state = getState().users;
+      const now = Date.now();
+      
+      // Use cached data if valid
+      const cacheValid = state.cacheTimestamp && 
+                         (now - state.cacheTimestamp) < CACHE_DURATION;
+
+      if (cacheValid && state.users.length > 0) {
+        return { users: state.users, fromCache: true };
+      }
+
       const usersList = await getUsers();
-      return usersList;
+      return { users: usersList, cacheTimestamp: now };
     } catch (error) {
       console.error('Failed to load users', error);
       return rejectWithValue(error.message);
@@ -52,6 +65,7 @@ const usersSlice = createSlice({
     loading: true,
     error: null,
     selectedUser: null,
+    cacheTimestamp: null,
   },
   reducers: {
     clearUsersError: (state) => {
@@ -59,6 +73,13 @@ const usersSlice = createSlice({
     },
     clearSelectedUser: (state) => {
       state.selectedUser = null;
+    },
+    clearUsers: (state) => {
+      state.users = [];
+      state.loading = false;
+      state.error = null;
+      state.selectedUser = null;
+      state.cacheTimestamp = null;
     },
   },
   extraReducers: (builder) => {
@@ -69,7 +90,11 @@ const usersSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchUsers.fulfilled, (state, action) => {
-        state.users = action.payload;
+        // Don't update if using cached data
+        if (!action.payload.fromCache) {
+          state.users = action.payload.users;
+          state.cacheTimestamp = action.payload.cacheTimestamp;
+        }
         state.loading = false;
         state.error = null;
       })
@@ -105,7 +130,7 @@ const usersSlice = createSlice({
   },
 });
 
-export const { clearUsersError, clearSelectedUser } = usersSlice.actions;
+export const { clearUsersError, clearSelectedUser, clearUsers } = usersSlice.actions;
 
 // Selectors
 export const selectUsers = (state) => state.users.users;

@@ -138,11 +138,11 @@ export default function EditLogsScreen({ navigation }) {
             setSprintLogs(logs);
 
             if (isTeamMember) {
-                const userLog = logs.find(log => log.teamMember === user.id);
+                const userLog = logs.find(log => log.teamMember === user?.id);
                 if (userLog) {
                     formik.setValues(userLog);
                 }
-                setTeamMemberOptions([{ label: user.fullName, value: user.id }]);
+                setTeamMemberOptions([{ label: user?.fullName || 'Me', value: user?.id || '' }]);
             } else {
                 const options = await dispatch(getTeamMemberOptionsAction(sprintNumber)).unwrap();
                 setTeamMemberOptions(options);
@@ -185,7 +185,13 @@ export default function EditLogsScreen({ navigation }) {
                     <CustomAppbar
                         title={isTeamMember ? `Sprint Review - Sprint #${sprintNumber}` : `${CONSTANTS.EDIT_LOG} - Sprint #${sprintNumber}`}
                         backIcon={CONSTANTS.ICON_CHEVRON_BACK}
-                        onBackPress={() => navigation.goBack()}
+                        onBackPress={() => {
+                            if (navigation.canGoBack()) {
+                                navigation.goBack();
+                            } else {
+                                navigation.navigate(CONSTANTS.SCREEN_MAIN);
+                            }
+                        }}
                     />
                 </View>
                 <LogForm
@@ -199,7 +205,11 @@ export default function EditLogsScreen({ navigation }) {
                         );
                         if (selectedLog) {
                             await dispatch(deleteLogAction(selectedLog.id)).unwrap();
-                            navigation.goBack();
+                            if (navigation.canGoBack()) {
+                                navigation.goBack();
+                            } else {
+                                navigation.navigate(CONSTANTS.SCREEN_MAIN);
+                            }
                         }
                     }}
                     readOnly={isTeamMember}
@@ -221,7 +231,13 @@ export default function EditLogsScreen({ navigation }) {
                             style={screenStyles.CreateUserBtns}
                             backgroundColor={colors.white}
                             textColor={colors.darkText}
-                            onPress={() => navigation.goBack()}
+                            onPress={() => {
+                                if (navigation.canGoBack()) {
+                                    navigation.goBack();
+                                } else {
+                                    navigation.navigate(CONSTANTS.SCREEN_MAIN);
+                                }
+                            }}
                         />
                     </View>
                 )}

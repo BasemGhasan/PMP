@@ -39,14 +39,15 @@ export default function UsersScreen({navigation}) {
     const [searchQuery, setSearchQuery] = useState('');
 
     const filteredUsers = users.filter(user => {
-        if (currentUser.role === CONSTANTS.ROLE_ADMIN) {
-            return user.id !== currentUser.id;
+        if (!currentUser) return false;
+        if (currentUser?.role === CONSTANTS.ROLE_ADMIN) {
+            return user?.id !== currentUser?.id;
         }
-        return user.team === currentUser.team && user.id !== currentUser.id;
+        return user?.team === currentUser?.team && user?.id !== currentUser?.id;
     });
 
     const searchedUsers = filteredUsers.filter(user =>
-        user.fullName.toLowerCase().startsWith(searchQuery.toLowerCase())
+        user?.fullName?.toLowerCase().startsWith(searchQuery.toLowerCase())
     );
 
     return (
@@ -58,7 +59,7 @@ export default function UsersScreen({navigation}) {
             <CustomAppbar
                 notificationIcon={CONSTANTS.ICON_NOTIFICATIONS_OUTLINE}
                 profileIcon={CONSTANTS.ICON_PERSON_CIRCLE}
-                profileImageUrl={currentUser?.profilePicture ? `data:image/jpeg;base64,${currentUser.profilePicture}` : null}
+                profileImageUrl={currentUser?.profilePicture ? `data:image/jpeg;base64,${currentUser?.profilePicture}` : null}
             />
             <KeyboardAvoidingView
                 style={screenStyles.keyboardAvoidingView}
@@ -77,7 +78,7 @@ export default function UsersScreen({navigation}) {
                             onChangeText={setSearchQuery}
                         />
                     </View>
-                    {currentUser.role === CONSTANTS.ROLE_ADMIN && (
+                    {currentUser?.role === CONSTANTS.ROLE_ADMIN && (
                         <CustomButton
                             title={CONSTANTS.ADD_NEW_USER_LABEL}
                             icon={<Ionicons name={CONSTANTS.ICON_ADD} size={layout.icon.sm} color={colors.white} />}
@@ -106,11 +107,11 @@ export default function UsersScreen({navigation}) {
                         >
                             {searchedUsers.map((user) => (
                                 <CustomCard
-                                    key={user.id}
-                                    title={user.fullName}
-                                    subtitle={user.email}
+                                    key={user?.id || Math.random()}
+                                    title={user?.fullName || 'Unknown User'}
+                                    subtitle={user?.email || 'No email'}
                                     icon={CONSTANTS.ICON_CHEVRON_FORWARD}
-                                    onPress={currentUser.role === CONSTANTS.ROLE_ADMIN ? () => navigation.navigate(CONSTANTS.SCREEN_EDIT_USER, { user }) : undefined}
+                                    onPress={currentUser?.role === CONSTANTS.ROLE_ADMIN ? () => navigation.navigate(CONSTANTS.SCREEN_EDIT_USER, { user }) : undefined}
                                     user={user}
                                 />
                             ))}

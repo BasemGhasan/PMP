@@ -36,9 +36,9 @@ export default function ChartsContainer() {
   useEffect(() => {
     if (!user) return;
     
-    if (user.role === CONSTANTS.ROLE_TEAM_MEMBER) {
-      if (formik.values[CONSTANTS.FIELD_TEAM_MEMBER] !== user.uid) {
-        formik.setFieldValue(CONSTANTS.FIELD_TEAM_MEMBER, user.uid);
+    if (user?.role === CONSTANTS.ROLE_TEAM_MEMBER) {
+      if (formik.values[CONSTANTS.FIELD_TEAM_MEMBER] !== user?.uid) {
+        formik.setFieldValue(CONSTANTS.FIELD_TEAM_MEMBER, user?.uid);
         initializedRef.current = true;
       }
     } else if (activeButton === CONSTANTS.BUTTON_STATE_MEMBER) {

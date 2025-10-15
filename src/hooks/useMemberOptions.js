@@ -32,7 +32,7 @@ export default function useMemberOptions({ includeSelf = true } = {}) {
       }
 
       // Create cache key based on user role, team, and includeSelf
-      const cacheKey = `${user.role}_${user.team}_${user.id}_${includeSelf}`;
+      const cacheKey = `${user?.role}_${user?.team}_${user?.id}_${includeSelf}`;
       const now = Date.now();
       
       // Check if we can use cached data
@@ -50,16 +50,16 @@ export default function useMemberOptions({ includeSelf = true } = {}) {
 
       try {
         let users = [];
-        if (user.role === 'admin') {
+        if (user?.role === 'admin') {
           // Admins can see all team members
           users = await getUsersByRole('team member');
-        } else if (user.role === 'manager') {
+        } else if (user?.role === 'manager') {
           // Managers can see their team members
-          const teamMembers = await getUsersInTeam(user.team);
+          const teamMembers = await getUsersInTeam(user?.team);
           if (includeSelf) {
             users = teamMembers;
           } else {
-            users = teamMembers.filter(member => member.id !== user.id);
+            users = teamMembers.filter(member => member?.id !== user?.id);
           }
         }
         

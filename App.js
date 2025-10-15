@@ -6,9 +6,9 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { Provider, useSelector, useDispatch } from 'react-redux';
 
 import store from './src/store/store';
-import { initializeAuth, selectUser, selectAuthLoading } from './src/store/slices/authSlice';
-import { fetchUsers } from './src/store/slices/usersSlice';
-import { fetchLogs } from './src/store/slices/logsSlice';
+import { initializeAuth, selectUser, selectAuthLoading, loadProfilePicture } from './src/store/slices/authSlice';
+import { fetchUsers, clearUsers } from './src/store/slices/usersSlice';
+import { fetchLogs, clearLogs } from './src/store/slices/logsSlice';
 import { navigationRef } from './src/utils/navigation';
 import { commonStyles } from './src/ui/design/styles/commonStyles';
 import { colors } from './src/ui/design/theme/colors';
@@ -22,7 +22,6 @@ import EditProfileScreen from './src/ui/features/userManagement/editProfileScree
 import CreateUserScreen from './src/ui/features/userManagement/createUserScreen';
 import EditUserScreen from './src/ui/features/userManagement/editUserScreen';
 import EditLogsScreen from './src/ui/features/sprintLog/editLogsScreen';
-import PerformanceTestScreen from './src/ui/features/performanceTest/performanceTestScreen';
 
 const Stack = createStackNavigator();
 
@@ -46,7 +45,6 @@ function AppNavigator() {
       <Stack.Screen name={CONSTANTS.SCREEN_CREATE_USER} component={CreateUserScreen} />
       <Stack.Screen name={CONSTANTS.SCREEN_EDIT_USER} component={EditUserScreen} />
       <Stack.Screen name={CONSTANTS.SCREEN_EDIT_LOG} component={EditLogsScreen} />
-      <Stack.Screen name="PerformanceTest" component={PerformanceTestScreen} />
     </Stack.Navigator>
   );
 }
@@ -63,8 +61,18 @@ function RootNavigator() {
   // Fetch users and logs when user is authenticated
   useEffect(() => {
     if (user) {
+      // Load profile picture lazily (non-blocking)
+      if (user.id && !user.profilePicture) {
+        dispatch(loadProfilePicture(user.id));
+      }
+      
+      // Fetch users and logs with caching
       dispatch(fetchUsers());
       dispatch(fetchLogs({ user, forceRefresh: false }));
+    } else {
+      // Clear data when user logs out
+      dispatch(clearUsers());
+      dispatch(clearLogs());
     }
   }, [user, dispatch]);
 

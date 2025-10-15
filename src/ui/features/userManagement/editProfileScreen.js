@@ -42,6 +42,12 @@ export default function EditProfileScreen({ navigation }) {
 
     const { handleImagePick, handleRemovePicture, isPictureLoading } = useProfilePictureManager(user?.id);
 
+    React.useEffect(() => {
+        if (!user) {
+            resetNavigation(CONSTANTS.SCREEN_LOGIN);
+        }
+    }, [user]);
+
     const refreshUser = async (userId) => {
         await dispatch(refreshUserAction(userId));
     };
@@ -53,7 +59,9 @@ export default function EditProfileScreen({ navigation }) {
     };
 
     const onPictureUpdateSuccess = () => {
-        refreshUser(user.id);
+        if (user?.id) {
+            refreshUser(user.id);
+        }
         setDeleteOverlayVisible(false); 
         setSuccessOverlayVisible(true);
     };
@@ -88,15 +96,17 @@ export default function EditProfileScreen({ navigation }) {
 
     const formik = useAuthForm({
     initialValues: {
-        [CONSTANTS.FIELD_FULL_NAME]: user.fullName || "",
-        [CONSTANTS.FIELD_EMAIL]: user.email || "",
-        [CONSTANTS.FIELD_ROLE]: user.role || "",
-        [CONSTANTS.FIELD_TEAM]: user.team || "",
+        [CONSTANTS.FIELD_FULL_NAME]: user?.fullName || "",
+        [CONSTANTS.FIELD_EMAIL]: user?.email || "",
+        [CONSTANTS.FIELD_ROLE]: user?.role || "",
+        [CONSTANTS.FIELD_TEAM]: user?.team || "",
         [CONSTANTS.FIELD_PASSWORD]: "",
     },
     validationSchema: editProfileValidationSchema,
     enableReinitialize: true,
     onSubmit: async (values) => {
+            if (!user) return;
+            
             setFormLoading(true);
             const { fullName, email, currentPassword, newPassword } = values;
             const updatedData = {
@@ -164,10 +174,10 @@ export default function EditProfileScreen({ navigation }) {
                     keyboardShouldPersistTaps="handled"
                 >
                     <View style={screenStyles.pfpContainer}>
-                        {user.profilePicture ? (
+                        {user?.profilePicture ? (
                             <TouchableOpacity onPress={() => setDeleteOverlayVisible(true)}>
                                 <Image
-                                    source={{ uri: `data:image/jpeg;base64,${user.profilePicture}` }}
+                                    source={{ uri: `data:image/jpeg;base64,${user?.profilePicture}` }}
                                     style={{ width: layout.icon.profile, height: layout.icon.profile, borderRadius: layout.icon.profile / 2 }}
                                 />
                             </TouchableOpacity>
@@ -273,7 +283,11 @@ export default function EditProfileScreen({ navigation }) {
                 button1Title={CONSTANTS.OVERLAY_OK_BUTTON}
                 button1OnPress={() => {
                     setSuccessOverlayVisible(false);
-                    navigation.goBack();
+                    if (navigation.canGoBack()) {
+                        navigation.goBack();
+                    } else {
+                        navigation.navigate(CONSTANTS.SCREEN_MAIN);
+                    }
                 }}
             >
                 <Text>{CONSTANTS.OVERLAY_SUCCESS_BODY}</Text>

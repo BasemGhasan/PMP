@@ -27,11 +27,9 @@ export const login = createAsyncThunk(
     try {
       const loggedInUser = await apiLogin(email, password);
       if (loggedInUser) {
-        const profilePicture = await getProfilePicture(loggedInUser.id);
-        const userWithProfilePicture = { ...loggedInUser, profilePicture };
-        await AsyncStorage.setItem('user', JSON.stringify(userWithProfilePicture));
+        await AsyncStorage.setItem('user', JSON.stringify(loggedInUser));
         
-        return userWithProfilePicture;
+        return loggedInUser;
       }
       return rejectWithValue('Login failed');
     } catch (error) {
@@ -49,6 +47,30 @@ export const logout = createAsyncThunk(
       return null;
     } catch (error) {
       console.error('Logout error:', error);
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
+export const loadProfilePicture = createAsyncThunk(
+  'auth/loadProfilePicture',
+  async (userId, { getState, rejectWithValue }) => {
+    try {
+      const currentUser = getState().auth.user;
+      if (!currentUser || currentUser.profilePicture) {
+        // Already have picture or no user
+        return null;
+      }
+      
+      const profilePicture = await getProfilePicture(userId);
+      if (profilePicture) {
+        const updatedUser = { ...currentUser, profilePicture };
+        await AsyncStorage.setItem('user', JSON.stringify(updatedUser));
+        return profilePicture;
+      }
+      return null;
+    } catch (error) {
+      console.error('Failed to load profile picture:', error);
       return rejectWithValue(error.message);
     }
   }
@@ -134,6 +156,12 @@ const authSlice = createSlice({
       })
       .addCase(refreshUser.rejected, (state, action) => {
         state.error = action.payload;
+      })
+      // Load profile picture (lazy)
+      .addCase(loadProfilePicture.fulfilled, (state, action) => {
+        if (action.payload && state.user) {
+          state.user.profilePicture = action.payload;
+        }
       });
   },
 });

@@ -136,7 +136,13 @@ export default function ForgotPasswordScreen({ navigation }) {
             await updateUser(freshUser.id, { password: newPassword, passwordReset: null }, true);
 
             Alert.alert(CONSTANTS.SUCCESS_PASSWORD_RESET_TITLE, CONSTANTS.SUCCESS_PASSWORD_RESET_MESSAGE, [
-                { text: CONSTANTS.OVERLAY_OK_BUTTON, onPress: () => navigation.goBack() }
+                { text: CONSTANTS.OVERLAY_OK_BUTTON, onPress: () => {
+                    if (navigation.canGoBack()) {
+                        navigation.goBack();
+                    } else {
+                        navigation.navigate(CONSTANTS.SCREEN_LOGIN);
+                    }
+                }}
             ]);
 
         } catch (error) {

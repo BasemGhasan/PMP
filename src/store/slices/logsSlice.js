@@ -8,6 +8,7 @@ const CACHE_DURATION = 5 * 60 * 1000;
 
 // Smart limits based on user role
 const getLimit = (userRole) => {
+  if (!userRole) return CONSTANTS.LOG_LIMIT_TEAM_MEMBER;
   if (userRole === CONSTANTS.ROLE_ADMIN) return CONSTANTS.LOG_LIMIT_ADMIN;
   if (userRole === CONSTANTS.ROLE_MANAGER) return CONSTANTS.LOG_LIMIT_MANAGER;
   return CONSTANTS.LOG_LIMIT_TEAM_MEMBER;
@@ -25,7 +26,7 @@ export const fetchLogs = createAsyncThunk(
       const state = getState().logs;
       const now = Date.now();
       const cacheValid = state.cacheTimestamp && 
-                         state.lastFetchUserId === user.id && 
+                         state.lastFetchUserId === user?.id && 
                          (now - state.cacheTimestamp) < CACHE_DURATION;
 
       // Use cached data if valid and not forcing refresh
@@ -38,7 +39,7 @@ export const fetchLogs = createAsyncThunk(
         };
       }
 
-      const limit = getLimit(user.role);
+      const limit = getLimit(user?.role);
       const userLogs = await getLogsByUserRole(user, 0, limit);
       
       return {
@@ -46,7 +47,7 @@ export const fetchLogs = createAsyncThunk(
         offset: limit,
         hasMore: userLogs.length === limit,
         cacheTimestamp: now,
-        lastFetchUserId: user.id,
+        lastFetchUserId: user?.id,
       };
     } catch (error) {
       console.error('Failed to fetch logs:', error);
@@ -69,7 +70,7 @@ export const loadMoreLogs = createAsyncThunk(
         return { logs: [], hasMore: false, skip: true };
       }
 
-      const limit = getLimit(user.role);
+      const limit = getLimit(user?.role);
       const newLogs = await getLogsByUserRole(user, state.offset, limit);
       
       return {
@@ -131,7 +132,7 @@ export const refreshLogs = createAsyncThunk(
         return { logs: [], offset: 0, hasMore: false };
       }
 
-      const limit = getLimit(user.role);
+      const limit = getLimit(user?.role);
       const userLogs = await getLogsByUserRole(user, 0, limit);
       
       return {
@@ -159,8 +160,8 @@ export const getTeamMemberOptionsFromSprint = createAsyncThunk(
       
       const users = await getUsersBatch(userIds);
       return users.filter(Boolean).map(user => ({
-        label: user.fullName,
-        value: user.id,
+        label: user?.fullName || 'Unknown',
+        value: user?.id || '',
       }));
     } catch (error) {
       console.error('Failed to get team member options:', error);
@@ -187,6 +188,16 @@ const logsSlice = createSlice({
     },
     invalidateCache: (state) => {
       state.cacheTimestamp = null;
+    },
+    clearLogs: (state) => {
+      state.logs = [];
+      state.loading = false;
+      state.loadingMore = false;
+      state.error = null;
+      state.cacheTimestamp = null;
+      state.lastFetchUserId = null;
+      state.offset = 0;
+      state.hasMore = true;
     },
   },
   extraReducers: (builder) => {
@@ -314,7 +325,7 @@ const logsSlice = createSlice({
   },
 });
 
-export const { clearLogsError, invalidateCache } = logsSlice.actions;
+export const { clearLogsError, invalidateCache, clearLogs } = logsSlice.actions;
 
 // Selectors
 export const selectLogs = (state) => state.logs.logs;

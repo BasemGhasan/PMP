@@ -110,8 +110,8 @@ export default function SubmitLogsScreen() {
 
                 const logData = {
                     ...values,
-                    submittedBy: user.id,
-                    submitterRole: user.role,
+                    submittedBy: user?.id || '',
+                    submitterRole: user?.role || '',
                     createdAt: new Date().toISOString(),
                     complianceScore: section1Score,
                     compliancePercentage: section1Percentage,

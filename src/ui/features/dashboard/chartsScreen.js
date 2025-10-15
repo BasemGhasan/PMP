@@ -59,7 +59,7 @@ export default function ChartsScreen({
             <CustomAppbar
                 notificationIcon={CONSTANTS.ICON_NOTIFICATIONS_OUTLINE}
                 profileIcon={CONSTANTS.ICON_PERSON_CIRCLE}
-                profileImageUrl={user?.profilePicture ? `data:image/jpeg;base64,${user.profilePicture}` : null}
+                profileImageUrl={user?.profilePicture ? `data:image/jpeg;base64,${user?.profilePicture}` : null}
             />
             {!isAdmin ? null : (
                 <View style={[commonStyles.flexRowSpaceBetween, screenStyles.ChartsTopNaviContainer]}>

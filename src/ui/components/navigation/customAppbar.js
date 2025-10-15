@@ -35,7 +35,13 @@ const CustomAppbar = ({
                 {backIcon && (
                     <TouchableOpacity
                         style={componentStyles.appbarBackButton}
-                        onPress={() => navigation.goBack()}
+                        onPress={() => {
+                            if (navigation.canGoBack()) {
+                                navigation.goBack();
+                            } else {
+                                navigation.navigate(CONSTANTS.SCREEN_MAIN);
+                            }
+                        }}
                     >
                         <Ionicons
                             name={backIcon}

@@ -198,7 +198,11 @@ export default function CreateUserScreen({navigation}) {
                         backgroundColor={colors.white}
                         textColor={colors.darkText}
                         onPress={() => {
-                            navigation.goBack();
+                            if (navigation.canGoBack()) {
+                                navigation.goBack();
+                            } else {
+                                navigation.navigate(CONSTANTS.SCREEN_MAIN);
+                            }
                             formik.resetForm();
                         }}
                     />

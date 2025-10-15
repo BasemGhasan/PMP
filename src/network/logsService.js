@@ -64,8 +64,8 @@ export const updateLog = async (logData, logId, currentUser) => {
     // Update submission metadata
     const updatedLogData = {
         ...logData,
-        submittedBy: currentUser.id,
-        submitterRole: currentUser.role,
+        submittedBy: currentUser?.id || '',
+        submitterRole: currentUser?.role || '',
         createdAt: new Date().toISOString(), // Update to current timestamp as ISO string
     };
     
@@ -157,16 +157,20 @@ export const getLogsByTeam = async (teamId) => {
 };
 
 export const getLogsByUserRole = async (user, offset = 0, limit = 2000) => {
-    if (user.role === CONSTANTS.ROLE_ADMIN) {
+    if (!user) {
+        return [];
+    }
+    
+    if (user?.role === CONSTANTS.ROLE_ADMIN) {
         // Admin sees all logs with smart limits
         return getAdminLogsWithOffset(offset, Math.min(limit, CONSTANTS.LOG_LIMIT_ADMIN));
-    } else if (user.role === CONSTANTS.ROLE_MANAGER) {
+    } else if (user?.role === CONSTANTS.ROLE_MANAGER) {
         // Manager sees team logs with smart limits
-        const teamId = user.teamId || user.team;
+        const teamId = user?.teamId || user?.team;
         return getTeamLogsWithOffset(teamId, offset, Math.min(limit, CONSTANTS.LOG_LIMIT_MANAGER));
     } else {
         // Team member sees own logs with smart limits
-        return getUserLogsWithOffset(user.id, offset, Math.min(limit, CONSTANTS.LOG_LIMIT_TEAM_MEMBER));
+        return getUserLogsWithOffset(user?.id, offset, Math.min(limit, CONSTANTS.LOG_LIMIT_TEAM_MEMBER));
     }
 };
 

@@ -10,7 +10,6 @@ import { CONSTANTS, colors, layout, spacing, shadows, opacity, componentStyles }
 import UsersScreen from '../../features/dashboard/usersScreen';
 import ChartsContainer from '../charts/chartsContainer';
 import LogsScreen from '../../features/dashboard/logsScreen';
-import PerformanceTestScreen from '../../features/performanceTest/performanceTestScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -50,8 +49,6 @@ function BottomNavi() {
                         iconName = focused ? CONSTANTS.ICON_BAR_CHART : CONSTANTS.ICON_BAR_CHART_OUTLINE;
                     } else if (route.name === CONSTANTS.LOGS_TAB) {
                         iconName = focused ? CONSTANTS.ICON_LIST : CONSTANTS.ICON_LIST_OUTLINE;
-                    } else if (route.name === 'PerformanceTest') {
-                        iconName = focused ? 'speedometer' : 'speedometer-outline';
                     }
 
                     return (
@@ -67,7 +64,6 @@ function BottomNavi() {
             <Tab.Screen name={CONSTANTS.USERS_TAB} component={UsersScreen} />
             <Tab.Screen name={CONSTANTS.CHARTS_TAB} component={ChartsContainer} />
             <Tab.Screen name={CONSTANTS.LOGS_TAB} component={LogsScreen} />
-            <Tab.Screen name="PerformanceTest" component={PerformanceTestScreen} />
         </Tab.Navigator>
     );
 }
