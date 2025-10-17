@@ -100,6 +100,7 @@ const authSlice = createSlice({
   initialState: {
     user: null,
     loading: true,
+    initializing: true,
     error: null,
   },
   reducers: {
@@ -112,14 +113,17 @@ const authSlice = createSlice({
       // Initialize auth
       .addCase(initializeAuth.pending, (state) => {
         state.loading = true;
+        state.initializing = true;
       })
       .addCase(initializeAuth.fulfilled, (state, action) => {
         state.user = action.payload;
         state.loading = false;
+        state.initializing = false;
         state.error = null;
       })
       .addCase(initializeAuth.rejected, (state, action) => {
         state.loading = false;
+        state.initializing = false;
         state.error = action.payload;
       })
       // Login
@@ -171,6 +175,7 @@ export const { clearError } = authSlice.actions;
 // Selectors
 export const selectUser = (state) => state.auth.user;
 export const selectAuthLoading = (state) => state.auth.loading;
+export const selectAuthInitializing = (state) => state.auth.initializing;
 export const selectAuthError = (state) => state.auth.error;
 
 export default authSlice.reducer;

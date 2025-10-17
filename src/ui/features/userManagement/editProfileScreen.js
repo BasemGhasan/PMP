@@ -39,6 +39,7 @@ export default function EditProfileScreen({ navigation }) {
     const [isLogoutOverlayVisible, setLogoutOverlayVisible] = React.useState(false);
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
     const [isFormLoading, setFormLoading] = React.useState(false);
+    const [isLogoutLoading, setLogoutLoading] = React.useState(false);
 
     const { handleImagePick, handleRemovePicture, isPictureLoading } = useProfilePictureManager(user?.id);
 
@@ -53,9 +54,16 @@ export default function EditProfileScreen({ navigation }) {
     };
 
     const logout = async () => {
-        await dispatch(logoutAction());
-        // Navigate to login screen after logout
-        resetNavigation(CONSTANTS.SCREEN_LOGIN);
+        setLogoutLoading(true);
+        try {
+            await dispatch(logoutAction());
+            // Navigate to login screen after logout
+            resetNavigation(CONSTANTS.SCREEN_LOGIN);
+        } catch (error) {
+            console.error("Error signing out: ", error);
+        } finally {
+            setLogoutLoading(false);
+        }
     };
 
     const onPictureUpdateSuccess = () => {
@@ -304,6 +312,7 @@ export default function EditProfileScreen({ navigation }) {
                         console.error("Error signing out: ", error);
                     }
                 }}
+                button1Loading={isLogoutLoading}
                 button2Title={CONSTANTS.OVERLAY_CANCEL_BUTTON}
                 button2OnPress={() => setLogoutOverlayVisible(false)}
                 button2Style={screenStyles.whiteButton}

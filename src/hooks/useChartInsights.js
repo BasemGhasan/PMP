@@ -62,26 +62,24 @@ export default function useChartInsights(fullSprintData, selectedValue) {
     };
 
     const handleRefreshInsight = useCallback((chartLabel) => {
-        let chartData;
-        let insightSetter;
-        let loadingSetter;
+        const chartConfig = {
+            [CONSTANTS.COMPLIANCE_CHART]: {
+                insightSetter: setComplianceInsight,
+                loadingSetter: setIsComplianceInsightLoading
+            },
+            [CONSTANTS.QUALITY_CHART]: {
+                insightSetter: setQualityInsight,
+                loadingSetter: setIsQualityInsightLoading
+            },
+            [CONSTANTS.ENGAGEMENT_CHART]: {
+                insightSetter: setEngagementInsight,
+                loadingSetter: setIsEngagementInsightLoading
+            }
+        };
 
-        if (chartLabel === CONSTANTS.COMPLIANCE_CHART) {
-            chartData = fullSprintData;
-            insightSetter = setComplianceInsight;
-            loadingSetter = setIsComplianceInsightLoading;
-        } else if (chartLabel === CONSTANTS.QUALITY_CHART) {
-            chartData = fullSprintData;
-            insightSetter = setQualityInsight;
-            loadingSetter = setIsQualityInsightLoading;
-        } else if (chartLabel === CONSTANTS.ENGAGEMENT_CHART) {
-            chartData = fullSprintData;
-            insightSetter = setEngagementInsight;
-            loadingSetter = setIsEngagementInsightLoading;
-        }
-
-        if (chartData && insightSetter && loadingSetter) {
-            fetchAndCacheInsight(chartLabel, chartData, insightSetter, loadingSetter, true);
+        const config = chartConfig[chartLabel];
+        if (fullSprintData && config) {
+            fetchAndCacheInsight(chartLabel, fullSprintData, config.insightSetter, config.loadingSetter, true);
         }
     }, [fullSprintData]); // Only depend on fullSprintData
 
