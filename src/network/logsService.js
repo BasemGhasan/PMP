@@ -1,4 +1,4 @@
-import { doc, setDoc, collection, query, where, getDocs, deleteDoc, orderBy, limit as firestoreLimit, documentId } from "firebase/firestore";
+import { doc, setDoc, collection, query, where, getDocs, deleteDoc, orderBy, limit as firestoreLimit } from "firebase/firestore";
 import { db } from "../../firebaseConfig";
 import { CONSTANTS } from "../utils/constants";
 import { getUser } from "./usersService";
@@ -252,6 +252,74 @@ export const getUserLogsWithOffset = async (userId, offset = 0, limit = CONSTANT
     const querySnapshot = await getDocs(q);
     const userLogs = querySnapshot.docs.map(doc => serializeLog({ id: doc.id, ...doc.data() }));
     return userLogs.slice(offset, offset + limit);
+};
+
+// Chart-specific functions for optimized data fetching
+export const getFilteredLogsForChart = async (userIdToFetch, activeButton, isTeamMember, teamMembers = null) => {
+    const logsCollection = collection(db, "logs");
+    let allLogs = [];
+
+    if (activeButton === CONSTANTS.BUTTON_STATE_TEAM && !isTeamMember) {
+        // Team view: fetch logs for all team members
+        if (!teamMembers) {
+            throw new Error('Team members array is required for team view');
+        }
+
+        // Extract team member IDs from the members array (filtering happens in Firestore query)
+        const teamMemberIds = teamMembers.map(m => m.id);
+        const teamMemberRoleMap = {};
+        teamMembers.forEach(member => {
+            teamMemberRoleMap[member.id] = member.role;
+        });
+
+        if (teamMemberIds.length === 0) {
+            return { logs: [], teamMembersCount: 0 };
+        }
+
+        // Split into batches of 10 (Firestore 'in' query limit)
+        const batches = [];
+        for (let i = 0; i < teamMemberIds.length; i += 10) {
+            batches.push(teamMemberIds.slice(i, i + 10));
+        }
+
+        // Execute queries in parallel for better performance
+        const promises = batches.map(batch => {
+            const q = query(
+                logsCollection,
+                where(CONSTANTS.FIELD_TEAM_MEMBER, "in", batch)
+            );
+            return getDocs(q);
+        });
+
+        const snapshots = await Promise.all(promises);
+
+        // Combine all results and filter by role in post-processing
+        snapshots.forEach(snapshot => {
+            const logsList = snapshot.docs.map(doc => serializeLog({ id: doc.id, ...doc.data() }));
+            // Only include logs from team members (not managers)
+            logsList.forEach(log => {
+                if (teamMemberRoleMap[log.teamMember] === CONSTANTS.ROLE_TEAM_MEMBER) {
+                    allLogs.push(log);
+                }
+            });
+        });
+
+        // Count only team members (exclude managers)
+        const teamMembersCount = teamMembers.filter(m => m.role === CONSTANTS.ROLE_TEAM_MEMBER).length;
+
+        return { logs: allLogs, teamMembersCount };
+
+    } else {
+        // Individual view: fetch logs for specific user
+        const q = query(
+            logsCollection,
+            where(CONSTANTS.FIELD_TEAM_MEMBER, "==", userIdToFetch)
+        );
+        const querySnapshot = await getDocs(q);
+        allLogs = querySnapshot.docs.map(doc => serializeLog({ id: doc.id, ...doc.data() }));
+
+        return { logs: allLogs, teamMembersCount: 0 };
+    }
 };
 
 

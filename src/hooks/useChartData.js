@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { selectLogs } from '../store/slices/logsSlice';
 import { getUsersInTeam } from '../network/usersService';
+import { getFilteredLogsForChart } from '../network/logsService';
 import { CONSTANTS, sprintsPerQuarter } from '../ui/design';
 
 /**
@@ -42,15 +43,16 @@ export default function useChartData(selectedValue, activeButton, isTeamMember, 
 
             if (activeButton === CONSTANTS.BUTTON_STATE_TEAM && !isTeamMember) {
                 const members = await getUsersInTeam(userIdToFetch);
-                // Filter to only include team members (exclude managers)
-                const teamMembers = members.filter(member => member.role === CONSTANTS.ROLE_TEAM_MEMBER);
-                teamMembersCount = teamMembers.length;
-                if (teamMembersCount > 0) {
-                    const userIds = teamMembers.map(m => m.id);
-                    filteredLogs = logs.filter(log => userIds.includes(log[CONSTANTS.FIELD_TEAM_MEMBER]));
+                if (members.length > 0) {
+                    // Use targeted Firestore query instead of filtering all logs in memory
+                    const result = await getFilteredLogsForChart(userIdToFetch, activeButton, isTeamMember, members);
+                    filteredLogs = result.logs;
+                    teamMembersCount = result.teamMembersCount;
                 }
             } else {
-                filteredLogs = logs.filter(log => log[CONSTANTS.FIELD_TEAM_MEMBER] === userIdToFetch);
+                // Use targeted Firestore query for individual user
+                const result = await getFilteredLogsForChart(userIdToFetch, activeButton, isTeamMember);
+                filteredLogs = result.logs;
             }
 
             // Aggregate logs by sprint
@@ -133,7 +135,7 @@ export default function useChartData(selectedValue, activeButton, isTeamMember, 
         };
 
         fetchAndProcessLogs();
-    }, [selectedValue, userId, isTeamMember, activeButton, logs]);
+    }, [selectedValue, userId, isTeamMember, activeButton]);
 
     return processedData;
 }
