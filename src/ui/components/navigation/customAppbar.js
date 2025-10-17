@@ -9,6 +9,7 @@ import {
     componentStyles,
     CONSTANTS
 } from '../../design';
+import { safeGoBack } from '../../../utils/navigation';
 
 const CustomAppbar = ({
     title,
@@ -36,11 +37,7 @@ const CustomAppbar = ({
                     <TouchableOpacity
                         style={componentStyles.appbarBackButton}
                         onPress={() => {
-                            if (navigation.canGoBack()) {
-                                navigation.goBack();
-                            } else {
-                                navigation.navigate(CONSTANTS.SCREEN_MAIN);
-                            }
+                            safeGoBack(navigation);
                         }}
                     >
                         <Ionicons

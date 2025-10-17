@@ -20,6 +20,7 @@ import * as Yup from "yup";
 import { createUser, isEmailInUse } from "../../../network/usersService";
 import { useDispatch, useSelector } from 'react-redux';
 import { selectUsers, refreshUsers as refreshUsersAction } from '../../../store/slices/usersSlice';
+import { safeGoBack } from '../../../utils/navigation';
 
 export default function CreateUserScreen({navigation}) {
     const dispatch = useDispatch();
@@ -198,11 +199,7 @@ export default function CreateUserScreen({navigation}) {
                         backgroundColor={colors.white}
                         textColor={colors.darkText}
                         onPress={() => {
-                            if (navigation.canGoBack()) {
-                                navigation.goBack();
-                            } else {
-                                navigation.navigate(CONSTANTS.SCREEN_MAIN);
-                            }
+                            safeGoBack(navigation);
                             formik.resetForm();
                         }}
                     />

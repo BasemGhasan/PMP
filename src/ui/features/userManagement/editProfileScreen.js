@@ -27,7 +27,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useDispatch, useSelector } from 'react-redux';
 import { selectUser, logout as logoutAction, refreshUser as refreshUserAction } from '../../../store/slices/authSlice';
-import { resetNavigation } from '../../../utils/navigation';
+import { resetNavigation, safeGoBack } from '../../../utils/navigation';
 import { updateUser, isEmailInUse } from '../../../network/usersService';
 import { useProfilePictureManager } from '../../../hooks/useProfilePictureManager';
 import { reauthenticate } from '../../../network/authService';
@@ -283,11 +283,7 @@ export default function EditProfileScreen({ navigation }) {
                 button1Title={CONSTANTS.OVERLAY_OK_BUTTON}
                 button1OnPress={() => {
                     setSuccessOverlayVisible(false);
-                    if (navigation.canGoBack()) {
-                        navigation.goBack();
-                    } else {
-                        navigation.navigate(CONSTANTS.SCREEN_MAIN);
-                    }
+                    safeGoBack(navigation);
                 }}
             >
                 <Text>{CONSTANTS.OVERLAY_SUCCESS_BODY}</Text>

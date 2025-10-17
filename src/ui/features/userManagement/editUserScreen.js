@@ -28,6 +28,7 @@ import { useRoute } from "@react-navigation/native";
 import { updateUser, deleteUser, isEmailInUse } from "../../../network/usersService";
 import { useDispatch, useSelector } from 'react-redux';
 import { selectUsers, refreshUsers as refreshUsersAction } from '../../../store/slices/usersSlice';
+import { safeGoBack } from '../../../utils/navigation';
 import { deleteField } from "firebase/firestore";
 import { useProfilePictureManager } from "../../../hooks/useProfilePictureManager";
 
@@ -44,11 +45,7 @@ export default function EditUserScreen({ navigation }) {
     // Fallback if no valid user ID
     if (!initialUser?.id) {
         Alert.alert("Error", "Invalid user data. Please try again.");
-        if (navigation.canGoBack()) {
-            navigation.goBack();
-        } else {
-            navigation.navigate(CONSTANTS.SCREEN_MAIN);
-        }
+        safeGoBack(navigation);
         return null;
     }
 
@@ -328,11 +325,7 @@ export default function EditUserScreen({ navigation }) {
                         backgroundColor={colors.white}
                         textColor={colors.darkText}
                         onPress={() => {
-                            if (navigation.canGoBack()) {
-                                navigation.goBack();
-                            } else {
-                                navigation.navigate(CONSTANTS.SCREEN_MAIN);
-                            }
+                            safeGoBack(navigation);
                         }}
                     />
                 </View>

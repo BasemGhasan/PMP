@@ -18,6 +18,7 @@ import {
     commonStyles,
 } from '../../design';
 import useAuthForm from "../../../hooks/useAuthForm";
+import useEditSprintLogData from "../../../hooks/useEditSprintLogData";
 import * as Yup from "yup";
 import { calculateScoreAndPercentage } from "../../../utils/logCalculations";
 import { useDispatch, useSelector } from 'react-redux';
@@ -27,9 +28,9 @@ import {
     selectLogsLoading, 
     updateLog as updateLogAction, 
     deleteLog as deleteLogAction,
-    getTeamMemberOptionsFromSprint as getTeamMemberOptionsAction,
-    selectLogsBySprint
+    getTeamMemberOptionsFromSprint as getTeamMemberOptionsAction
 } from '../../../store/slices/logsSlice';
+import { safeGoBack } from '../../../utils/navigation';
 
 export default function EditLogsScreen({ navigation }) {
     const dispatch = useDispatch();
@@ -38,14 +39,65 @@ export default function EditLogsScreen({ navigation }) {
     const { sprintNumber } = route.params;
     const logs = useSelector(selectLogs);
     const loading = useSelector(selectLogsLoading);
-    
-    const getLogsBySprint = (sprintNum) => {
-        return logs.filter(log => log.sprint === sprintNum);
-    };
-    const isTeamMember = user?.role === CONSTANTS.ROLE_TEAM_MEMBER;
+
     const [isOverlayVisible, setOverlayVisible] = useState(false);
-    const [teamMemberOptions, setTeamMemberOptions] = useState([]);
-    const [sprintLogs, setSprintLogs] = useState([]);
+
+    const handleSubmit = async (values) => {
+        const section1Values = [
+            values[CONSTANTS.FIELD_COMPLIANCE_PR_CREATION],
+            values[CONSTANTS.FIELD_COMPLIANCE_PR_NOTIFICATION],
+            values[CONSTANTS.FIELD_COMPLIANCE_TICKET_CREATION],
+            values[CONSTANTS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE],
+        ];
+        const { score: section1Score, percentage: section1Percentage } = calculateScoreAndPercentage(
+            section1Values,
+            CONSTANTS.PROCESS_COMPLIANCE_OPTIONS,
+            5
+        );
+
+        const section2Values = [
+            values[CONSTANTS.FIELD_QUALITY_UNIT_TEST],
+            values[CONSTANTS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS],
+        ];
+        const { score: section2Score, percentage: section2Percentage } = calculateScoreAndPercentage(
+            section2Values,
+            CONSTANTS.CODE_QUALITY_OPTIONS,
+            5
+        );
+
+        const section3Values = [
+            values[CONSTANTS.FIELD_ENGAGEMENT_PARTICIPATION],
+            values[CONSTANTS.FIELD_ENGAGEMENT_COLLABORATION],
+        ];
+        const { score: section3Score, percentage: section3Percentage } = calculateScoreAndPercentage(
+            section3Values,
+            CONSTANTS.ENGAGEMENT_OPTIONS,
+            5
+        );
+
+        const logData = {
+            ...values,
+            complianceScore: section1Score,
+            compliancePercentage: section1Percentage,
+            qualityScore: section2Score,
+            qualityPercentage: section2Percentage,
+            engagementScore: section3Score,
+            engagementPercentage: section3Percentage,
+        };
+
+        await dispatch(updateLogAction({ logData, logId: logData.id, user })).unwrap();
+        setOverlayVisible(true);
+    };
+
+    const handleDelete = async () => {
+        const selectedLog = sprintLogs.find(
+            log => log.teamMember === formik.values[CONSTANTS.FIELD_TEAM_MEMBER]
+        );
+        if (selectedLog) {
+            await dispatch(deleteLogAction(selectedLog.id)).unwrap();
+            safeGoBack(navigation);
+        }
+    };
 
     const validationSchema = Yup.object().shape({
         [CONSTANTS.FIELD_TEAM_MEMBER]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
@@ -59,8 +111,10 @@ export default function EditLogsScreen({ navigation }) {
         [CONSTANTS.FIELD_ENGAGEMENT_COLLABORATION]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
     });
 
+    const { sprintLogs, teamMemberOptions, isTeamMember, getLogByTeamMember, initialLog } = useEditSprintLogData(sprintNumber);
+
     const formik = useAuthForm({
-        initialValues: {
+        initialValues: initialLog || {
             [CONSTANTS.FIELD_TEAM_MEMBER]: '',
             [CONSTANTS.FIELD_COMPLIANCE_PR_CREATION]: '',
             [CONSTANTS.FIELD_NOTES_PR_CREATION]: '',
@@ -83,86 +137,18 @@ export default function EditLogsScreen({ navigation }) {
             [CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]: '',
         },
         validationSchema: validationSchema,
-        onSubmit: async (values) => {
-            const section1Values = [
-                values[CONSTANTS.FIELD_COMPLIANCE_PR_CREATION],
-                values[CONSTANTS.FIELD_COMPLIANCE_PR_NOTIFICATION],
-                values[CONSTANTS.FIELD_COMPLIANCE_TICKET_CREATION],
-                values[CONSTANTS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE],
-            ];
-            const { score: section1Score, percentage: section1Percentage } = calculateScoreAndPercentage(
-                section1Values,
-                CONSTANTS.PROCESS_COMPLIANCE_OPTIONS,
-                5
-            );
-
-            const section2Values = [
-                values[CONSTANTS.FIELD_QUALITY_UNIT_TEST],
-                values[CONSTANTS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS],
-            ];
-            const { score: section2Score, percentage: section2Percentage } = calculateScoreAndPercentage(
-                section2Values,
-                CONSTANTS.CODE_QUALITY_OPTIONS,
-                5
-            );
-
-            const section3Values = [
-                values[CONSTANTS.FIELD_ENGAGEMENT_PARTICIPATION],
-                values[CONSTANTS.FIELD_ENGAGEMENT_COLLABORATION],
-            ];
-            const { score: section3Score, percentage: section3Percentage } = calculateScoreAndPercentage(
-                section3Values,
-                CONSTANTS.ENGAGEMENT_OPTIONS,
-                5
-            );
-
-            const logData = {
-                ...values,
-                complianceScore: section1Score,
-                compliancePercentage: section1Percentage,
-                qualityScore: section2Score,
-                qualityPercentage: section2Percentage,
-                engagementScore: section3Score,
-                engagementPercentage: section3Percentage,
-            };
-
-            await dispatch(updateLogAction({ logData, logId: logData.id, user })).unwrap();
-            setOverlayVisible(true);
-        },
+        onSubmit: handleSubmit,
     });
 
-    // Fetch sprint logs and team member options
-    useEffect(() => {
-        const fetchSprintData = async () => {
-            const logs = getLogsBySprint(sprintNumber);
-            setSprintLogs(logs);
-
-            if (isTeamMember) {
-                const userLog = logs.find(log => log.teamMember === user?.id);
-                if (userLog) {
-                    formik.setValues(userLog);
-                }
-                setTeamMemberOptions([{ label: user?.fullName || 'Me', value: user?.id || '' }]);
-            } else {
-                const options = await dispatch(getTeamMemberOptionsAction(sprintNumber)).unwrap();
-                setTeamMemberOptions(options);
-            }
-        };
-
-        fetchSprintData();
-    }, [sprintNumber, isTeamMember, user]);
-
-    // Update form values when team member selection changes (for non-team members)
+    // Update form values when team member selection changes (for non-team members only)
     useEffect(() => {
         if (!isTeamMember && formik.values[CONSTANTS.FIELD_TEAM_MEMBER]) {
-            const selectedLog = sprintLogs.find(
-                log => log.teamMember === formik.values[CONSTANTS.FIELD_TEAM_MEMBER]
-            );
+            const selectedLog = getLogByTeamMember(formik.values[CONSTANTS.FIELD_TEAM_MEMBER]);
             if (selectedLog) {
                 formik.setValues(selectedLog);
             }
         }
-    }, [formik.values[CONSTANTS.FIELD_TEAM_MEMBER], isTeamMember, sprintLogs]);
+    }, [formik.values[CONSTANTS.FIELD_TEAM_MEMBER]]);
 
     if (loading) {
         return (
@@ -186,11 +172,7 @@ export default function EditLogsScreen({ navigation }) {
                         title={isTeamMember ? `Sprint Review - Sprint #${sprintNumber}` : `${CONSTANTS.EDIT_LOG} - Sprint #${sprintNumber}`}
                         backIcon={CONSTANTS.ICON_CHEVRON_BACK}
                         onBackPress={() => {
-                            if (navigation.canGoBack()) {
-                                navigation.goBack();
-                            } else {
-                                navigation.navigate(CONSTANTS.SCREEN_MAIN);
-                            }
+                            safeGoBack(navigation);
                         }}
                     />
                 </View>
@@ -199,19 +181,7 @@ export default function EditLogsScreen({ navigation }) {
                     isEditMode={true}
                     formik={formik}
                     allMemberOptions={teamMemberOptions}
-                    onDelete={async () => {
-                        const selectedLog = sprintLogs.find(
-                            log => log.teamMember === formik.values[CONSTANTS.FIELD_TEAM_MEMBER]
-                        );
-                        if (selectedLog) {
-                            await dispatch(deleteLogAction(selectedLog.id)).unwrap();
-                            if (navigation.canGoBack()) {
-                                navigation.goBack();
-                            } else {
-                                navigation.navigate(CONSTANTS.SCREEN_MAIN);
-                            }
-                        }
-                    }}
+                    onDelete={handleDelete}
                     readOnly={isTeamMember}
                     hideUserDropdown={isTeamMember}
                 />
@@ -232,11 +202,7 @@ export default function EditLogsScreen({ navigation }) {
                             backgroundColor={colors.white}
                             textColor={colors.darkText}
                             onPress={() => {
-                                if (navigation.canGoBack()) {
-                                    navigation.goBack();
-                                } else {
-                                    navigation.navigate(CONSTANTS.SCREEN_MAIN);
-                                }
+                                safeGoBack(navigation);
                             }}
                         />
                     </View>

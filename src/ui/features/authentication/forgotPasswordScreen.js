@@ -19,6 +19,7 @@ import { screenStyles, commonPatterns, CONSTANTS } from '../../design';
 import { forgotPasswordImage } from '../../design/assets';
 import useAuthForm from '../../../hooks/useAuthForm';
 import { getUserByEmail, setUserPasswordResetCode, updateUser } from '../../../network/usersService';
+import { safeGoBack } from '../../../utils/navigation';
 
 export default function ForgotPasswordScreen({ navigation }) {
     const [step, setStep] = React.useState(1); // 1: Enter email, 2: Enter code and new password
@@ -137,11 +138,7 @@ export default function ForgotPasswordScreen({ navigation }) {
 
             Alert.alert(CONSTANTS.SUCCESS_PASSWORD_RESET_TITLE, CONSTANTS.SUCCESS_PASSWORD_RESET_MESSAGE, [
                 { text: CONSTANTS.OVERLAY_OK_BUTTON, onPress: () => {
-                    if (navigation.canGoBack()) {
-                        navigation.goBack();
-                    } else {
-                        navigation.navigate(CONSTANTS.SCREEN_LOGIN);
-                    }
+                    safeGoBack(navigation, CONSTANTS.SCREEN_LOGIN);
                 }}
             ]);
 
