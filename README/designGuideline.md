@@ -53,7 +53,7 @@ This project uses a T-shirt sizing system for spacing (all values in pixels):
 - `xxxxl`: 50
 
 ## Iconography
-The project uses icons from a library, likely **Ionicons**. The following icons are used:
+The project uses icons from a library called **Ionicons**. The following icons are used:
 - `eye`
 - `eye-off`
 - `chevron-back-outline`

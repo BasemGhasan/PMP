@@ -67,6 +67,9 @@ export default function EditUserScreen({ navigation }) {
     // Memoized validation schema to prevent unnecessary recreations
     const validationSchema = useMemo(() => Yup.object().shape({
         [CONSTANTS.FIELD_FULL_NAME]: Yup.string().required(CONSTANTS.FULL_NAME_REQUIRED_MESSAGE),
+        [CONSTANTS.FIELD_USER_ID]: Yup.string()
+            .required(CONSTANTS.ID_REQUIRED_MESSAGE)
+            .length(6, CONSTANTS.ID_LENGTH_MESSAGE),
         [CONSTANTS.FIELD_EMAIL]: Yup.string().email(CONSTANTS.INVALID_EMAIL_MESSAGE).required(CONSTANTS.EMAIL_REQUIRED_MESSAGE),
         [CONSTANTS.FIELD_ROLE]: Yup.string().required(CONSTANTS.ROLE_REQUIRED_MESSAGE),
         [CONSTANTS.FIELD_TEAM]: Yup.string().when(CONSTANTS.FIELD_ROLE, {
@@ -97,6 +100,7 @@ export default function EditUserScreen({ navigation }) {
     const formik = useAuthForm({
         initialValues: {
             [CONSTANTS.FIELD_FULL_NAME]: detailedUser?.fullName || "",
+            [CONSTANTS.FIELD_USER_ID]: detailedUser?.userId || "",
             [CONSTANTS.FIELD_EMAIL]: detailedUser?.email || "",
             [CONSTANTS.FIELD_ROLE]: detailedUser?.role || "",
             [CONSTANTS.FIELD_TEAM]: detailedUser?.team || "",
@@ -117,6 +121,7 @@ export default function EditUserScreen({ navigation }) {
                 }
                 const updatedData = {
                     fullName: values.fullName,
+                    userId: values.userId,
                     email: values.email,
                     role: values.role,
                     team: values.team,
@@ -204,6 +209,16 @@ export default function EditUserScreen({ navigation }) {
                             touched={formik.touched[CONSTANTS.FIELD_FULL_NAME]}
                         />
                         <CustomInput
+                            label={CONSTANTS.ID_LABEL}
+                            labelStyle={screenStyles.darkLabel}
+                            placeholder={CONSTANTS.ID_PLACEHOLDER}
+                            onChangeText={formik.handleChange(CONSTANTS.FIELD_USER_ID)}
+                            onBlur={formik.handleBlur(CONSTANTS.FIELD_USER_ID)}
+                            value={formik.values[CONSTANTS.FIELD_USER_ID]}
+                            error={formik.errors[CONSTANTS.FIELD_USER_ID]}
+                            touched={formik.touched[CONSTANTS.FIELD_USER_ID]}
+                        />
+                        <CustomInput
                             label={CONSTANTS.EMAIL_LABEL}
                             labelStyle={screenStyles.darkLabel}
                             onChangeText={formik.handleChange(CONSTANTS.FIELD_EMAIL)}
@@ -239,6 +254,7 @@ export default function EditUserScreen({ navigation }) {
                         )}
                         <CustomInput
                             label={CONSTANTS.PASSWORD_LABEL}
+                            placeholder={CONSTANTS.NEW_PASSWORD_PLACEHOLDER}
                             showPasswordToggle={true}
                             onChangeText={formik.handleChange(CONSTANTS.FIELD_PASSWORD)}
                             onBlur={formik.handleBlur(CONSTANTS.FIELD_PASSWORD)}

@@ -47,7 +47,7 @@ export const getProfilePicture = async (userId) => {
 };
 
 export const createUser = async (userData) => {
-    const { email, password, fullName, role, team } = userData;
+    const { email, password, fullName, role, team, userId } = userData;
 
     // Hash the password
     const salt = await bcrypt.genSalt(10);
@@ -59,6 +59,7 @@ export const createUser = async (userData) => {
         email: email.toLowerCase(),
         role,
         password: hashedPassword,
+        userId,
     };
 
     if (role !== 'admin') {

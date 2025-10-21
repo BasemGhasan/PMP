@@ -34,6 +34,9 @@ export default function CreateUserScreen({navigation}) {
 
     const validationSchema = Yup.object().shape({
         [CONSTANTS.FIELD_FULL_NAME]: Yup.string().required(CONSTANTS.FULL_NAME_REQUIRED_MESSAGE),
+        [CONSTANTS.FIELD_USER_ID]: Yup.string()
+            .required(CONSTANTS.ID_REQUIRED_MESSAGE)
+            .length(6, CONSTANTS.ID_LENGTH_MESSAGE),
         [CONSTANTS.FIELD_EMAIL]: Yup.string().email(CONSTANTS.INVALID_EMAIL_MESSAGE).required(CONSTANTS.EMAIL_REQUIRED_MESSAGE),
         [CONSTANTS.FIELD_ROLE]: Yup.string().required(CONSTANTS.ROLE_REQUIRED_MESSAGE),
         [CONSTANTS.FIELD_TEAM]: Yup.string().when(CONSTANTS.FIELD_ROLE, {
@@ -61,6 +64,7 @@ export default function CreateUserScreen({navigation}) {
     const formik = useAuthForm({
         initialValues: {
             [CONSTANTS.FIELD_FULL_NAME]: "",
+            [CONSTANTS.FIELD_USER_ID]: "",
             [CONSTANTS.FIELD_EMAIL]: "",
             [CONSTANTS.FIELD_ROLE]: "",
             [CONSTANTS.FIELD_TEAM]: "",
@@ -80,6 +84,7 @@ export default function CreateUserScreen({navigation}) {
                     email: values[CONSTANTS.FIELD_EMAIL],
                     password: values[CONSTANTS.FIELD_PASSWORD],
                     fullName: values[CONSTANTS.FIELD_FULL_NAME],
+                    userId: values[CONSTANTS.FIELD_USER_ID],
                     role: values[CONSTANTS.FIELD_ROLE],
                     team: values[CONSTANTS.FIELD_TEAM],
                 });
@@ -121,6 +126,16 @@ export default function CreateUserScreen({navigation}) {
                             value={formik.values[CONSTANTS.FIELD_FULL_NAME]}
                             error={formik.errors[CONSTANTS.FIELD_FULL_NAME]}
                             touched={formik.touched[CONSTANTS.FIELD_FULL_NAME]}
+                        />
+                        <CustomInput
+                            label={CONSTANTS.JIRA_ID_LABEL}
+                            labelStyle={screenStyles.darkLabel}
+                            placeholder={CONSTANTS.ID_PLACEHOLDER}
+                            onChangeText={formik.handleChange(CONSTANTS.FIELD_USER_ID)}
+                            onBlur={formik.handleBlur(CONSTANTS.FIELD_USER_ID)}
+                            value={formik.values[CONSTANTS.FIELD_USER_ID]}
+                            error={formik.errors[CONSTANTS.FIELD_USER_ID]}
+                            touched={formik.touched[CONSTANTS.FIELD_USER_ID]}
                         />
                         <CustomInput
                             label={CONSTANTS.EMAIL_LABEL}

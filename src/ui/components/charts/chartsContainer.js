@@ -48,7 +48,7 @@ export default function ChartsContainer() {
         initializedRef.current = true;
       }
     }
-  }, [user?.role, user?.uid, activeButton]); // Remove setFieldValue from dependencies
+  }, [user?.role, user?.uid, activeButton]);
 
   return (
     <ChartsScreen

@@ -306,7 +306,7 @@ export const screenStyles = StyleSheet.create({
         flexDirection: 'column',
         alignItems: 'center',
         marginTop: 'auto',
-        padding: spacing.xxl, 
+        padding: spacing.xl, 
         gap: spacing.md,
         backgroundColor: colors.secondary,       
     },
