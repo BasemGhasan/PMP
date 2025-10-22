@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useCallback } from "react";
 import {
     View,
     ScrollView,
@@ -22,8 +22,7 @@ import {
 } from '../../design';
 import { Ionicons } from "@expo/vector-icons";
 import useAuthForm from "../../../hooks/useAuthForm";
-import useUserDetails from "../../../hooks/useUserDetails";
-import * as Yup from "yup";
+import useUserDetails from "../../../network/aiService/useUserDetails";
 import { useRoute } from "@react-navigation/native";
 import { updateUser, deleteUser, isEmailInUse } from "../../../network/usersService";
 import { useDispatch, useSelector } from 'react-redux';
@@ -31,14 +30,11 @@ import { selectUsers, refreshUsers as refreshUsersAction } from '../../../store/
 import { safeGoBack } from '../../../utils/navigation';
 import { deleteField } from "firebase/firestore";
 import { useProfilePictureManager } from "../../../hooks/useProfilePictureManager";
+import { editUserValidationSchema } from '../../../validations';
 
 export default function EditUserScreen({ navigation }) {
     const dispatch = useDispatch();
     const users = useSelector(selectUsers);
-    
-    const refreshUsers = async () => {
-        await dispatch(refreshUsersAction());
-    };
     const route = useRoute();
     const initialUser = route.params?.user;
 
@@ -58,44 +54,18 @@ export default function EditUserScreen({ navigation }) {
 
     const { handleImagePick, handleRemovePicture, isPictureLoading } = useProfilePictureManager(detailedUser?.id);
 
-    const onPictureUpdateSuccess = () => {
+    const refreshUsers = useCallback(async () => {
+        await dispatch(refreshUsersAction());
+    }, [dispatch]);
+
+    const onPictureUpdateSuccess = useCallback(() => {
         refreshUserDetails();
         setDeletePictureOverlayVisible(false);
         setSuccessOverlayVisible(true);
-    };
+    }, [refreshUserDetails]);
 
     // Memoized validation schema to prevent unnecessary recreations
-    const validationSchema = useMemo(() => Yup.object().shape({
-        [CONSTANTS.FIELD_FULL_NAME]: Yup.string().required(CONSTANTS.FULL_NAME_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_USER_ID]: Yup.string()
-            .required(CONSTANTS.ID_REQUIRED_MESSAGE)
-            .length(6, CONSTANTS.ID_LENGTH_MESSAGE),
-        [CONSTANTS.FIELD_EMAIL]: Yup.string().email(CONSTANTS.INVALID_EMAIL_MESSAGE).required(CONSTANTS.EMAIL_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_ROLE]: Yup.string().required(CONSTANTS.ROLE_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_TEAM]: Yup.string().when(CONSTANTS.FIELD_ROLE, {
-            is: (role) => role !== CONSTANTS.ROLE_ADMIN,
-            then: (schema) =>
-                schema.required(CONSTANTS.TEAM_REQUIRED_MESSAGE).test(
-                    'is-team-managed',
-                    CONSTANTS.TEAM_HAS_MANAGER_MESSAGE,
-                    function (value) {
-                        const { role } = this.parent;
-                        if (role !== CONSTANTS.ROLE_MANAGER) {
-                            return true;
-                        }
-                        const teamHasManager = users.some(
-                            (u) =>
-                                u.id !== detailedUser?.id &&
-                                u.team === value &&
-                                u.role === CONSTANTS.ROLE_MANAGER
-                        );
-                        return !teamHasManager;
-                    }
-                ),
-            otherwise: (schema) => schema.notRequired(),
-        }),
-        [CONSTANTS.FIELD_PASSWORD]: Yup.string().min(8, CONSTANTS.PASSWORD_MIN_LENGTH_MESSAGE),
-    }), [detailedUser?.id, users]); // Dependencies for memoization
+    const validationSchema = useMemo(() => editUserValidationSchema(users, detailedUser?.id), [detailedUser?.id, users]);
 
     const formik = useAuthForm({
         initialValues: {
@@ -115,7 +85,7 @@ export default function EditUserScreen({ navigation }) {
             try {
                 const emailInUse = await isEmailInUse(values.email, detailedUser.id);
                 if (emailInUse) {
-                    setFieldError(CONSTANTS.FIELD_EMAIL, 'That email address is already in use!');
+                    setFieldError(CONSTANTS.FIELD_EMAIL, CONSTANTS.EMAIL_IN_USE_MESSAGE);
                     setIsLoading(false);
                     return;
                 }
@@ -181,7 +151,7 @@ export default function EditUserScreen({ navigation }) {
                             <TouchableOpacity onPress={() => setDeletePictureOverlayVisible(true)}>
                                 <Image
                                     source={{ uri: `data:image/jpeg;base64,${detailedUser?.profilePicture}` }}
-                                    style={{ width: layout.icon.profile, height: layout.icon.profile, borderRadius: layout.icon.profile / 2 }}
+                                    style={commonStyles.profileImage}
                                 />
                             </TouchableOpacity>
                         ) : (

@@ -15,13 +15,13 @@ import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 // Import components, styles, theme tokens, and patterns from their respective sources
 import { Header, CustomInput, CustomButton, CustomLink, CustomAppbar, CustomOverlay } from '../../components';
 import useAuthForm from '../../../hooks/useAuthForm';
-import * as Yup from 'yup';
 import {
     colors,
     layout,
     spacing,
     screenStyles,
     commonPatterns,
+    commonStyles,
     CONSTANTS
 } from '../../design';
 import { Ionicons } from "@expo/vector-icons";
@@ -31,6 +31,7 @@ import { resetNavigation, safeGoBack } from '../../../utils/navigation';
 import { updateUser, isEmailInUse } from '../../../network/usersService';
 import { useProfilePictureManager } from '../../../hooks/useProfilePictureManager';
 import { reauthenticate } from '../../../network/authService';
+import { editProfileValidationSchema } from '../../../validations';
 
 export default function EditProfileScreen({ navigation }) {
     const dispatch = useDispatch();
@@ -43,17 +44,11 @@ export default function EditProfileScreen({ navigation }) {
 
     const { handleImagePick, handleRemovePicture, isPictureLoading } = useProfilePictureManager(user?.id);
 
-    React.useEffect(() => {
-        if (!user) {
-            resetNavigation(CONSTANTS.SCREEN_LOGIN);
-        }
-    }, [user]);
-
-    const refreshUser = async (userId) => {
+    const refreshUser = React.useCallback(async (userId) => {
         await dispatch(refreshUserAction(userId));
-    };
+    }, [dispatch]);
 
-    const logout = async () => {
+    const logout = React.useCallback(async () => {
         setLogoutLoading(true);
         try {
             await dispatch(logoutAction());
@@ -64,43 +59,21 @@ export default function EditProfileScreen({ navigation }) {
         } finally {
             setLogoutLoading(false);
         }
-    };
+    }, [dispatch]);
 
-    const onPictureUpdateSuccess = () => {
+    const onPictureUpdateSuccess = React.useCallback(() => {
         if (user?.id) {
             refreshUser(user.id);
         }
         setDeleteOverlayVisible(false); 
         setSuccessOverlayVisible(true);
-    };
+    }, [user?.id, refreshUser]);
 
-    const editProfileValidationSchema = Yup.lazy(values => {
-        const { currentPassword, newPassword, confirmPassword } = values;
-        const passwordFieldsFilled =
-            currentPassword?.length > 0 || newPassword?.length > 0 || confirmPassword?.length > 0;
-
-        return Yup.object().shape({
-            [CONSTANTS.FIELD_FULL_NAME]: Yup.string().required(CONSTANTS.FULL_NAME_REQUIRED_MESSAGE),
-            [CONSTANTS.FIELD_EMAIL]: Yup.string()
-                .email(CONSTANTS.INVALID_EMAIL_MESSAGE)
-                .required(CONSTANTS.EMAIL_REQUIRED_MESSAGE),
-            [CONSTANTS.FIELD_CURRENT_PASSWORD]: passwordFieldsFilled
-                ? Yup.string()
-                    .min(8, CONSTANTS.PASSWORD_MIN_LENGTH_MESSAGE)
-                    .required(CONSTANTS.PASSWORD_REQUIRED_MESSAGE)
-                : Yup.string(),
-            [CONSTANTS.FIELD_NEW_PASSWORD]: passwordFieldsFilled
-                ? Yup.string()
-                    .min(8, CONSTANTS.PASSWORD_MIN_LENGTH_MESSAGE)
-                    .required(CONSTANTS.PASSWORD_REQUIRED_MESSAGE)
-                : Yup.string(),
-            [CONSTANTS.FIELD_CONFIRM_PASSWORD]: passwordFieldsFilled
-                ? Yup.string()
-                    .oneOf([Yup.ref(CONSTANTS.FIELD_NEW_PASSWORD), null], CONSTANTS.CONFIRM_PASSWORD_MATCH_MESSAGE)
-                    .required(CONSTANTS.CONFIRM_PASSWORD_REQUIRED_MESSAGE)
-                : Yup.string(),
-        });
-    });
+    React.useEffect(() => {
+        if (!user) {
+            resetNavigation(CONSTANTS.SCREEN_LOGIN);
+        }
+    }, [user]);
 
     const formik = useAuthForm({
     initialValues: {
@@ -186,7 +159,7 @@ export default function EditProfileScreen({ navigation }) {
                             <TouchableOpacity onPress={() => setDeleteOverlayVisible(true)}>
                                 <Image
                                     source={{ uri: `data:image/jpeg;base64,${user?.profilePicture}` }}
-                                    style={{ width: layout.icon.profile, height: layout.icon.profile, borderRadius: layout.icon.profile / 2 }}
+                                    style={commonStyles.profileImage}
                                 />
                             </TouchableOpacity>
                         ) : (

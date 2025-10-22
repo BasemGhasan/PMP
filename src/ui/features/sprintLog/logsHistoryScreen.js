@@ -41,7 +41,7 @@ export default function LogsHistoryScreen() {
         return (
             <View style={commonStyles.loadingContainer}>
                 <ActivityIndicator size="small" color={colors.primary} />
-                <Text style={{ marginTop: 10, color: colors.textSecondary }}>
+                <Text style={commonStyles.emptyStateText}>
                     Loading more logs...
                 </Text>
             </View>

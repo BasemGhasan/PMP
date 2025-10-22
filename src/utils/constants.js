@@ -367,4 +367,8 @@ export const CONSTANTS = {
     FIELD_METRICS_STORY_COMPLETION: 'metrics_storyCompletion',
     FIELD_METRICS_STORY_POINT_COMPLETION: 'metrics_storyPointCompletion',
     FIELD_METRICS_DEV_PRACTICE_COMPLETION: 'metrics_devPracticeCompletion',
+
+    // User Display
+    UNKNOWN_USER: 'Unknown User',
+    NO_EMAIL: 'No email',
 }

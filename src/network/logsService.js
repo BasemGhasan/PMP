@@ -321,5 +321,3 @@ export const getFilteredLogsForChart = async (userIdToFetch, activeButton, isTea
         return { logs: allLogs, teamMembersCount: 0 };
     }
 };
-
-

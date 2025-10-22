@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import {
     View,
     ScrollView,
@@ -28,15 +28,17 @@ import { selectUser } from '../../../store/slices/authSlice';
 import { selectUsers, selectUsersLoading, refreshUsers as refreshUsersAction } from '../../../store/slices/usersSlice';
 
 export default function UsersScreen({navigation}) {
+    // State, refs, variables
     const dispatch = useDispatch();
     const currentUser = useSelector(selectUser);
     const users = useSelector(selectUsers);
     const loading = useSelector(selectUsersLoading);
-    
-    const refreshUsers = async () => {
-        await dispatch(refreshUsersAction());
-    };
     const [searchQuery, setSearchQuery] = useState('');
+
+    // Custom functions
+    const refreshUsers = useCallback(async () => {
+        await dispatch(refreshUsersAction());
+    }, [dispatch]);
 
     const filteredUsers = users.filter(user => {
         if (!currentUser) return false;
@@ -108,8 +110,8 @@ export default function UsersScreen({navigation}) {
                             {searchedUsers.map((user) => (
                                 <CustomCard
                                     key={user?.id || Math.random()}
-                                    title={user?.fullName || 'Unknown User'}
-                                    subtitle={user?.email || 'No email'}
+                                    title={user?.fullName || CONSTANTS.UNKNOWN_USER}
+                                    subtitle={user?.email || CONSTANTS.NO_EMAIL}
                                     icon={CONSTANTS.ICON_CHEVRON_FORWARD}
                                     onPress={currentUser?.role === CONSTANTS.ROLE_ADMIN ? () => navigation.navigate(CONSTANTS.SCREEN_EDIT_USER, { user }) : undefined}
                                     user={user}

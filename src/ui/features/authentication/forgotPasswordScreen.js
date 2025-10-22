@@ -1,5 +1,4 @@
 import * as React from 'react';
-import * as Yup from 'yup';
 import {
     View,
     Image,
@@ -20,48 +19,16 @@ import { forgotPasswordImage } from '../../design/assets';
 import useAuthForm from '../../../hooks/useAuthForm';
 import { getUserByEmail, setUserPasswordResetCode, updateUser } from '../../../network/usersService';
 import { safeGoBack } from '../../../utils/navigation';
+import { emailValidationSchema, resetValidationSchema } from '../../../validations';
 
 export default function ForgotPasswordScreen({ navigation }) {
-    const [step, setStep] = React.useState(1); // 1: Enter email, 2: Enter code and new password
+    // State, refs, variables
+    const [step, setStep] = React.useState(1);
     const [isLoading, setIsLoading] = React.useState(false);
     const [user, setUser] = React.useState(null);
 
-    const emailValidationSchema = Yup.object().shape({
-        [CONSTANTS.FIELD_EMAIL]: Yup.string()
-            .email(CONSTANTS.INVALID_EMAIL_MESSAGE)
-            .required(CONSTANTS.EMAIL_REQUIRED_MESSAGE),
-    });
-
-    const resetValidationSchema = Yup.object().shape({
-        [CONSTANTS.FIELD_CODE]: Yup.string()
-            .required(CONSTANTS.CODE_REQUIRED_MESSAGE)
-            .length(6, CONSTANTS.CODE_LENGTH_MESSAGE),
-        [CONSTANTS.FIELD_NEW_PASSWORD]: Yup.string()
-            .min(8, CONSTANTS.PASSWORD_MIN_LENGTH_MESSAGE)
-            .required(CONSTANTS.PASSWORD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_CONFIRM_PASSWORD]: Yup.string()
-            .oneOf([Yup.ref(CONSTANTS.FIELD_NEW_PASSWORD), null], CONSTANTS.CONFIRM_PASSWORD_MATCH_MESSAGE)
-            .required(CONSTANTS.CONFIRM_PASSWORD_REQUIRED_MESSAGE),
-    });
-
-    const formik = useAuthForm({
-        initialValues: {
-            [CONSTANTS.FIELD_EMAIL]: '',
-            [CONSTANTS.FIELD_CODE]: '',
-            [CONSTANTS.FIELD_NEW_PASSWORD]: '',
-            [CONSTANTS.FIELD_CONFIRM_PASSWORD]: '',
-        },
-        validationSchema: step === 1 ? emailValidationSchema : resetValidationSchema,
-        onSubmit: (values) => {
-            if (step === 1) {
-                handleSendCode(values);
-            } else {
-                handleResetPassword(values);
-            }
-        },
-    });
-
-    const handleSendCode = async ({ email }) => {
+    // Custom functions
+    const handleSendCode = React.useCallback(async ({ email }) => {
         setIsLoading(true);
         try {
             const foundUser = await getUserByEmail(email.toLowerCase());
@@ -114,22 +81,22 @@ export default function ForgotPasswordScreen({ navigation }) {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, []);
 
-    const handleResetPassword = async ({ code, newPassword }) => {
+    const handleResetPassword = React.useCallback(async ({ code, newPassword }, formikInstance) => {
         setIsLoading(true);
         try {
             const freshUser = await getUserByEmail(user.email);
             const { passwordReset } = freshUser;
 
             if (!passwordReset || passwordReset.code !== code) {
-                formik.setFieldError(CONSTANTS.FIELD_CODE, CONSTANTS.INVALID_CODE_MESSAGE);
+                formikInstance.setFieldError(CONSTANTS.FIELD_CODE, CONSTANTS.INVALID_CODE_MESSAGE);
                 setIsLoading(false);
                 return;
             }
 
             if (new Date().getTime() > passwordReset.expires) {
-                formik.setFieldError(CONSTANTS.FIELD_CODE, CONSTANTS.EXPIRED_CODE_MESSAGE);
+                formikInstance.setFieldError(CONSTANTS.FIELD_CODE, CONSTANTS.EXPIRED_CODE_MESSAGE);
                 setIsLoading(false);
                 return;
             }
@@ -148,8 +115,26 @@ export default function ForgotPasswordScreen({ navigation }) {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [navigation, user]);
 
+    const formik = useAuthForm({
+        initialValues: {
+            [CONSTANTS.FIELD_EMAIL]: '',
+            [CONSTANTS.FIELD_CODE]: '',
+            [CONSTANTS.FIELD_NEW_PASSWORD]: '',
+            [CONSTANTS.FIELD_CONFIRM_PASSWORD]: '',
+        },
+        validationSchema: step === 1 ? emailValidationSchema : resetValidationSchema,
+        onSubmit: (values, formikBag) => {
+            if (step === 1) {
+                handleSendCode(values);
+            } else {
+                handleResetPassword(values, formikBag);
+            }
+        },
+    });
+
+    // Render
     return (
         <View style={commonPatterns.screenContainer}>
             <StatusBar

@@ -110,6 +110,12 @@ export const componentStyles = StyleSheet.create({
         marginLeft: spacing.xxs,
     },
 
+    appbarProfileImage: {
+        width: layout.icon.xxl,
+        height: layout.icon.xxl,
+        borderRadius: layout.icon.xxl / 2,
+    },
+
     // CUSTOM CARD SPECIFIC
     cardTitle: {
         fontSize: typography.fontSize.lg,

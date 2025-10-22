@@ -90,6 +90,24 @@ export const commonStyles = StyleSheet.create({
         resizeMode: 'contain',
     },
 
+    profileImage: {
+        width: layout.icon.profile,
+        height: layout.icon.profile,
+        borderRadius: layout.icon.profile / 2,
+    },
+
+    loadingContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: colors.background,
+    },
+
+    emptyStateText: {
+        marginTop: spacing.md,
+        color: colors.textSecondary,
+    },
+
     // MODAL PATTERNS
     modalOverlay: {
         flex: 1,

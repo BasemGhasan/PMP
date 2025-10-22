@@ -1,8 +1,7 @@
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { StyleSheet } from 'react-native';
-import { commonStyles } from '../../design';
 import { StatusBar } from 'react-native';
+import { commonStyles } from '../../design';
 
 const SafeScreen = ({ children, style }) => {
     return (

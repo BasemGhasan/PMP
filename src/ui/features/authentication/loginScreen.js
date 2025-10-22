@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
     View,
     Image,
@@ -15,42 +15,42 @@ import useAuthForm from '../../../hooks/useAuthForm';
 import { useDispatch } from 'react-redux';
 import { login } from '../../../store/slices/authSlice';
 import { resetNavigation } from '../../../utils/navigation';
-import * as Yup from 'yup';
+import { loginValidationSchema } from '../../../validations';
 
 export default function LoginScreen({ navigation }) {
+    // State, refs, variables
     const dispatch = useDispatch();
     const [error, setError] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
-    const loginValidationSchema = Yup.object().shape({
-        [CONSTANTS.FIELD_EMAIL]: Yup.string()
-            .email(CONSTANTS.INVALID_EMAIL_MESSAGE)
-            .required(CONSTANTS.EMAIL_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_PASSWORD]: Yup.string()
-            .min(8, CONSTANTS.PASSWORD_MIN_LENGTH_MESSAGE)
-            .required(CONSTANTS.PASSWORD_REQUIRED_MESSAGE),
-    });
+
+    // Custom functions
+    const handleSubmit = useCallback(async (values) => {
+        setError(null);
+        setIsLoading(true);
+        try {
+            await dispatch(login({
+                email: values[CONSTANTS.FIELD_EMAIL].toLowerCase(),
+                password: values[CONSTANTS.FIELD_PASSWORD]
+            })).unwrap();
+            resetNavigation(CONSTANTS.SCREEN_MAIN);
+        } catch (error) {
+            setError(error);
+        } finally {
+            setIsLoading(false);
+        }
+    }, [dispatch]);
+
+    const handleForgotPassword = useCallback(() => {
+        navigation.navigate(CONSTANTS.SCREEN_FORGOT_PASSWORD);
+    }, [navigation]);
 
     const formik = useAuthForm({
         initialValues: { [CONSTANTS.FIELD_EMAIL]: '', [CONSTANTS.FIELD_PASSWORD]: '' },
         validationSchema: loginValidationSchema,
-        onSubmit: async (values) => {
-            setError(null);
-            setIsLoading(true);
-            try {
-                const result = await dispatch(login({
-                    email: values[CONSTANTS.FIELD_EMAIL].toLowerCase(),
-                    password: values[CONSTANTS.FIELD_PASSWORD]
-                })).unwrap();
-                // Navigate to main screen after successful login
-                resetNavigation(CONSTANTS.SCREEN_MAIN);
-            } catch (error) {
-                setError(error);
-            } finally {
-                setIsLoading(false);
-            }
-        },
+        onSubmit: handleSubmit,
     });
 
+    // Render
     return (
         <SafeScreen>
             <KeyboardAvoidingView
@@ -101,7 +101,7 @@ export default function LoginScreen({ navigation }) {
                             <CustomLink
                                 text={CONSTANTS.FORGOT_PASSWORD_LINK}
                                 style={commonPatterns.alignEnd}
-                                onPress={() => navigation.navigate(CONSTANTS.SCREEN_FORGOT_PASSWORD)}
+                                onPress={handleForgotPassword}
                             />
                         </View>
                     </View>

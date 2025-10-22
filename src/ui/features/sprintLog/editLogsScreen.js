@@ -19,7 +19,6 @@ import {
 } from '../../design';
 import useAuthForm from "../../../hooks/useAuthForm";
 import useEditSprintLogData from "../../../hooks/useEditSprintLogData";
-import * as Yup from "yup";
 import { calculateScoreAndPercentage } from "../../../utils/logCalculations";
 import { useDispatch, useSelector } from 'react-redux';
 import { selectUser } from '../../../store/slices/authSlice';
@@ -31,6 +30,7 @@ import {
     getTeamMemberOptionsFromSprint as getTeamMemberOptionsAction
 } from '../../../store/slices/logsSlice';
 import { safeGoBack } from '../../../utils/navigation';
+import { editLogValidationSchema } from '../../../validations';
 
 export default function EditLogsScreen({ navigation }) {
     const dispatch = useDispatch();
@@ -99,18 +99,6 @@ export default function EditLogsScreen({ navigation }) {
         }
     };
 
-    const validationSchema = Yup.object().shape({
-        [CONSTANTS.FIELD_TEAM_MEMBER]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_COMPLIANCE_PR_CREATION]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_COMPLIANCE_PR_NOTIFICATION]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_COMPLIANCE_TICKET_CREATION]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_QUALITY_UNIT_TEST]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_ENGAGEMENT_PARTICIPATION]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_ENGAGEMENT_COLLABORATION]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-    });
-
     const { sprintLogs, teamMemberOptions, isTeamMember, getLogByTeamMember, initialLog } = useEditSprintLogData(sprintNumber);
 
     const formik = useAuthForm({
@@ -136,7 +124,7 @@ export default function EditLogsScreen({ navigation }) {
             [CONSTANTS.FIELD_METRICS_STORY_POINT_COMPLETION]: '',
             [CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]: '',
         },
-        validationSchema: validationSchema,
+        validationSchema: editLogValidationSchema,
         onSubmit: handleSubmit,
     });
 
@@ -148,11 +136,11 @@ export default function EditLogsScreen({ navigation }) {
                 formik.setValues(selectedLog);
             }
         }
-    }, [formik.values[CONSTANTS.FIELD_TEAM_MEMBER]]);
+    }, [formik.values[CONSTANTS.FIELD_TEAM_MEMBER], isTeamMember, getLogByTeamMember, formik.setValues]);
 
     if (loading) {
         return (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background }}>
+            <View style={commonStyles.loadingContainer}>
                 <ActivityIndicator size="large" color={colors.primary} />
                 <Text style={commonStyles.labelStyle}>{CONSTANTS.LOADING_SPRINT_DETAILS}</Text>
             </View>
