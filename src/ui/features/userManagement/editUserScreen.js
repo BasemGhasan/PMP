@@ -22,7 +22,7 @@ import {
 } from '../../design';
 import { Ionicons } from "@expo/vector-icons";
 import useAuthForm from "../../../hooks/useAuthForm";
-import useUserDetails from "../../../network/aiService/useUserDetails";
+import useUserDetails from "../../../hooks/useUserDetails";
 import { useRoute } from "@react-navigation/native";
 import { updateUser, deleteUser, isEmailInUse } from "../../../network/usersService";
 import { useDispatch, useSelector } from 'react-redux';
