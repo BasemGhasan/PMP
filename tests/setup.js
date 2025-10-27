@@ -1,5 +1,5 @@
 // Jest setup file
-import '@testing-library/jest-native/extend-expect';
+import 'jest-native';
 
 // Mock AsyncStorage
 jest.mock('@react-native-async-storage/async-storage', () => ({
