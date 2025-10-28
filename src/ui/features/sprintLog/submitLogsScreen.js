@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useCallback } from "react";
 import {
     View,
     KeyboardAvoidingView,
@@ -6,6 +6,8 @@ import {
     StatusBar
 } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useDispatch, useSelector } from 'react-redux';
+
 import CustomButton from '../../components/forms/customButton';
 import LogForm from '../../components/forms/logForm';
 import CustomOverlay from '../../components/primitives/customOverlay';
@@ -17,66 +19,23 @@ import {
     commonStyles,
 } from '../../design';
 import useAuthForm from "../../../hooks/useAuthForm";
-import * as Yup from "yup";
-import { useAuth } from "../authentication/context/useAuth";
-import useMemberOptions from "../../../hooks/useMemberOptions"; // Import the new hook
-import { createLog, getLogsInSprint, getLogsByUser } from "../../../network/logsService";
+import { selectUser } from '../../../store/slices/authSlice';
+import { addLog as addLogAction } from '../../../store/slices/logsSlice';
+import useMemberOptions from "../../../hooks/useMemberOptions";
 import { calculateScoreAndPercentage } from "../../../utils/logCalculations";
+import { submitLogValidationSchema } from '../../../validations';
 
 export default function SubmitLogsScreen() {
-    const { user } = useAuth();
+    // State, refs, variables
+    const dispatch = useDispatch();
+    const user = useSelector(selectUser);
     const [isOverlayVisible, setOverlayVisible] = useState(false);
-    const [availableMemberOptions, setAvailableMemberOptions] = useState([]);
-    const [filteredSprintOptions, setFilteredSprintOptions] = useState(CONSTANTS.SPRINT_OPTIONS);
-    const [submissionCount, setSubmissionCount] = useState(0); // To trigger re-fetch
-    
-    // 1. Get the base list of members from our new hook
+    const [submissionCount, setSubmissionCount] = useState(0);
     const allMemberOptions = useMemberOptions({ includeSelf: false });
-
     const formattedDate = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).replace(',', '');
 
-    const validationSchema = Yup.object().shape({
-        [CONSTANTS.FIELD_SPRINT_NUM]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_TEAM_MEMBER]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_COMPLIANCE_PR_CREATION]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_COMPLIANCE_PR_NOTIFICATION]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_COMPLIANCE_TICKET_CREATION]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_QUALITY_UNIT_TEST]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_ENGAGEMENT_PARTICIPATION]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_ENGAGEMENT_COLLABORATION]: Yup.string().required(CONSTANTS.FIELD_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_METRICS_STORY_COMPLETION]: Yup.number().typeError(CONSTANTS.METRICS_INPUT_TYPE_ERROR_MESSAGE),
-        [CONSTANTS.FIELD_METRICS_STORY_POINT_COMPLETION]: Yup.number().typeError(CONSTANTS.METRICS_INPUT_TYPE_ERROR_MESSAGE),
-        [CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]: Yup.number().typeError(CONSTANTS.METRICS_INPUT_TYPE_ERROR_MESSAGE),
-    });
-
-    const formik = useAuthForm({
-        initialValues: {
-            [CONSTANTS.FIELD_SPRINT_NUM]: '',
-            [CONSTANTS.FIELD_TEAM_MEMBER]: '',
-            [CONSTANTS.FIELD_COMPLIANCE_PR_CREATION]: '',
-            [CONSTANTS.FIELD_NOTES_PR_CREATION]: '',
-            [CONSTANTS.FIELD_COMPLIANCE_PR_NOTIFICATION]: '',
-            [CONSTANTS.FIELD_NOTES_PR_NOTIFICATION]: '',
-            [CONSTANTS.FIELD_COMPLIANCE_TICKET_CREATION]: '',
-            [CONSTANTS.FIELD_NOTES_TICKET_CREATION]: '',
-            [CONSTANTS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE]: '',
-            [CONSTANTS.FIELD_NOTES_TICKET_DAY_END_UPDATE]: '',
-            [CONSTANTS.FIELD_QUALITY_UNIT_TEST]: '',
-            [CONSTANTS.FIELD_NOTES_UNIT_TEST]: '',
-            [CONSTANTS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS]: '',
-            [CONSTANTS.FIELD_NOTES_FREE_FORM_CODE_SMELLS]: '',
-            [CONSTANTS.FIELD_ENGAGEMENT_PARTICIPATION]: '',
-            [CONSTANTS.FIELD_NOTES_PARTICIPATION]: '',
-            [CONSTANTS.FIELD_ENGAGEMENT_COLLABORATION]: '',
-            [CONSTANTS.FIELD_NOTES_COLLABORATION]: '',
-            [CONSTANTS.FIELD_METRICS_STORY_COMPLETION]: '',
-            [CONSTANTS.FIELD_METRICS_STORY_POINT_COMPLETION]: '',
-            [CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]: '',
-        },
-        validationSchema: validationSchema,
-        onSubmit: async (values, { resetForm }) => {
+    // Custom functions
+    const handleSubmit = useCallback(async (values, { resetForm }) => {
             try {
                 // Calculate scores and percentages
                 const section1Values = [
@@ -113,9 +72,9 @@ export default function SubmitLogsScreen() {
 
                 const logData = {
                     ...values,
-                    sprint: values[CONSTANTS.FIELD_SPRINT_NUM],
-                    submittedBy: user.id,
-                    createdAt: new Date(),
+                    submittedBy: user?.id || '',
+                    submitterRole: user?.role || '',
+                    createdAt: new Date().toISOString(),
                     complianceScore: section1Score,
                     compliancePercentage: section1Percentage,
                     qualityScore: section2Score,
@@ -124,17 +83,48 @@ export default function SubmitLogsScreen() {
                     engagementPercentage: section3Percentage,
                 };
 
-                await createLog(logData);
+                await dispatch(addLogAction(logData)).unwrap();
                 setOverlayVisible(true);
                 resetForm();
-                // Manually trigger the useEffect to re-filter the user list
-                setSubmissionCount(count => count + 1); 
+                setSubmissionCount(count => count + 1);
             } catch (error) {
                 console.error(CONSTANTS.SUBMIT_LOG_ERROR, error);
             }
+        }, [dispatch]);
+
+    const formik = useAuthForm({
+        initialValues: {
+            [CONSTANTS.FIELD_SPRINT]: '',
+            [CONSTANTS.FIELD_TEAM_MEMBER]: '',
+            [CONSTANTS.FIELD_COMPLIANCE_PR_CREATION]: '',
+            [CONSTANTS.FIELD_NOTES_PR_CREATION]: '',
+            [CONSTANTS.FIELD_COMPLIANCE_PR_NOTIFICATION]: '',
+            [CONSTANTS.FIELD_NOTES_PR_NOTIFICATION]: '',
+            [CONSTANTS.FIELD_COMPLIANCE_TICKET_CREATION]: '',
+            [CONSTANTS.FIELD_NOTES_TICKET_CREATION]: '',
+            [CONSTANTS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE]: '',
+            [CONSTANTS.FIELD_NOTES_TICKET_DAY_END_UPDATE]: '',
+            [CONSTANTS.FIELD_QUALITY_UNIT_TEST]: '',
+            [CONSTANTS.FIELD_NOTES_UNIT_TEST]: '',
+            [CONSTANTS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS]: '',
+            [CONSTANTS.FIELD_NOTES_FREE_FORM_CODE_SMELLS]: '',
+            [CONSTANTS.FIELD_ENGAGEMENT_PARTICIPATION]: '',
+            [CONSTANTS.FIELD_NOTES_PARTICIPATION]: '',
+            [CONSTANTS.FIELD_ENGAGEMENT_COLLABORATION]: '',
+            [CONSTANTS.FIELD_NOTES_COLLABORATION]: '',
+            [CONSTANTS.FIELD_METRICS_STORY_COMPLETION]: '',
+            [CONSTANTS.FIELD_METRICS_STORY_POINT_COMPLETION]: '',
+            [CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]: '',
         },
+        validationSchema: submitLogValidationSchema,
+        onSubmit: handleSubmit,
     });
 
+    const handleCloseOverlay = useCallback(() => {
+        setOverlayVisible(false);
+    }, []);
+
+    // Render
     return (
         <View style={commonPatterns.screenContainer}>
             <StatusBar
@@ -149,10 +139,6 @@ export default function SubmitLogsScreen() {
                     isEditMode={false}
                     formik={formik}
                     allMemberOptions={allMemberOptions}
-                    memberOptions={availableMemberOptions}
-                    setAvailableMemberOptions={setAvailableMemberOptions}
-                    sprintOptions={filteredSprintOptions}
-                    setFilteredSprintOptions={setFilteredSprintOptions}
                     submissionCount={submissionCount}
                     user={user}
                     sprintDate={formattedDate}
@@ -171,11 +157,11 @@ export default function SubmitLogsScreen() {
                 </View>
                 <CustomOverlay
                     visible={isOverlayVisible}
-                    onClose={() => setOverlayVisible(false)}
+                    onClose={handleCloseOverlay}
                     headerTitle={CONSTANTS.SUCCESS_LOG_SUBMIT_TITLE}
                     headerTitleStyle={screenStyles.successHeaderText}
                     button1Title={CONSTANTS.CONTINUE_LABEL}
-                    button1OnPress={() => setOverlayVisible(false)}
+                    button1OnPress={handleCloseOverlay}
                 >
                 </CustomOverlay>
             </KeyboardAvoidingView>

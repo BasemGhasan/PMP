@@ -1,8 +1,23 @@
 // src/services/gemini.js
 
-import { GEMINI_API_KEY } from '@env';
+import { GEMINI_API_KEY as RAW_KEY } from '@env';
 
 const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent";
+
+// Cache for API key
+let GEMINI_KEY_CACHE = null;
+
+// Ensure the API key is loaded before making requests
+const getApiKey = async () => {
+    if (GEMINI_KEY_CACHE) return GEMINI_KEY_CACHE;
+
+    if (RAW_KEY && RAW_KEY.trim().length > 0) {
+        GEMINI_KEY_CACHE = RAW_KEY.trim();
+        return GEMINI_KEY_CACHE;
+    }
+
+    throw new Error("API key not loaded. Please check your .env setup.");
+};
 
 // Helper map to link chart titles to their specific data keys and friendly names.
 const chartMetricMapping = {
@@ -49,25 +64,27 @@ const geminiApiClient = {
         }).join(', ');
 
         const prompt = `
-You are an expert project management analyst. Your task is to analyze the following sprint data for the '${metric.name}' metric and generate a single, concise insight.
+You are an expert project management analyst. Your task is to analyze the following sprint data for the '${metric.name}' metric and generate a single, concise, but analytical insight.
 
 **Instructions:**
-- If you have enough data to spot a trend (at least 3 data points), describe the trend.
-- If you have limited data (1-2 data points), simply state the most recent score and what it represents without trying to find a trend.
-- ${isTeamData ? "For team data, please note that a manager submits these logs for their team members. The count '(X/Y members submitted)' indicates how many members' logs were submitted for that sprint. A low submission count means data is missing for some team members, which should be considered when analyzing the trend. A high score from a partial team is less significant than a high score from a full team." : ""}
-- Avoid making generic statements about insufficient data. Provide a direct observation on the data you have.
+1. Always include the most recent score with its sprint reference.  
+2. If there are at least 2 data points, calculate the percentage increase or decrease from the previous sprint to the most recent sprint.  
+3. If there are 3 or more data points, identify the overall trend (increasing, decreasing, stable, or fluctuating).  
+4. Comment on whether this change is normal, positive, or concerning. Provide a short recommendation if applicable.  
+${isTeamData ? "5. For team data, factor in submission counts '(X/Y members submitted)'. A high or low score with missing submissions should be highlighted as less reliable." : ""}
+6. Keep the insight short (2–3 sentences max). Avoid repeating the raw data. Focus on analysis.
 
 **Data for ${metric.name}:**
 - ${dataPoints}
 
-**Example of a good insight for limited data:**
-"The most recent ${metric.name} score was [score], indicating the current performance level."
+**Example for 2 data points:**
+"The most recent Process Compliance score was 82 in Sprint 5, up 6% from Sprint 4, indicating a positive short-term improvement."
 
-**Example of a good insight for a trend:**
-"The ${metric.name} score has shown a slight upward trend over the last few sprints."
+**Example for 4+ data points:**
+"Code Quality has improved steadily, rising by 12% overall across the last 4 sprints, showing a consistent upward trend."
 
-**Now, generate a new, concise insight based ONLY on the provided data for ${metric.name}.**
-    `.trim();
+**Now, generate a concise analytical insight with calculations and interpretation for ${metric.name}.**
+`.trim();
 
         const requestBody = {
             contents: [
@@ -102,7 +119,9 @@ You are an expert project management analyst. Your task is to analyze the follow
      */
     makeApiCallWithRetry: async (requestBody, chartType, retries = 3, delay = 1000) => {
         try {
-            const response = await fetch(`${API_URL}?key=${GEMINI_API_KEY}`, {
+            const key = await getApiKey(); // ✅ Ensure key is ready before calling
+
+            const response = await fetch(`${API_URL}?key=${key}`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

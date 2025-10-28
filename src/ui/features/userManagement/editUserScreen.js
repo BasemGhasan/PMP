@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo, useCallback } from "react";
 import {
     View,
     ScrollView,
@@ -7,7 +7,8 @@ import {
     StatusBar,
     Image,
     TouchableOpacity,
-    ActivityIndicator
+    ActivityIndicator,
+    Alert
 } from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CustomInput, CustomAppbar, CustomDropdown, CustomButton, CustomOverlay, CustomLink } from '../../components';
@@ -21,115 +22,88 @@ import {
 } from '../../design';
 import { Ionicons } from "@expo/vector-icons";
 import useAuthForm from "../../../hooks/useAuthForm";
-import * as Yup from "yup";
+import useUserDetails from "../../../hooks/useUserDetails";
 import { useRoute } from "@react-navigation/native";
-import { updateUser, deleteUser, getUser, getProfilePicture, isEmailInUse } from "../../../network/usersService";
-import { useUsers } from "./context/useUsers";
+import { updateUser, deleteUser, isEmailInUse } from "../../../network/usersService";
+import { useDispatch, useSelector } from 'react-redux';
+import { selectUsers, refreshUsers as refreshUsersAction } from '../../../store/slices/usersSlice';
+import { safeGoBack } from '../../../utils/navigation';
 import { deleteField } from "firebase/firestore";
 import { useProfilePictureManager } from "../../../hooks/useProfilePictureManager";
+import { editUserValidationSchema } from '../../../validations';
 
 export default function EditUserScreen({ navigation }) {
-    const { refreshUsers, users } = useUsers();
+    const dispatch = useDispatch();
+    const users = useSelector(selectUsers);
     const route = useRoute();
-    const initialUser = route.params.user;
+    const initialUser = route.params?.user;
 
-    const [detailedUser, setDetailedUser] = React.useState(initialUser);
+    // Fallback if no valid user ID
+    if (!initialUser?.id) {
+        Alert.alert("Error", "Invalid user data. Please try again.");
+        safeGoBack(navigation);
+        return null;
+    }
+
+    const { user: detailedUser, loading: isScreenLoading, refreshUserDetails } = useUserDetails(initialUser.id);
+
     const [isSuccessOverlayVisible, setSuccessOverlayVisible] = React.useState(false);
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
     const [isDeletePictureOverlayVisible, setDeletePictureOverlayVisible] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
-    const [isScreenLoading, setScreenLoading] = React.useState(true);
 
     const { handleImagePick, handleRemovePicture, isPictureLoading } = useProfilePictureManager(detailedUser?.id);
 
-    const fetchDetailedUser = async () => {
-        try {
-            if (initialUser?.id) {
-                const fullUser = await getUser(initialUser.id);
-                if (fullUser) {
-                    const profilePicture = await getProfilePicture(initialUser.id);
-                    setDetailedUser({ ...fullUser, profilePicture });
-                }
-            }
-        } catch (error) {
-            console.error("Failed to fetch detailed user:", error);
-        } finally {
-            setScreenLoading(false);
-        }
-    };
+    const refreshUsers = useCallback(async () => {
+        await dispatch(refreshUsersAction());
+    }, [dispatch]);
 
-    React.useEffect(() => {
-        fetchDetailedUser();
-    }, [initialUser?.id]);
-
-    const onPictureUpdateSuccess = () => {
-        fetchDetailedUser(); // Refetch the user data to show the new picture
+    const onPictureUpdateSuccess = useCallback(() => {
+        refreshUserDetails();
         setDeletePictureOverlayVisible(false);
         setSuccessOverlayVisible(true);
-    };
+    }, [refreshUserDetails]);
 
-    const validationSchema = Yup.object().shape({
-        [CONSTANTS.FIELD_FULL_NAME]: Yup.string().required(CONSTANTS.FULL_NAME_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_EMAIL]: Yup.string().email(CONSTANTS.INVALID_EMAIL_MESSAGE).required(CONSTANTS.EMAIL_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_ROLE]: Yup.string().required(CONSTANTS.ROLE_REQUIRED_MESSAGE),
-        [CONSTANTS.FIELD_TEAM]: Yup.string().when(CONSTANTS.FIELD_ROLE, {
-            is: (role) => role !== CONSTANTS.ROLE_ADMIN,
-            then: (schema) =>
-                schema.required(CONSTANTS.TEAM_REQUIRED_MESSAGE).test(
-                    'is-team-managed',
-                    CONSTANTS.TEAM_HAS_MANAGER_MESSAGE,
-                    function (value) {
-                        const { role } = this.parent;
-                        if (role !== CONSTANTS.ROLE_MANAGER) {
-                            return true;
-                        }
-                        const teamHasManager = users.some(
-                            (u) =>
-                                u.id !== detailedUser.id &&
-                                u.team === value &&
-                                u.role === CONSTANTS.ROLE_MANAGER
-                        );
-                        return !teamHasManager;
-                    }
-                ),
-            otherwise: (schema) => schema.notRequired(),
-        }),
-        [CONSTANTS.FIELD_PASSWORD]: Yup.string().min(8, CONSTANTS.PASSWORD_MIN_LENGTH_MESSAGE),
-    });
+    // Memoized validation schema to prevent unnecessary recreations
+    const validationSchema = useMemo(() => editUserValidationSchema(users, detailedUser?.id), [detailedUser?.id, users]);
 
     const formik = useAuthForm({
         initialValues: {
-            [CONSTANTS.FIELD_FULL_NAME]: detailedUser.fullName || "",
-            [CONSTANTS.FIELD_EMAIL]: detailedUser.email || "",
-            [CONSTANTS.FIELD_ROLE]: detailedUser.role || "",
-            [CONSTANTS.FIELD_TEAM]: detailedUser.team || "",
+            [CONSTANTS.FIELD_FULL_NAME]: detailedUser?.fullName || "",
+            [CONSTANTS.FIELD_USER_ID]: detailedUser?.userId || "",
+            [CONSTANTS.FIELD_EMAIL]: detailedUser?.email || "",
+            [CONSTANTS.FIELD_ROLE]: detailedUser?.role || "",
+            [CONSTANTS.FIELD_TEAM]: detailedUser?.team || "",
             [CONSTANTS.FIELD_PASSWORD]: "",
         },
         validationSchema: validationSchema,
         enableReinitialize: true,
         onSubmit: async (values, { setFieldError }) => {
+            if (!detailedUser) return;
+
             setIsLoading(true);
             try {
                 const emailInUse = await isEmailInUse(values.email, detailedUser.id);
                 if (emailInUse) {
-                    setFieldError(CONSTANTS.FIELD_EMAIL, 'That email address is already in use!');
+                    setFieldError(CONSTANTS.FIELD_EMAIL, CONSTANTS.EMAIL_IN_USE_MESSAGE);
+                    setIsLoading(false);
                     return;
                 }
-                // We are creating a new object to avoid mutating the original values object
                 const updatedData = {
                     fullName: values.fullName,
+                    userId: values.userId,
                     email: values.email,
                     role: values.role,
                     team: values.team,
                     password: values.password,
                 };
 
-                // If the user is an admin, remove the team field.
                 if (updatedData.role === CONSTANTS.ROLE_ADMIN) {
                     updatedData.team = deleteField();
                 }
 
-                await updateUser(detailedUser.id, updatedData);
+                const isNewPassword = !!values.password;
+                await updateUser(detailedUser.id, updatedData, isNewPassword);
                 setSuccessOverlayVisible(true);
             } catch (error) {
                 console.error("Error updating user: ", error);
@@ -139,20 +113,25 @@ export default function EditUserScreen({ navigation }) {
         },
     });
 
-    if (isScreenLoading) {
+    if (isScreenLoading || !detailedUser) {
         return (
-            <View style={commonStyles.loadingContainer}>
-                <StatusBar barStyle="dark-content"/>
-                <ActivityIndicator size="large" color={colors.primary} />
+            <View style={commonPatterns.screenContainer}>
+                <StatusBar barStyle="light-content" />
+                <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']} />
+                <CustomAppbar
+                    title={CONSTANTS.EDIT_USER_TITLE}
+                    backIcon={CONSTANTS.ICON_CHEVRON_BACK}
+                />
+                <View style={commonStyles.loadingContainer}>
+                    <ActivityIndicator size="large" color={colors.primary} />
+                </View>
             </View>
         );
     }
 
     return (
         <View style={commonPatterns.screenContainer}>
-            <StatusBar
-                barStyle="light-content"
-            />
+            <StatusBar barStyle="light-content" />
             <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']} />
             <CustomAppbar
                 title={CONSTANTS.EDIT_USER_TITLE}
@@ -168,11 +147,11 @@ export default function EditUserScreen({ navigation }) {
                     keyboardShouldPersistTaps="handled"
                 >
                     <View style={screenStyles.pfpContainer}>
-                        {detailedUser.profilePicture ? (
+                        {detailedUser?.profilePicture ? (
                             <TouchableOpacity onPress={() => setDeletePictureOverlayVisible(true)}>
                                 <Image
-                                    source={{ uri: `data:image/jpeg;base64,${detailedUser.profilePicture}` }}
-                                    style={{ width: layout.icon.profile, height: layout.icon.profile, borderRadius: layout.icon.profile / 2 }}
+                                    source={{ uri: `data:image/jpeg;base64,${detailedUser?.profilePicture}` }}
+                                    style={commonStyles.profileImage}
                                 />
                             </TouchableOpacity>
                         ) : (
@@ -198,6 +177,16 @@ export default function EditUserScreen({ navigation }) {
                             value={formik.values[CONSTANTS.FIELD_FULL_NAME]}
                             error={formik.errors[CONSTANTS.FIELD_FULL_NAME]}
                             touched={formik.touched[CONSTANTS.FIELD_FULL_NAME]}
+                        />
+                        <CustomInput
+                            label={CONSTANTS.ID_LABEL}
+                            labelStyle={screenStyles.darkLabel}
+                            placeholder={CONSTANTS.ID_PLACEHOLDER}
+                            onChangeText={formik.handleChange(CONSTANTS.FIELD_USER_ID)}
+                            onBlur={formik.handleBlur(CONSTANTS.FIELD_USER_ID)}
+                            value={formik.values[CONSTANTS.FIELD_USER_ID]}
+                            error={formik.errors[CONSTANTS.FIELD_USER_ID]}
+                            touched={formik.touched[CONSTANTS.FIELD_USER_ID]}
                         />
                         <CustomInput
                             label={CONSTANTS.EMAIL_LABEL}
@@ -235,6 +224,7 @@ export default function EditUserScreen({ navigation }) {
                         )}
                         <CustomInput
                             label={CONSTANTS.PASSWORD_LABEL}
+                            placeholder={CONSTANTS.NEW_PASSWORD_PLACEHOLDER}
                             showPasswordToggle={true}
                             onChangeText={formik.handleChange(CONSTANTS.FIELD_PASSWORD)}
                             onBlur={formik.handleBlur(CONSTANTS.FIELD_PASSWORD)}
@@ -262,8 +252,7 @@ export default function EditUserScreen({ navigation }) {
                             navigation.navigate(CONSTANTS.SCREEN_MAIN, { screen: CONSTANTS.USERS_TAB });
                             setSuccessOverlayVisible(false);
                         }}
-                    >
-                    </CustomOverlay>
+                    />
                     <CustomOverlay
                         visible={isDeleteOverlayVisible}
                         onClose={() => setDeleteOverlayVisible(false)}
@@ -274,10 +263,12 @@ export default function EditUserScreen({ navigation }) {
                         button1OnPress={async () => {
                             setIsLoading(true);
                             try {
-                                await deleteUser(detailedUser.id);
-                                await refreshUsers();
-                                navigation.navigate(CONSTANTS.SCREEN_MAIN, { screen: CONSTANTS.USERS_TAB });
-                                setDeleteOverlayVisible(false)
+                                if (detailedUser?.id) {
+                                    await deleteUser(detailedUser.id);
+                                    await refreshUsers();
+                                    navigation.navigate(CONSTANTS.SCREEN_MAIN, { screen: CONSTANTS.USERS_TAB });
+                                    setDeleteOverlayVisible(false);
+                                }
                             } catch (error) {
                                 console.error("Error deleting user: ", error);
                             } finally {
@@ -304,9 +295,7 @@ export default function EditUserScreen({ navigation }) {
                         button2TextStyle={screenStyles.darkButtonText}
                     />
                 </ScrollView>
-                <View
-                    style={screenStyles.CreateUserBtnContainer}
-                >
+                <View style={screenStyles.CreateUserBtnContainer}>
                     <CustomButton
                         title={CONSTANTS.SAVE_BUTTON}
                         textStyle={commonStyles.labelStyle}
@@ -321,7 +310,9 @@ export default function EditUserScreen({ navigation }) {
                         style={screenStyles.CreateUserBtns}
                         backgroundColor={colors.white}
                         textColor={colors.darkText}
-                        onPress={() => navigation.goBack()}
+                        onPress={() => {
+                            safeGoBack(navigation);
+                        }}
                     />
                 </View>
             </KeyboardAvoidingView>

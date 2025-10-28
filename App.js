@@ -1,76 +1,51 @@
-import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
-import { ActivityIndicator, View } from 'react-native';
+import { useEffect } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { NavigationContainer } from '@react-navigation/native';
+import { Provider, useSelector, useDispatch } from 'react-redux';
 
-import { AuthProvider, useAuth } from './src/ui/features/authentication/context/useAuth';
-import { UsersProvider } from './src/ui/features/userManagement/context/useUsers';
-import { commonStyles } from './src/ui/design/styles/commonStyles';
-import { colors } from './src/ui/design/theme/colors';
-import { CONSTANTS } from './src/utils/constants';
-
-// Navigation logic
-export const navigationRef = createNavigationContainerRef();
-
-// Clears the navigation history and resets the root
-export function resetNavigation(name, params) {
-  if (navigationRef.isReady()) {
-    navigationRef.reset({
-      index: 0,
-      routes: [{ name, params }],
-    });
-  }
-}
-
-import ForgotPasswordScreen from './src/ui/features/authentication/forgotPasswordScreen';
-import LoginScreen from './src/ui/features/authentication/loginScreen';
-import OnboardingScreen from './src/ui/main';
-import EditLogsScreen from './src/ui/features/sprintLog/editLogsScreen';
-import CreateUserScreen from './src/ui/features/userManagement/createUserScreen';
-import EditProfileScreen from './src/ui/features/userManagement/editProfileScreen';
-import EditUserScreen from './src/ui/features/userManagement/editUserScreen';
-import BottomNavi from './src/ui/components/navigation/bottomNavi';
-
-const Stack = createStackNavigator();
-
-function AuthStack() {
-  return (
-    <Stack.Navigator 
-      initialRouteName={CONSTANTS.SCREEN_ONBOARDING}
-      screenOptions={{ headerShown: false }}
-    >
-      <Stack.Screen name={CONSTANTS.SCREEN_ONBOARDING} component={OnboardingScreen} />
-      <Stack.Screen name={CONSTANTS.SCREEN_LOGIN} component={LoginScreen} />
-      <Stack.Screen name={CONSTANTS.SCREEN_FORGOT_PASSWORD} component={ForgotPasswordScreen} />
-    </Stack.Navigator>
-  );
-}
-
-function MainStack() {
-  return (
-    <Stack.Navigator 
-      initialRouteName={CONSTANTS.SCREEN_MAIN}
-      screenOptions={{ headerShown: false }}
-    >
-        <Stack.Screen name={CONSTANTS.SCREEN_MAIN} component={BottomNavi} />
-        <Stack.Screen name={CONSTANTS.SCREEN_EDIT_PROFILE} component={EditProfileScreen} />
-        <Stack.Screen name={CONSTANTS.SCREEN_CREATE_USER} component={CreateUserScreen} />
-        <Stack.Screen name={CONSTANTS.SCREEN_EDIT_USER} component={EditUserScreen} />
-        <Stack.Screen name={CONSTANTS.SCREEN_EDIT_LOG} component={EditLogsScreen} />
-    </Stack.Navigator>
-  );
-}
+import store from './src/store/store';
+import { initializeAuth, selectUser, selectAuthLoading, selectAuthInitializing, loadProfilePicture } from './src/store/slices/authSlice';
+import { fetchUsers, clearUsers } from './src/store/slices/usersSlice';
+import { fetchLogs, clearLogs } from './src/store/slices/logsSlice';
+import { navigationRef } from './src/utils/navigation';
+import LoadingScreen from './src/ui/components/primitives/loadingScreen';
+import AuthStack from './src/ui/navigation/authStack';
+import MainStack from './src/ui/navigation/mainStack';
 
 function RootNavigator() {
-  const { user, loading } = useAuth();
+  const dispatch = useDispatch();
+  const user = useSelector(selectUser);
+  const loading = useSelector(selectAuthInitializing);
 
+  // Initialize authentication on app mount
+  useEffect(() => {
+    dispatch(initializeAuth());
+  }, []);
+
+  // Fetch users and logs when user is authenticated
+  useEffect(() => {
+    if (user) {
+      // Load profile picture lazily (non-blocking)
+      if (user.id && !user.profilePicture) {
+        dispatch(loadProfilePicture(user.id));
+      }
+      
+      // Fetch users and logs with caching
+      dispatch(fetchUsers());
+      dispatch(fetchLogs({ user, forceRefresh: false }));
+    } else {
+      // Clear data when user logs out
+      dispatch(clearUsers());
+      dispatch(clearLogs());
+    }
+  }, [user, dispatch]);
+
+  // Show loading screen during auth initialization
   if (loading) {
-    return (
-      <View style={commonStyles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <LoadingScreen />;
   }
 
+  // Render appropriate stack based on authentication state
   return (
     <NavigationContainer ref={navigationRef}>
       {user ? <MainStack /> : <AuthStack />}
@@ -78,16 +53,12 @@ function RootNavigator() {
   );
 }
 
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <AuthProvider resetNavigation={resetNavigation}>
-        <UsersProvider>
-          <RootNavigator />
-        </UsersProvider>
-      </AuthProvider>
-    </SafeAreaProvider>
+    <Provider store={store}>
+      <SafeAreaProvider>
+        <RootNavigator />
+      </SafeAreaProvider>
+    </Provider>
   );
 }

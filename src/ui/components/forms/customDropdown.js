@@ -15,8 +15,6 @@ import {
     CONSTANTS
 } from '../../design';
 
-import { Text as RNText } from 'react-native';
-
 const CustomDropdown = ({
     label,
     value,
@@ -54,7 +52,7 @@ const CustomDropdown = ({
         <View style={[componentStyles.dropdownContainer, style]}>
             <Text style={commonStyles.labelStyle}>
                 {label}
-                {isRequired && <RNText style={componentStyles.errorColor}> *</RNText>}
+                {isRequired && <Text style={componentStyles.errorColor}> *</Text>}
             </Text>
 
             <TouchableOpacity

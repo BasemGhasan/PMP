@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
 import CustomInput from './customInput';
 import CustomDropdown from './customDropdown';
@@ -7,7 +7,8 @@ import CustomLink from '../primitives/customLink';
 import CustomOverlay from '../primitives/customOverlay';
 import CustomCard from '../primitives/customCard';
 import { calculateScoreAndPercentage } from '../../../utils/logCalculations';
-import { getLogsInSprint, getLogsByUser } from '../../../network/logsService';
+import { useSelector } from 'react-redux';
+import { selectLogs, selectAvailableMemberOptions, selectAvailableSprintOptions } from '../../../store/slices/logsSlice';
 import {
     screenStyles,
     commonPatterns,
@@ -22,10 +23,6 @@ const LogForm = ({
     isEditMode = false,
     formik,
     allMemberOptions = [],
-    memberOptions = [],
-    setAvailableMemberOptions,
-    sprintOptions = CONSTANTS.SPRINT_OPTIONS,
-    setFilteredSprintOptions,
     sprintDate,
     onDelete,
     readOnly = false,
@@ -35,6 +32,30 @@ const LogForm = ({
 }) => {
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
     const [isDeleting, setDeleting] = React.useState(false);
+    
+    // Get all logs from Redux for filtering
+    const allLogs = useSelector(selectLogs);
+    
+    // Helper functions to filter options based on submitted logs
+    const getAvailableMemberOptions = React.useCallback((sprint, options) => {
+        if (!sprint || !options || options.length === 0) {
+            return options || [];
+        }
+        
+        const sprintLogs = allLogs.filter(log => log.sprint === sprint);
+        const submittedUserIds = sprintLogs.map(log => log[CONSTANTS.FIELD_TEAM_MEMBER]);
+        return options.filter(option => !submittedUserIds.includes(option.value));
+    }, [allLogs]);
+    
+    const getAvailableSprintOptions = React.useCallback((uid) => {
+        if (!uid) {
+            return CONSTANTS.SPRINT_OPTIONS;
+        }
+        
+        const userLogs = allLogs.filter(log => log[CONSTANTS.FIELD_TEAM_MEMBER] === uid);
+        const submittedSprints = userLogs.map(log => log.sprint);
+        return CONSTANTS.SPRINT_OPTIONS.filter(sprint => !submittedSprints.includes(sprint.value));
+    }, [allLogs]);
 
     const section1Values = [
         formik.values[CONSTANTS.FIELD_COMPLIANCE_PR_CREATION],
@@ -77,51 +98,39 @@ const LogForm = ({
         );
     }, [section3Values]);
 
-    React.useEffect(() => {
-        if (showSprintInfo) {
-            const sprint = formik.values[CONSTANTS.FIELD_SPRINT_NUM];
-            const filterSubmittedUsers = async () => {
-                if (allMemberOptions.length > 0 && sprint) {
-                    try {
-                        const logs = await getLogsInSprint(sprint);
-                        const submittedUserIds = logs.map(log => log[CONSTANTS.FIELD_TEAM_MEMBER]);
-                        const availableUsers = allMemberOptions.filter(u => !submittedUserIds.includes(u.value));
-                        setAvailableMemberOptions(availableUsers);
-                    } catch (error) {
-                        console.error(CONSTANTS.FILTER_SUBMITTED_USERS_ERROR, error);
-                    }
-                } else if (user && user.role !== CONSTANTS.ROLE_ADMIN && user.role !== CONSTANTS.ROLE_MANAGER) {
-                    setAvailableMemberOptions([]);
-                } else {
-                    setAvailableMemberOptions(allMemberOptions);
-                }
-            };
-
-            filterSubmittedUsers();
+    // Compute available member options based on selected sprint
+    const availableMemberOptions = useMemo(() => {
+        if (!showSprintInfo) return [];
+        
+        const sprint = formik.values[CONSTANTS.FIELD_SPRINT];
+        if (!sprint || !allMemberOptions || allMemberOptions.length === 0) {
+            return allMemberOptions || [];
         }
-    }, [allMemberOptions, formik.values[CONSTANTS.FIELD_SPRINT_NUM], user?.role, submissionCount, showSprintInfo]);
+        
+        return getAvailableMemberOptions(sprint, allMemberOptions);
+    }, [
+        showSprintInfo,
+        formik.values[CONSTANTS.FIELD_SPRINT],
+        allMemberOptions,
+        getAvailableMemberOptions,
+        submissionCount, // Re-compute when submission happens
+    ]);
 
-    React.useEffect(() => {
-        if (showSprintInfo) {
-            const teamMember = formik.values[CONSTANTS.FIELD_TEAM_MEMBER];
-            const filterSprintOptions = async () => {
-                if (teamMember) {
-                    try {
-                        const logs = await getLogsByUser(teamMember);
-                        const submittedSprints = logs.map(log => log.sprint);
-                        const availableSprints = CONSTANTS.SPRINT_OPTIONS.filter(sprint => !submittedSprints.includes(sprint.value));
-                        setFilteredSprintOptions(availableSprints);
-                    } catch (error) {
-                        console.error("Error filtering sprint options: ", error);
-                    }
-                } else {
-                    setFilteredSprintOptions(CONSTANTS.SPRINT_OPTIONS);
-                }
-            };
-
-            filterSprintOptions();
+    // Compute available sprint options based on selected team member
+    const filteredSprintOptions = useMemo(() => {
+        if (!showSprintInfo) return CONSTANTS.SPRINT_OPTIONS;
+        
+        const teamMember = formik.values[CONSTANTS.FIELD_TEAM_MEMBER];
+        if (!teamMember) {
+            return CONSTANTS.SPRINT_OPTIONS;
         }
-    }, [formik.values[CONSTANTS.FIELD_TEAM_MEMBER], showSprintInfo]);
+        
+        return getAvailableSprintOptions(teamMember);
+    }, [
+        showSprintInfo,
+        formik.values[CONSTANTS.FIELD_TEAM_MEMBER],
+        getAvailableSprintOptions,
+    ]);
 
     return (
         <ScrollView
@@ -136,7 +145,7 @@ const LogForm = ({
                             style={commonPatterns.transparentSection}
                             title={CONSTANTS.CURRENT_SPRINT_LABEL}
                             titleStyle={commonStyles.labelStyle}
-                            subtitle={formik.values[CONSTANTS.FIELD_SPRINT_NUM] || ''}
+                            subtitle={formik.values[CONSTANTS.FIELD_SPRINT] || ''}
                         />
                         <Header
                             style={commonPatterns.transparentSection}
@@ -146,13 +155,13 @@ const LogForm = ({
                     </View>
                     <CustomDropdown
                         label={CONSTANTS.SPRINT_LABEL}
-                        value={formik.values[CONSTANTS.FIELD_SPRINT_NUM]}
-                        onSelect={value => formik.setFieldValue(CONSTANTS.FIELD_SPRINT_NUM, value)}
-                        options={sprintOptions}
+                        value={formik.values[CONSTANTS.FIELD_SPRINT]}
+                        onSelect={value => formik.setFieldValue(CONSTANTS.FIELD_SPRINT, value)}
+                        options={filteredSprintOptions}
                         placeholder={CONSTANTS.SPRINT_LABEL}
                         style={screenStyles.logsDropdowns}
-                        error={formik.errors[CONSTANTS.FIELD_SPRINT_NUM]}
-                        touched={formik.touched[CONSTANTS.FIELD_SPRINT_NUM]}
+                        error={formik.errors[CONSTANTS.FIELD_SPRINT]}
+                        touched={formik.touched[CONSTANTS.FIELD_SPRINT]}
                         isRequired
                         disabled={readOnly}
                     />
@@ -163,7 +172,7 @@ const LogForm = ({
                     label={isEditMode ? CONSTANTS.EDIT_TEAM_MEMBER_TITLE : CONSTANTS.TEAM_MEMBER_TITLE}
                     value={formik.values[CONSTANTS.FIELD_TEAM_MEMBER]}
                     onSelect={value => formik.setFieldValue(CONSTANTS.FIELD_TEAM_MEMBER, value)}
-                    options={memberOptions}
+                    options={isEditMode ? allMemberOptions : availableMemberOptions}
                     placeholder={CONSTANTS.TEAM_MEMBER_PLACEHOLDER}
                     style={screenStyles.logsDropdowns}
                     error={formik.errors[CONSTANTS.FIELD_TEAM_MEMBER]}

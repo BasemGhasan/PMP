@@ -57,7 +57,7 @@ const ChartsForm = ({ label, data, activeButton, sprintsWithMissingLogs = [], ai
                 {data.labels.length > 0 ? (
                     <LineChart data={data} />
                 ) : (
-                    <Text>{CONSTANTS.NO_DATA_AVAILABLE}</Text>
+                    <Text>{CONSTANTS.NO_CHARTS_DATA_AVAILABLE}</Text>
                 )}
             </View>
             <View>
@@ -79,7 +79,7 @@ const ChartsForm = ({ label, data, activeButton, sprintsWithMissingLogs = [], ai
                     style={screenStyles.insightCard}
                     title={CONSTANTS.AI_INSIGHT}
                     titleStyle={commonStyles.subtitle}
-                    subtitle={isInsightLoading ? <ActivityIndicator color={colors.primary} /> : aiInsight}
+                    subtitle={data.labels.length === 0 ? CONSTANTS.NO_INSIGHTS_DATA_AVAILABLE : (isInsightLoading ? <ActivityIndicator color={colors.primary} /> : aiInsight)}
                     icon={CONSTANTS.ICON_REFRESH}
                     iconStyle={{ transform: [{ rotate }] }}
                     onPress={handleRefreshPress}

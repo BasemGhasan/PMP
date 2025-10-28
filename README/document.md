@@ -11,7 +11,7 @@ This application follows a component-based architecture with clear separation of
 
 *Key Dependencies:*
 - *Navigation:* React Navigation (Stack + Bottom Tabs)
-- *State Management:* React Context API with custom hooks
+- *State Management:* Redux Toolkit
 - *Forms:* Formik + Yup validation
 - *Backend:* Firebase (Firestore, Auth, Storage)
 - *AI Integration:* Google Gemini API for performance insights
@@ -48,7 +48,9 @@ The authentication system provides secure user access management with Firebase i
 **Components:**
 - `loginScreen.js` - Main authentication interface
 - `forgotPasswordScreen.js` - Password recovery workflow
-- `useAuth.js` - Authentication context and state management
+
+**State Management:**
+- `authSlice.js` - Redux slice for authentication state management
 
 ---
 
@@ -73,7 +75,9 @@ Comprehensive user administration system with role-based permissions and profile
 - `createUserScreen.js` - New user creation interface
 - `editUserScreen.js` - User profile modification (admin)
 - `editProfileScreen.js` - Self-profile management
-- `useUsers.js` - User data context and operations
+
+**State Management:**
+- `usersSlice.js` - Redux slice for user data management
 
 ---
 
@@ -101,6 +105,9 @@ Sprint tracking and performance evaluation system with automated scoring and his
 
 **Business Logic:**
 - `logCalculations.js` - Automated performance scoring algorithms
+
+**State Management:**
+- `logsSlice.js` - Redux slice for sprint logs management
 
 ---
 
@@ -182,18 +189,19 @@ Multi-functional dashboard system providing three core interfaces: performance a
 #### Communication Patterns
 - *Data Flow:* Props down from parent to child components
 - *Event Flow:* Callbacks up from child to parent components  
-- *Global State:* Context API provides shared data (authentication, user lists)
+- *Global State:* Redux provides shared data (authentication, user lists, logs)
 - *Form State:* Formik manages complex form validation and submission
 
 ---
 
 ## State Management Architecture
 
-The application uses a hybrid state management approach:
+The application uses Redux Toolkit for global state management with a modular slice-based architecture:
 
-*Global State (React Context):*
-- *AuthProvider* - User authentication, profile data, and session management
-- *UsersProvider* - Cached list of all system users for dropdowns and filtering
+*Global State (Redux Slices):*
+- *authSlice* - User authentication, profile data, and session management
+- *usersSlice* - Cached list of all system users for dropdowns and filtering
+- *logsSlice* - Sprint logs data and operations
 
 *Local State (useState):*
 - Component-specific UI state (modals, loading indicators, form inputs)
@@ -205,7 +213,7 @@ The application uses a hybrid state management approach:
 
 *Caching Strategy:*
 - AsyncStorage for session persistence and AI insight caching
-- Context providers for frequently accessed data
+- Redux store for frequently accessed data
 - Component memoization for expensive calculations
 
 ---
@@ -213,9 +221,13 @@ The application uses a hybrid state management approach:
 ## Custom Hooks for Reusability
 *Location:* `src/hooks/`
 
-- **useProfilePictureManager.js** - Encapsulates image upload/deletion with callback pattern for decoupled success handling
-- **useMemberOptions.js** - Provides role-based user filtering with automatic permission checks
 - **useAuthForm.js** - Handles authentication form logic and validation
+- **useChartData.js** - Processes chart data with filtering and aggregation logic
+- **useChartInsights.js** - Manages AI-generated insights for performance charts
+- **useMemberOptions.js** - Provides role-based user filtering with automatic permission checks
+- **useProfilePictureManager.js** - Encapsulates image upload/deletion with callback pattern for decoupled success handling
+- **useSprintAggregation.js** - Aggregates sprint data from logs with memoization for performance
+- **useUserDetails.js** - Manages user data fetching with profile pictures and loading states
 
 ---
 
@@ -244,9 +256,9 @@ createUserScreen.js, editProfileScreen.js, editUserScreen.js
 - **Main UI (src/ui/):** 
 main.js (onboarding screen)
 
-*Navigation Guard:* The app automatically routes users between auth and main stacks based on authentication state managed by the AuthProvider context.
+*Navigation Guard:* The app automatically routes users between auth and main stacks based on authentication state managed by Redux.
 
-*Programmatic Navigation:* Navigation reset functionality is provided by App.js and passed through context to handle authentication flow transitions and stack resets.
+*Programmatic Navigation:* Navigation reset functionality is provided by App.js and handled through Redux to manage authentication flow transitions and stack resets.
 
 ---
 
@@ -260,7 +272,7 @@ main.js (onboarding screen)
 #### Performance Optimizations
 *Caching Strategy:*
 - AsyncStorage: User sessions and AI insights (persistent)
-- React Context: User lists and auth state (session-scoped)
+- Redux store: User lists, auth state, and logs data (session-scoped)
 - Component state: UI state and form data (component-scoped)
 
 *Optimization Techniques:*
@@ -268,6 +280,8 @@ main.js (onboarding screen)
 - Hash-based caching for AI insights
 - Dynamic user filtering to reduce dropdown sizes
 - Image optimization pipeline for profile pictures
+- React memoization (`useMemo`, `useCallback`) for expensive computations
+- Custom hooks for data processing to prevent unnecessary re-renders
 
 ---
 
@@ -276,11 +290,18 @@ main.js (onboarding screen)
 ```
 smart_pmp/
 ├── App.js                          # Entry point with navigation provider setup & utilities
+├── tests/                          # Unit tests and test configurations
 └── src/
     ├── assets/                     # Images, logos, and static resources
     ├── hooks/                      # Custom React hooks for state management
     ├── network/                    # API services and backend communication
     │   └── aiService/              # AI integration services (Gemini)
+    ├── store/                      # Redux store configuration and slices
+    │   ├── store.js                # Redux store setup
+    │   └── slices/                 # Redux state slices
+    │       ├── authSlice.js        # Authentication state slice
+    │       ├── logsSlice.js        # Sprint logs state slice
+    │       └── usersSlice.js       # Users state slice
     ├── ui/                         # User interface components and screens
     │   ├── components/             # Reusable UI components (atomic to organism level)
     │   │   ├── charts/             # Chart-specific components
@@ -317,7 +338,7 @@ The server architecture is built around Firebase services with custom abstractio
 
 #### Business Logic Layer (src/utils/)
 - **logCalculations.js** - Performance scoring algorithms and analytics calculations
-- **constants.js** - Application constants including roles, field names, and UI strings
+- **constants.js** - Application constants including roles, field names, log limits, and UI strings
 - **localStorage.js** - AsyncStorage utilities for session persistence
 
 #### External Services Integration (src/network/aiService/)
@@ -336,7 +357,7 @@ User Action → Component Handler → Validation → Service Layer → Firebase 
 2. *Business Logic:* Custom functions process and transform data
 3. *Service Layer:* Firebase abstractions handle CRUD operations
 4. *External APIs:* Google Gemini processes performance analytics
-5. *State Management:* React Context updates global application state
+5. *State Management:* Redux updates global application state
 6. *UI Updates:* Components re-render based on state changes
 
 ---

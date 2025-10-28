@@ -9,6 +9,7 @@ import {
     componentStyles,
     CONSTANTS
 } from '../../design';
+import { safeGoBack } from '../../../utils/navigation';
 
 const CustomAppbar = ({
     title,
@@ -35,7 +36,9 @@ const CustomAppbar = ({
                 {backIcon && (
                     <TouchableOpacity
                         style={componentStyles.appbarBackButton}
-                        onPress={() => navigation.goBack()}
+                        onPress={() => {
+                            safeGoBack(navigation);
+                        }}
                     >
                         <Ionicons
                             name={backIcon}
@@ -72,7 +75,10 @@ const CustomAppbar = ({
                     {profileImageUrl ? (
                         <Image
                             source={{ uri: profileImageUrl }}
-                            style={{ width: profileIconSize || layout.icon.xxl, height: profileIconSize || layout.icon.xxl, borderRadius: (profileIconSize || layout.icon.xxl) / 2 }}
+                            style={[
+                                componentStyles.appbarProfileImage,
+                                profileIconSize && { width: profileIconSize, height: profileIconSize, borderRadius: profileIconSize / 2 }
+                            ]}
                         />
                     ) : (
                         profileIcon && (

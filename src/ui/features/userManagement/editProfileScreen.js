@@ -15,75 +15,79 @@ import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 // Import components, styles, theme tokens, and patterns from their respective sources
 import { Header, CustomInput, CustomButton, CustomLink, CustomAppbar, CustomOverlay } from '../../components';
 import useAuthForm from '../../../hooks/useAuthForm';
-import * as Yup from 'yup';
 import {
     colors,
     layout,
     spacing,
     screenStyles,
     commonPatterns,
+    commonStyles,
     CONSTANTS
 } from '../../design';
 import { Ionicons } from "@expo/vector-icons";
-import { useAuth } from '../authentication/context/useAuth';
+import { useDispatch, useSelector } from 'react-redux';
+import { selectUser, logout as logoutAction, refreshUser as refreshUserAction } from '../../../store/slices/authSlice';
+import { resetNavigation, safeGoBack } from '../../../utils/navigation';
 import { updateUser, isEmailInUse } from '../../../network/usersService';
 import { useProfilePictureManager } from '../../../hooks/useProfilePictureManager';
 import { reauthenticate } from '../../../network/authService';
+import { editProfileValidationSchema } from '../../../validations';
 
 export default function EditProfileScreen({ navigation }) {
-    const { user, logout, refreshUser } = useAuth();
+    const dispatch = useDispatch();
+    const user = useSelector(selectUser);
     const [isSuccessOverlayVisible, setSuccessOverlayVisible] = React.useState(false);
     const [isLogoutOverlayVisible, setLogoutOverlayVisible] = React.useState(false);
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
     const [isFormLoading, setFormLoading] = React.useState(false);
+    const [isLogoutLoading, setLogoutLoading] = React.useState(false);
 
     const { handleImagePick, handleRemovePicture, isPictureLoading } = useProfilePictureManager(user?.id);
 
-    const onPictureUpdateSuccess = () => {
-        refreshUser(user.id);
+    const refreshUser = React.useCallback(async (userId) => {
+        await dispatch(refreshUserAction(userId));
+    }, [dispatch]);
+
+    const logout = React.useCallback(async () => {
+        setLogoutLoading(true);
+        try {
+            await dispatch(logoutAction());
+            // Navigate to login screen after logout
+            resetNavigation(CONSTANTS.SCREEN_LOGIN);
+        } catch (error) {
+            console.error("Error signing out: ", error);
+        } finally {
+            setLogoutLoading(false);
+        }
+    }, [dispatch]);
+
+    const onPictureUpdateSuccess = React.useCallback(() => {
+        if (user?.id) {
+            refreshUser(user.id);
+        }
         setDeleteOverlayVisible(false); 
         setSuccessOverlayVisible(true);
-    };
+    }, [user?.id, refreshUser]);
 
-    const editProfileValidationSchema = Yup.lazy(values => {
-        const { currentPassword, newPassword, confirmPassword } = values;
-        const passwordFieldsFilled =
-            currentPassword?.length > 0 || newPassword?.length > 0 || confirmPassword?.length > 0;
-
-        return Yup.object().shape({
-            [CONSTANTS.FIELD_FULL_NAME]: Yup.string().required(CONSTANTS.FULL_NAME_REQUIRED_MESSAGE),
-            [CONSTANTS.FIELD_EMAIL]: Yup.string()
-                .email(CONSTANTS.INVALID_EMAIL_MESSAGE)
-                .required(CONSTANTS.EMAIL_REQUIRED_MESSAGE),
-            [CONSTANTS.FIELD_CURRENT_PASSWORD]: passwordFieldsFilled
-                ? Yup.string()
-                    .min(8, CONSTANTS.PASSWORD_MIN_LENGTH_MESSAGE)
-                    .required(CONSTANTS.PASSWORD_REQUIRED_MESSAGE)
-                : Yup.string(),
-            [CONSTANTS.FIELD_NEW_PASSWORD]: passwordFieldsFilled
-                ? Yup.string()
-                    .min(8, CONSTANTS.PASSWORD_MIN_LENGTH_MESSAGE)
-                    .required(CONSTANTS.PASSWORD_REQUIRED_MESSAGE)
-                : Yup.string(),
-            [CONSTANTS.FIELD_CONFIRM_PASSWORD]: passwordFieldsFilled
-                ? Yup.string()
-                    .oneOf([Yup.ref(CONSTANTS.FIELD_NEW_PASSWORD), null], CONSTANTS.CONFIRM_PASSWORD_MATCH_MESSAGE)
-                    .required(CONSTANTS.CONFIRM_PASSWORD_REQUIRED_MESSAGE)
-                : Yup.string(),
-        });
-    });
+    React.useEffect(() => {
+        if (!user) {
+            resetNavigation(CONSTANTS.SCREEN_LOGIN);
+        }
+    }, [user]);
 
     const formik = useAuthForm({
     initialValues: {
-        [CONSTANTS.FIELD_FULL_NAME]: user.fullName || "",
-        [CONSTANTS.FIELD_EMAIL]: user.email || "",
-        [CONSTANTS.FIELD_ROLE]: user.role || "",
-        [CONSTANTS.FIELD_TEAM]: user.team || "",
+        [CONSTANTS.FIELD_FULL_NAME]: user?.fullName || "",
+        [CONSTANTS.FIELD_EMAIL]: user?.email || "",
+        [CONSTANTS.FIELD_ROLE]: user?.role || "",
+        [CONSTANTS.FIELD_TEAM]: user?.team || "",
         [CONSTANTS.FIELD_PASSWORD]: "",
     },
     validationSchema: editProfileValidationSchema,
     enableReinitialize: true,
     onSubmit: async (values) => {
+            if (!user) return;
+            
             setFormLoading(true);
             const { fullName, email, currentPassword, newPassword } = values;
             const updatedData = {
@@ -151,11 +155,11 @@ export default function EditProfileScreen({ navigation }) {
                     keyboardShouldPersistTaps="handled"
                 >
                     <View style={screenStyles.pfpContainer}>
-                        {user.profilePicture ? (
+                        {user?.profilePicture ? (
                             <TouchableOpacity onPress={() => setDeleteOverlayVisible(true)}>
                                 <Image
-                                    source={{ uri: `data:image/jpeg;base64,${user.profilePicture}` }}
-                                    style={{ width: layout.icon.profile, height: layout.icon.profile, borderRadius: layout.icon.profile / 2 }}
+                                    source={{ uri: `data:image/jpeg;base64,${user?.profilePicture}` }}
+                                    style={commonStyles.profileImage}
                                 />
                             </TouchableOpacity>
                         ) : (
@@ -258,7 +262,10 @@ export default function EditProfileScreen({ navigation }) {
                 headerTitle={CONSTANTS.OVERLAY_SUCCESS_TITLE}
                 headerTitleStyle={screenStyles.successHeaderText}
                 button1Title={CONSTANTS.OVERLAY_OK_BUTTON}
-                button1OnPress={() => setSuccessOverlayVisible(false)}
+                button1OnPress={() => {
+                    setSuccessOverlayVisible(false);
+                    safeGoBack(navigation);
+                }}
             >
                 <Text>{CONSTANTS.OVERLAY_SUCCESS_BODY}</Text>
             </CustomOverlay>
@@ -278,6 +285,7 @@ export default function EditProfileScreen({ navigation }) {
                         console.error("Error signing out: ", error);
                     }
                 }}
+                button1Loading={isLogoutLoading}
                 button2Title={CONSTANTS.OVERLAY_CANCEL_BUTTON}
                 button2OnPress={() => setLogoutOverlayVisible(false)}
                 button2Style={screenStyles.whiteButton}

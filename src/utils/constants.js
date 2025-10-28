@@ -76,6 +76,11 @@ export const CONSTANTS = {
     CHANGE_LINK: "Change",
     FULL_NAME_LABEL: "Full Name",
     FULL_NAME_REQUIRED_MESSAGE: "Full name is required.",
+    JIRA_ID_LABEL: "User ID (As in Jira)",
+    ID_LABEL: "User ID",
+    ID_PLACEHOLDER: "Enter user id",
+    ID_REQUIRED_MESSAGE: "User ID is required.",
+    ID_LENGTH_MESSAGE: "User ID must be exactly 6 characters.",
     CONFIRM_PASSWORD_MATCH_MESSAGE: "Passwords must match.",
     CONFIRM_PASSWORD_REQUIRED_MESSAGE: "Confirm password is required.",
     CHANGE_PASSWORD_TITLE: "Change Password",
@@ -305,7 +310,8 @@ export const CONSTANTS = {
     FETCH_MEMBER_OPTIONS_ERROR: "Failed to fetch member options: ",
     FILTER_SUBMITTED_USERS_ERROR: "Failed to filter submitted users: ",
     SUBMIT_LOG_ERROR: "Error submitting log: ",
-    NO_DATA_AVAILABLE: "No Data Available",
+    NO_CHARTS_DATA_AVAILABLE: "No Data Available.",
+    NO_INSIGHTS_DATA_AVAILABLE: "No data available to generate insights.",
 
     // Log Messages
     FETCHING_CHART_DATA_LOG: "Fetching chart data for: ",
@@ -314,6 +320,7 @@ export const CONSTANTS = {
     FIELD_EMAIL: 'email',
     FIELD_PASSWORD: 'password',
     FIELD_FULL_NAME: 'fullName',
+    FIELD_USER_ID: 'userId',
     FIELD_ROLE: 'role',
     FIELD_TEAM: 'team',
     FIELD_CURRENT_PASSWORD: 'currentPassword',
@@ -333,8 +340,13 @@ export const CONSTANTS = {
     ROLE_MANAGER: 'manager',
     ROLE_TEAM_MEMBER: 'team member',
 
+    // Log Limits by Role
+    LOG_LIMIT_ADMIN: 2000,
+    LOG_LIMIT_MANAGER: 1000,
+    LOG_LIMIT_TEAM_MEMBER: 500,
+
     // Log Form Field Names
-    FIELD_SPRINT_NUM: 'sprintNum',
+    FIELD_SPRINT: 'sprint',
     FIELD_TEAM_MEMBER: 'teamMember',
     FIELD_COMPLIANCE_PR_CREATION: 'compliance_prCreation',
     FIELD_NOTES_PR_CREATION: 'notes_prCreation',
@@ -355,4 +367,8 @@ export const CONSTANTS = {
     FIELD_METRICS_STORY_COMPLETION: 'metrics_storyCompletion',
     FIELD_METRICS_STORY_POINT_COMPLETION: 'metrics_storyPointCompletion',
     FIELD_METRICS_DEV_PRACTICE_COMPLETION: 'metrics_devPracticeCompletion',
+
+    // User Display
+    UNKNOWN_USER: 'Unknown User',
+    NO_EMAIL: 'No email',
 }

@@ -9,8 +9,6 @@ import {
     CONSTANTS
 } from '../../design';
 
-import { Text as RNText } from 'react-native';
-
 const CustomInput = ({
   label,
   value,
@@ -40,8 +38,8 @@ const CustomInput = ({
       {label ? (
         <Text style={[commonStyles.labelStyle, labelStyle]}>
           {label}
-          {isRequired && <RNText style={componentStyles.errorColor}> *</RNText>}
-          {isOptional && <RNText style={componentStyles.optionalText}> (optional)</RNText>}
+          {isRequired && <Text style={componentStyles.errorColor}> *</Text>}
+          {isOptional && <Text style={componentStyles.optionalText}> (optional)</Text>}
         </Text>
       ) : null}
       <View style={[commonStyles.flexRowCenter, style]}>

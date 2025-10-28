@@ -17,10 +17,11 @@ import {
 } from '../../design';
 import SubmitLogsScreen from "../sprintLog/submitLogsScreen";
 import LogsHistoryScreen from "../sprintLog/logsHistoryScreen";
-import { useAuth } from "../authentication/context/useAuth";
+import { useSelector } from 'react-redux';
+import { selectUser } from '../../../store/slices/authSlice';
 
 export default function LogsScreen() {
-    const { user } = useAuth();
+    const user = useSelector(selectUser);
     const isTeamMember = user?.role === CONSTANTS.ROLE_TEAM_MEMBER;
     const [activeButton, setActiveButton] = useState(isTeamMember ? CONSTANTS.BUTTON_STATE_HISTORY : CONSTANTS.BUTTON_STATE_SEND);
 

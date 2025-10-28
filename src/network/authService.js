@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 
 export const loginUser = async (email, password) => {
     const usersCollection = collection(db, "users");
-    const q = query(usersCollection, where("email", "==", email));
+    const q = query(usersCollection, where("email", "==", email.toLowerCase()));
     const querySnapshot = await getDocs(q);
 
     if (querySnapshot.empty) {

@@ -1,4 +1,4 @@
-import { doc, setDoc, collection, getDocs, updateDoc, deleteDoc, getDoc, query, where } from "firebase/firestore";
+import { doc, setDoc, collection, getDocs, updateDoc, deleteDoc, getDoc, query, where, documentId } from "firebase/firestore";
 import { db } from "../../firebaseConfig";
 import bcrypt from 'bcryptjs';
 
@@ -20,27 +20,34 @@ export const getUsers = async () => {
 };
 
 export const deleteProfilePicture = async (userId) => {
-    const profilePictureRef = doc(db, "profilePictures", userId);
-    await deleteDoc(profilePictureRef);
+    // Update user document to remove profilePicture field
+    const userDocRef = doc(db, "users", userId);
+    await updateDoc(userDocRef, {
+        profilePicture: null
+    });
 };
 
 export const uploadProfilePicture = async (userId, base64Image) => {
-    const profilePictureRef = doc(db, "profilePictures", userId);
-    await setDoc(profilePictureRef, { image: base64Image });
+    // Store profilePicture directly in user document
+    const userDocRef = doc(db, "users", userId);
+    await updateDoc(userDocRef, {
+        profilePicture: base64Image
+    });
 };
 
 export const getProfilePicture = async (userId) => {
-    const profilePictureRef = doc(db, "profilePictures", userId);
-    const profilePictureDoc = await getDoc(profilePictureRef);
-    if (profilePictureDoc.exists()) {
-        return profilePictureDoc.data().image;
+    // Get profilePicture from user document
+    const userDocRef = doc(db, "users", userId);
+    const userDoc = await getDoc(userDocRef);
+    if (userDoc.exists()) {
+        return userDoc.data().profilePicture || null;
     } else {
         return null;
     }
 };
 
 export const createUser = async (userData) => {
-    const { email, password, fullName, role, team } = userData;
+    const { email, password, fullName, role, team, userId } = userData;
 
     // Hash the password
     const salt = await bcrypt.genSalt(10);
@@ -49,9 +56,10 @@ export const createUser = async (userData) => {
     // Store user data in Firestore
     const dataToSave = {
         fullName,
-        email,
+        email: email.toLowerCase(),
         role,
         password: hashedPassword,
+        userId,
     };
 
     if (role !== 'admin') {
@@ -97,7 +105,7 @@ export const deleteUser = async (userId) => {
 
 export const isEmailInUse = async (email, userId = null) => {
     const usersCollection = collection(db, "users");
-    const q = query(usersCollection, where("email", "==", email));
+    const q = query(usersCollection, where("email", "==", email.toLowerCase()));
     const querySnapshot = await getDocs(q);
 
     if (querySnapshot.empty) {
@@ -118,7 +126,7 @@ export const isEmailInUse = async (email, userId = null) => {
 
 export const getUserByEmail = async (email) => {
     const usersCollection = collection(db, "users");
-    const q = query(usersCollection, where("email", "==", email));
+    const q = query(usersCollection, where("email", "==", email.toLowerCase()));
     const querySnapshot = await getDocs(q);
 
     if (querySnapshot.empty) {
@@ -156,4 +164,30 @@ export const getUsersInTeam = async (team) => {
     const usersSnapshot = await getDocs(q);
     const usersList = usersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     return usersList;
+};
+
+// Batching user operations
+
+export const getUsersBatch = async (userIds) => {
+    if (!userIds || userIds.length === 0) {
+        return [];
+    }
+    
+    const users = [];
+    const userIdsChunks = [];
+    
+    // Split into chunks of 10
+    for (let i = 0; i < userIds.length; i += 10) {
+        userIdsChunks.push(userIds.slice(i, i + 10));
+    }
+    
+    for (const chunk of userIdsChunks) {
+        const usersCollection = collection(db, "users");
+        const q = query(usersCollection, where(documentId(), "in", chunk));
+        const usersSnapshot = await getDocs(q);
+        const usersList = usersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        users.push(...usersList);
+    }
+    
+    return users;
 };

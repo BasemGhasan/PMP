@@ -1,15 +1,16 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import {
     View,
     ActivityIndicator,
-    FlatList
+    FlatList,
+    Text
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import CustomCard from '../../components/primitives/customCard';
-import SafeScreen from '../../components/primitives/safeScreen';
-import { getAllLogs } from '../../../network/logsService';
-import { getUsersInTeam } from '../../../network/usersService';
-import { useAuth } from '../authentication/context/useAuth';
+import { useDispatch, useSelector } from 'react-redux';
+import { selectUser } from '../../../store/slices/authSlice';
+import { selectLogsLoading, selectLogsLoadingMore, selectLogsHasMore, loadMoreLogs as loadMoreLogsAction } from '../../../store/slices/logsSlice';
+import useSprintAggregation from "../../../hooks/useSprintAggregation";
 import {
     colors,
     screenStyles,
@@ -18,63 +19,33 @@ import {
 } from '../../design';
 
 export default function LogsHistoryScreen() {
+    const dispatch = useDispatch();
     const navigation = useNavigation();
-    const { user } = useAuth();
-    const [sprints, setSprints] = useState([]);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        const fetchLogs = async () => {
-            try {
-                let logs = await getAllLogs();
-
-                if (user) {
-                    if (user.role === CONSTANTS.ROLE_MANAGER) {
-                        const teamMembers = await getUsersInTeam(user.team);
-                        const teamMemberIds = teamMembers.map(member => member.id);
-                        logs = logs.filter(log => teamMemberIds.includes(log.teamMember));
-                    } else if (user.role === CONSTANTS.ROLE_TEAM_MEMBER) {
-                        logs = logs.filter(log => log.teamMember === user.id);
-                    }
-                }
-
-                const sprintsMap = new Map();
-
-                logs.forEach(log => {
-                    const { sprint, createdAt } = log;
-                    const date = createdAt.toDate();
-
-                    if (sprintsMap.has(sprint)) {
-                        const existing = sprintsMap.get(sprint);
-                        if (date > existing.latestDate) {
-                            sprintsMap.set(sprint, { ...existing, latestDate: date });
-                        }
-                    } else {
-                        sprintsMap.set(sprint, {
-                            sprintNumber: sprint,
-                            latestDate: date,
-                            logCount: 1,
-                        });
-                    }
-                });
-
-                const sprintsData = Array.from(sprintsMap.values()).sort((a, b) => b.sprintNumber - a.sprintNumber);
-                setSprints(sprintsData);
-            } catch (error) {
-                console.error("Error fetching logs:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        if (user) {
-            fetchLogs();
-        }
-    }, [user]);
+    const user = useSelector(selectUser);
+    const loading = useSelector(selectLogsLoading);
+    const loadingMore = useSelector(selectLogsLoadingMore);
+    const hasMore = useSelector(selectLogsHasMore);
+    const sprints = useSprintAggregation();
+    
+    const loadMoreLogs = () => {
+        dispatch(loadMoreLogsAction(user));
+    };
 
     const formatDate = (date) => {
         const options = { year: 'numeric', month: 'short', day: 'numeric' };
         return date.toLocaleDateString(undefined, options);
+    };
+
+    const renderFooter = () => {
+        if (!loadingMore) return null;
+        return (
+            <View style={commonStyles.loadingContainer}>
+                <ActivityIndicator size="small" color={colors.primary} />
+                <Text style={commonStyles.emptyStateText}>
+                    Loading more logs...
+                </Text>
+            </View>
+        );
     };
 
     if (loading) {
@@ -86,7 +57,6 @@ export default function LogsHistoryScreen() {
     }
 
     return (
-
             <FlatList
                 data={sprints}
                 keyExtractor={(item) => item.sprintNumber.toString()}
@@ -100,6 +70,20 @@ export default function LogsHistoryScreen() {
                     />
                 )}
                 contentContainerStyle={screenStyles.LogsHistoryContainer}
+                // Infinite scroll optimizations
+                onEndReached={hasMore ? loadMoreLogs : null}
+                onEndReachedThreshold={0.1}
+                ListFooterComponent={renderFooter}
+                // Performance optimizations
+                initialNumToRender={20}
+                maxToRenderPerBatch={10}
+                windowSize={8}
+                removeClippedSubviews={true}
+                getItemLayout={(data, index) => ({
+                    length: 80, // Approximate height of CustomCard
+                    offset: 80 * index,
+                    index,
+                })}
             />
     );
 }
