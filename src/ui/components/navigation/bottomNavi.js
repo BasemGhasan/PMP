@@ -2,6 +2,8 @@ import * as React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import { useSelector } from 'react-redux';
+import { selectUser } from '../../../store/slices/authSlice';
 
 // Tokens
 import { CONSTANTS, colors, layout, spacing, shadows, opacity, componentStyles } from '../../design';
@@ -10,6 +12,7 @@ import { CONSTANTS, colors, layout, spacing, shadows, opacity, componentStyles }
 import UsersScreen from '../../features/dashboard/usersScreen';
 import ChartsContainer from '../charts/chartsContainer';
 import LogsScreen from '../../features/dashboard/logsScreen';
+import CsvUploadScreen from '../../features/csvUpload/csvUploadScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -32,6 +35,8 @@ function CustomTabBarButton({ children, onPress, accessibilityState }) {
 }
 
 function BottomNavi() {
+    const currentUser = useSelector(selectUser);
+    
     return (
         <Tab.Navigator
             screenOptions={({ route }) => ({
@@ -49,6 +54,8 @@ function BottomNavi() {
                         iconName = focused ? CONSTANTS.ICON_BAR_CHART : CONSTANTS.ICON_BAR_CHART_OUTLINE;
                     } else if (route.name === CONSTANTS.LOGS_TAB) {
                         iconName = focused ? CONSTANTS.ICON_LIST : CONSTANTS.ICON_LIST_OUTLINE;
+                    } else if (route.name === CONSTANTS.UPLOAD_TAB) {
+                        iconName = focused ? CONSTANTS.ICON_CLOUD_UPLOAD : CONSTANTS.ICON_CLOUD_UPLOAD_OUTLINE;
                     }
 
                     return (
@@ -64,6 +71,10 @@ function BottomNavi() {
             <Tab.Screen name={CONSTANTS.USERS_TAB} component={UsersScreen} />
             <Tab.Screen name={CONSTANTS.CHARTS_TAB} component={ChartsContainer} />
             <Tab.Screen name={CONSTANTS.LOGS_TAB} component={LogsScreen} />
+            {currentUser?.role === CONSTANTS.ROLE_ADMIN && (
+                <Tab.Screen name={CONSTANTS.UPLOAD_TAB} component={CsvUploadScreen} />
+            )}
+
         </Tab.Navigator>
     );
 }

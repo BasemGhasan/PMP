@@ -1,0 +1,13 @@
+Status,Resolution,Issue key,Assignee,Σ Original Estimate,Σ Time Spent,Custom field (Story Points)
+Done,Fixed,PROJ-101,user01,28800,25200,5
+Done,Fixed,PROJ-102,user01,14400,18000,3
+Closed,Completed,PROJ-103,user02,36000,32400,8
+Done,Fixed,PROJ-104,user02,21600,19800,5
+Closed,Completed,PROJ-105,user03,43200,46800,13
+Done,Fixed,PROJ-106,user01,,21600,3
+In Progress,Fixed,PROJ-107,user02,28800,14400,5
+Done,Fixed,PROJ-108,user03,18000,16200,3
+Closed,Completed,PROJ-109,user01,25200,28800,8
+Done,,PROJ-110,user02,14400,12600,2
+Done,Fixed,PROJ-111,user04,32400,30000,8
+Closed,Completed,PROJ-112,user04,18000,21600,5

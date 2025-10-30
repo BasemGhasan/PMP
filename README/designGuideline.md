@@ -73,3 +73,5 @@ The project uses icons from a library called **Ionicons**. The following icons a
 - `chevron-down-outline`
 - `chevron-up-outline`
 - `close`
+- `cloud-upload`
+- `cloud-upload-outline`

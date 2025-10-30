@@ -102,6 +102,7 @@ export const CONSTANTS = {
     USERS_TAB: "Users",
     CHARTS_TAB: "Charts",
     LOGS_TAB: "Logs",
+    UPLOAD_TAB: "Upload",
 
     // Overlay Component
     OVERLAY_SUCCESS_TITLE: "Success",
@@ -210,10 +211,10 @@ export const CONSTANTS = {
     SECTION4: "4.0 Team Performance Metrics",
     METRICS_INPUT_TITLE41: "Story Completion",
     METRICS_INPUT_TITLE42: "Story Point Completion ",
-    METRICS_INPUT_TITLE43: "Dev Practice Completion",
+    METRICS_INPUT_TITLE43: "Estimated VS Actual time",
     METRICS_INPUT_PLACEHOLDER41: "Enter the story completion",
     METRICS_INPUT_PLACEHOLDER42: "Enter the story point completion",
-    METRICS_INPUT_PLACEHOLDER43: "Enter the dev practice completion",
+    METRICS_INPUT_PLACEHOLDER43: "Enter the estimated vs actual time",
 
     // Submit Button
     SUBMIT_LOG_LABEL: "Submit Sprint Log",
@@ -272,6 +273,8 @@ export const CONSTANTS = {
 
     // Icons
     ICON_REFRESH: "refresh",
+    ICON_CLOUD_UPLOAD: "cloud-upload",
+    ICON_CLOUD_UPLOAD_OUTLINE: "cloud-upload-outline",
     ICON_EYE: 'eye',
     ICON_EYE_OFF: 'eye-off',
     ICON_CHEVRON_BACK: 'chevron-back-outline',
@@ -301,6 +304,7 @@ export const CONSTANTS = {
     SCREEN_CREATE_USER: 'CreateUser',
     SCREEN_EDIT_USER: 'EditUser',
     SCREEN_EDIT_LOG: 'EditLog',
+    SCREEN_CSV_UPLOAD: 'CsvUpload',
 
     // Log Form Validation
     DUPLICATE_LOG_ERROR_MESSAGE: 'A log for this team member has already been submitted for the current sprint.',
@@ -371,4 +375,40 @@ export const CONSTANTS = {
     // User Display
     UNKNOWN_USER: 'Unknown User',
     NO_EMAIL: 'No email',
+
+    // CSV Upload Feature
+    CSV_UPLOAD_TITLE: "Upload Jira Report",
+    CSV_UPLOAD_DESCRIPTION: "Upload a Jira CSV/XLSX file to calculate team performance metrics automatically.",
+    CSV_UPLOAD_BUTTON: "Select File",
+    CSV_UPLOAD_PROCESSING: "Processing file...",
+    CSV_UPLOAD_SUCCESS_TITLE: "Success",
+    CSV_UPLOAD_SUCCESS_MESSAGE: "Sprint report uploaded successfully!",
+    CSV_UPLOAD_ERROR_TITLE: "Upload Error",
+    CSV_UPLOAD_ERROR_INVALID_FILE: "Please select a valid CSV or XLSX file.",
+    CSV_UPLOAD_ERROR_PARSE_FAILED: "Failed to parse the file. Please check the format.",
+    CSV_UPLOAD_ERROR_NO_DATA: "No data found in the file.",
+    CSV_UPLOAD_ERROR_MISSING_COLUMNS: "Required columns are missing: ",
+    CSV_UPLOAD_ERROR_FIRESTORE_WRITE: "Failed to save data to database.",
+    CSV_UPLOAD_PLACEHOLDER_SPRINT_ID: "PLACEHOLDER_SPRINT_ID",
+    
+    // CSV Column Names (exact names from Jira export)
+    CSV_COL_STATUS: "Status",
+    CSV_COL_RESOLUTION: "Resolution",
+    CSV_COL_ISSUE_KEY: "Issue key",
+    CSV_COL_ASSIGNEE: "Assignee",
+    CSV_COL_ORIGINAL_ESTIMATE: "Σ Original Estimate",
+    CSV_COL_TIME_SPENT: "Σ Time Spent",
+    CSV_COL_STORY_POINTS: "Custom field (Story Points)",
+    
+    // CSV Upload Status Values
+    CSV_STATUS_DONE: "Done",
+    CSV_STATUS_CLOSED: "Closed",
+    
+    // Firestore Collection Names
+    COLLECTION_SPRINT_REPORTS: "sprintReports",
+    
+    // CSV Upload Warnings
+    CSV_WARNING_MISSING_TICKETS: "Some completed tasks are missing time tracking data:",
+    CSV_WARNING_INVALID_ROWS: "Some rows had invalid data and were skipped:",
+    CSV_WARNING_NO_MATCHING_USERS: "No users in the CSV matched users in the system.",
 }
