@@ -1,19 +1,9 @@
 import React, { useState, useCallback } from "react";
-import {
-    View,
-    ScrollView,
-    KeyboardAvoidingView,
-    Platform,
-    StatusBar,
-    ActivityIndicator,
-    RefreshControl
-} from 'react-native';
-import { SafeAreaView } from "react-native-safe-area-context";
+import { View } from 'react-native';
+import DashboardLayout from '../../components/layouts/dashboardLayout';
 import CustomInput from '../../components/forms/customInput';
-import CustomAppbar from '../../components/navigation/customAppbar';
 import CustomButton from '../../components/forms/customButton';
 import CustomCard from '../../components/primitives/customCard';
-import Header from '../../components/navigation/header';
 import {
     colors,
     screenStyles,
@@ -52,75 +42,47 @@ export default function UsersScreen({navigation}) {
         user?.fullName?.toLowerCase().startsWith(searchQuery.toLowerCase())
     );
 
-    return (
-        <View style={commonPatterns.screenContainer}>
-            <StatusBar
-                barStyle="light-content"
-            />
-            <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']}/>
-            <CustomAppbar
-                notificationIcon={CONSTANTS.ICON_NOTIFICATIONS_OUTLINE}
-                profileIcon={CONSTANTS.ICON_PERSON_CIRCLE}
-                profileImageUrl={currentUser?.profilePicture ? `data:image/jpeg;base64,${currentUser?.profilePicture}` : null}
-            />
-            <KeyboardAvoidingView
-                style={screenStyles.keyboardAvoidingView}
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            >
-                <Header
-                    title={CONSTANTS.USERS_TITLE}
-                    style={screenStyles.UsersTitleContainer}
+    // Top content (search bar and add user button)
+    const topContent = (
+        <>
+            <View style={commonStyles.card}>
+                <CustomInput
+                    placeholder={CONSTANTS.SEARCH_PLACEHOLDER}
+                    style={[commonPatterns.horizontalPadding, screenStyles.SearchBar]}
+                    value={searchQuery}
+                    onChangeText={setSearchQuery}
                 />
-                <View style={commonPatterns.horizontalPadding}>
-                    <View style={commonStyles.card}>
-                        <CustomInput
-                            placeholder={CONSTANTS.SEARCH_PLACEHOLDER}
-                            style={[commonPatterns.horizontalPadding, screenStyles.SearchBar]}
-                            value={searchQuery}
-                            onChangeText={setSearchQuery}
-                        />
-                    </View>
-                    {currentUser?.role === CONSTANTS.ROLE_ADMIN && (
-                        <CustomButton
-                            title={CONSTANTS.ADD_NEW_USER_LABEL}
-                            icon={<Ionicons name={CONSTANTS.ICON_ADD} size={layout.icon.sm} color={colors.white} />}
-                            textStyle={commonStyles.labelStyle}
-                            style={screenStyles.CreateUserBtns}
-                            backgroundColor={colors.primary}
-                            onPress={()=> navigation.navigate(CONSTANTS.SCREEN_CREATE_USER)}
-                        />
-                    )}
-                </View>
-                {loading ? (
-                    <View style={commonStyles.loadingContainer}>
-                        <ActivityIndicator size="large" color={colors.primary} />
-                    </View>
-                ) : (
-                    <ScrollView
-                        contentContainerStyle={screenStyles.editProfileScrollContainer}
-                        showsVerticalScrollIndicator={true}
-                        keyboardShouldPersistTaps="handled"
-                        refreshControl={
-                            <RefreshControl refreshing={loading} onRefresh={refreshUsers} />
-                        }
-                    >
-                        <View
-                            style={commonPatterns.horizontalPadding}
-                        >
-                            {searchedUsers.map((user) => (
-                                <CustomCard
-                                    key={user.id}
-                                    title={user?.fullName || CONSTANTS.UNKNOWN_USER}
-                                    subtitle={user?.email || CONSTANTS.NO_EMAIL}
-                                    icon={CONSTANTS.ICON_CHEVRON_FORWARD}
-                                    onPress={currentUser?.role === CONSTANTS.ROLE_ADMIN ? () => navigation.navigate(CONSTANTS.SCREEN_EDIT_USER, { user }) : undefined}
-                                    user={user}
-                                />
-                            ))}
-                        </View>
-                    </ScrollView>
-                )}
-            </KeyboardAvoidingView>
-        </View>
+            </View>
+            {currentUser?.role === CONSTANTS.ROLE_ADMIN && (
+                <CustomButton
+                    title={CONSTANTS.ADD_NEW_USER_LABEL}
+                    icon={<Ionicons name={CONSTANTS.ICON_ADD} size={layout.icon.sm} color={colors.white} />}
+                    textStyle={commonStyles.labelStyle}
+                    style={screenStyles.CreateUserBtns}
+                    backgroundColor={colors.primary}
+                    onPress={()=> navigation.navigate(CONSTANTS.SCREEN_CREATE_USER)}
+                />
+            )}
+        </>
+    );
+
+    return (
+        <DashboardLayout
+            title={CONSTANTS.USERS_TITLE}
+            loading={loading}
+            onRefresh={refreshUsers}
+            topContent={topContent}
+        >
+            {searchedUsers.map((user) => (
+                <CustomCard
+                    key={user.id}
+                    title={user?.fullName || CONSTANTS.UNKNOWN_USER}
+                    subtitle={user?.email || CONSTANTS.NO_EMAIL}
+                    icon={CONSTANTS.ICON_CHEVRON_FORWARD}
+                    onPress={currentUser?.role === CONSTANTS.ROLE_ADMIN ? () => navigation.navigate(CONSTANTS.SCREEN_EDIT_USER, { user }) : undefined}
+                    user={user}
+                />
+            ))}
+        </DashboardLayout>
     );
 }
