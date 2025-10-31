@@ -12,6 +12,7 @@ import { CONSTANTS, colors, layout, spacing, shadows, opacity, componentStyles }
 import UsersScreen from '../../features/dashboard/usersScreen';
 import ChartsContainer from '../charts/chartsContainer';
 import LogsScreen from '../../features/dashboard/logsScreen';
+import UploadScreen from '../../features/dashboard/uploadScreen';
 import CsvUploadScreen from '../../features/csvUpload/csvUploadScreen';
 
 const Tab = createBottomTabNavigator();
@@ -36,7 +37,7 @@ function CustomTabBarButton({ children, onPress, accessibilityState }) {
 
 function BottomNavi() {
     const currentUser = useSelector(selectUser);
-    
+
     return (
         <Tab.Navigator
             screenOptions={({ route }) => ({
@@ -72,7 +73,7 @@ function BottomNavi() {
             <Tab.Screen name={CONSTANTS.CHARTS_TAB} component={ChartsContainer} />
             <Tab.Screen name={CONSTANTS.LOGS_TAB} component={LogsScreen} />
             {currentUser?.role === CONSTANTS.ROLE_ADMIN && (
-                <Tab.Screen name={CONSTANTS.UPLOAD_TAB} component={CsvUploadScreen} />
+                <Tab.Screen name={CONSTANTS.UPLOAD_TAB} component={UploadScreen} />
             )}
 
         </Tab.Navigator>

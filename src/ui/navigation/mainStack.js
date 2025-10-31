@@ -6,6 +6,7 @@ import EditProfileScreen from '../features/userManagement/editProfileScreen';
 import CreateUserScreen from '../features/userManagement/createUserScreen';
 import EditUserScreen from '../features/userManagement/editUserScreen';
 import EditLogsScreen from '../features/sprintLog/editLogsScreen';
+import CsvUploadScreen from '../features/csvUpload/csvUploadScreen';
 
 const Stack = createStackNavigator();
 
@@ -15,6 +16,7 @@ const mainScreens = [
     { name: CONSTANTS.SCREEN_CREATE_USER, component: CreateUserScreen },
     { name: CONSTANTS.SCREEN_EDIT_USER, component: EditUserScreen },
     { name: CONSTANTS.SCREEN_EDIT_LOG, component: EditLogsScreen },
+    { name: CONSTANTS.SCREEN_CSV_UPLOAD, component: CsvUploadScreen },
 ];
 
 /**

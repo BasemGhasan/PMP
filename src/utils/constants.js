@@ -139,6 +139,9 @@ export const CONSTANTS = {
     SEARCH_PLACEHOLDER: "Search Users...",
     ADD_NEW_USER_LABEL: "Add New User",
 
+    // Upload Screen
+    JIRA_METRICS_TITLE: "Jira Metrics",
+
     // Logs Screen
     SEND_LOG: "Send Log",
     HISTORY: "History",
@@ -285,6 +288,7 @@ export const CONSTANTS = {
     ICON_PERSON_CIRCLE: 'person-circle',
     ICON_ADD: 'add',
     ICON_CHEVRON_FORWARD: 'chevron-forward',
+    ICON_PUSH_OUTLINE: 'push-outline',
     ICON_PEOPLE: 'people',
     ICON_PEOPLE_OUTLINE: 'people-outline',
     ICON_BAR_CHART: 'bar-chart',

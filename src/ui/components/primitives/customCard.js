@@ -18,7 +18,7 @@ const CustomCard = ({
   titleStyle,
   subtitleStyle,
   icon,
-  iconSize = layout.icon.sm,
+  iconSize ,
   iconColor,
   iconStyle,
   user,
@@ -58,7 +58,7 @@ const CustomCard = ({
         <Animated.View style={iconStyle}>
           <Ionicons
             name={icon}
-            size={layout.icon.sm}
+            size={iconSize || layout.icon.md}
             color={iconColor || titleStyle?.color || componentStyles.cardTitle.color}
             style={componentStyles.cardIcon}
           />

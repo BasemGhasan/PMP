@@ -109,7 +109,7 @@ export default function UsersScreen({navigation}) {
                         >
                             {searchedUsers.map((user) => (
                                 <CustomCard
-                                    key={user?.id || Math.random()}
+                                    key={user.id}
                                     title={user?.fullName || CONSTANTS.UNKNOWN_USER}
                                     subtitle={user?.email || CONSTANTS.NO_EMAIL}
                                     icon={CONSTANTS.ICON_CHEVRON_FORWARD}
