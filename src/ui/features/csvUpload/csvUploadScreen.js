@@ -10,7 +10,7 @@ import { Svg, Path, Circle } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 
 // Components
-import DashboardLayout from '../../components/layouts/DashboardLayout';
+import DashboardLayout from '../../components/layouts/dashboardLayout';
 import CustomButton from '../../components/forms/customButton';
 import CustomOverlay from '../../components/primitives/customOverlay';
 
