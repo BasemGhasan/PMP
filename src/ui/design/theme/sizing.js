@@ -90,7 +90,7 @@ export const typography = {
         lg: 18,           // fontSize: 18 (labels, emphasis)
         xl: 26,           // fontSize: 26 (section headers)
         xxl: 32,          // fontSize: 32 (page titles)
-        xxxl: 40,         // fontSize: 40 (hero/display text)
+        xxxl: 40,         // fontSize: 40 (hero/display text) 
     },
 
     // Alias for fontSize for backward compatibility

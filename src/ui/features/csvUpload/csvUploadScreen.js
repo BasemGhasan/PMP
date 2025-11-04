@@ -1,13 +1,16 @@
-import React from "react";
+import React, { useState } from "react";
 import {
     View,
     Text,
-    ScrollView,
-    StatusBar,
+    Image,
     ActivityIndicator,
+    TouchableOpacity,
 } from 'react-native';
+import { Svg, Path, Circle } from 'react-native-svg';
+import { Ionicons } from '@expo/vector-icons';
 
 // Components
+import DashboardLayout from '../../components/layouts/DashboardLayout';
 import CustomButton from '../../components/forms/customButton';
 import CustomOverlay from '../../components/primitives/customOverlay';
 
@@ -15,21 +18,17 @@ import CustomOverlay from '../../components/primitives/customOverlay';
 import {
     colors,
     screenStyles,
-    commonPatterns,
     CONSTANTS,
-    commonStyles,
 } from '../../design';
 
 // Hook
 import useCsvUpload from '../../../hooks/useCsvUpload';
 
 /**
- * CSV Upload Screen
- * Allows Scrum Masters to upload Jira CSV/XLSX files
- * Automatically calculates team performance metrics
+ * Cloud Upload Icon Component
  */
-export default function CsvUploadScreen() {
-    // Use the CSV upload hook
+
+export default function CsvUploadScreen({ navigation }) {
     const {
         isProcessing,
         error,
@@ -39,26 +38,36 @@ export default function CsvUploadScreen() {
         reset,
     } = useCsvUpload();
 
-    /**
-     * Handle closing the success/error overlay
-     */
+    // Track if a CSV has been uploaded (for UI updates)
+    const [csvUploaded, setCsvUploaded] = useState(false);
+    const [uploadedFileName, setUploadedFileName] = useState("");
+
+    // Handle file upload
+    const handleUploadPress = async () => {
+        const file = await handleFileUpload(); // assuming your hook returns file details or triggers upload
+        if (file) {
+            setCsvUploaded(true);
+            setUploadedFileName(file.name || "example.csv");
+        }
+    };
+
+    // Handle delete CSV
+    const handleDeleteCsv = () => {
+        setCsvUploaded(false);
+        setUploadedFileName("");
+        reset();
+    };
+
     const handleCloseOverlay = () => {
         reset();
     };
 
-    /**
-     * Render warning messages if any
-     */
     const renderWarnings = () => {
         const { missingTickets, unmatchedUsers } = warnings;
-        
-        if (missingTickets.length === 0 && unmatchedUsers.length === 0) {
-            return null;
-        }
+        if (missingTickets.length === 0 && unmatchedUsers.length === 0) return null;
 
         return (
             <View style={styles.warningContainer}>
-                {/* Missing tickets warning */}
                 {missingTickets.length > 0 && (
                     <View style={styles.warningSection}>
                         <Text style={styles.warningTitle}>
@@ -71,7 +80,6 @@ export default function CsvUploadScreen() {
                     </View>
                 )}
 
-                {/* Unmatched users warning */}
                 {unmatchedUsers.length > 0 && (
                     <View style={styles.warningSection}>
                         <Text style={styles.warningTitle}>
@@ -87,109 +95,109 @@ export default function CsvUploadScreen() {
         );
     };
 
-    // Render
+    const renderDescription = () => (
+        <View style={styles.descriptionContainer}>
+            <Text style={styles.descriptionTitle}>Upload Your Jira Sprint Data</Text>
+            <Text style={styles.descriptionText}>
+                Export your Jira sprint data as CSV or XLSX and upload it here.
+                The app will automatically calculate metrics for each team member.
+            </Text>
+
+            <View style={styles.requiredFieldsContainer}>
+                <Text style={styles.requiredFieldsTitle}>Required CSV Columns:</Text>
+                <Text style={styles.requiredField}>• Status</Text>
+                <Text style={styles.requiredField}>• Resolution</Text>
+                <Text style={styles.requiredField}>• Issue key</Text>
+                <Text style={styles.requiredField}>• Assignee</Text>
+                <Text style={styles.requiredField}>• Σ Original Estimate</Text>
+                <Text style={styles.requiredField}>• Σ Time Spent</Text>
+                <Text style={styles.requiredField}>• Custom field (Story Points)</Text>
+            </View>
+        </View>
+    );
+
     return (
-        <View style={commonPatterns.screenContainer}>
-            <StatusBar barStyle="light-content" />
+        <DashboardLayout
+            loading={isProcessing}
+            topContent={
+                <TouchableOpacity
+                    style={styles.backButton}
+                    onPress={() => navigation.goBack()}
+                >
+                    <Ionicons name="arrow-back" size={24} color={colors.textPrimary || '#1F2937'} />
+                </TouchableOpacity>
+            }
+        >
+            <View style={styles.contentContainer}>
+                <Text style={styles.titleText}>Metrics Upload</Text>
 
-            <ScrollView 
-                contentContainerStyle={styles.scrollContainer}
-                showsVerticalScrollIndicator={false}
-            >
-                {/* Header Section */}
-                <View style={styles.headerContainer}>
-                    <Text style={styles.headerTitle}>
-                        {CONSTANTS.CSV_UPLOAD_TITLE}
-                    </Text>
-                    <Text style={styles.headerDescription}>
-                        {CONSTANTS.CSV_UPLOAD_DESCRIPTION}
-                    </Text>
-                </View>
-
-                {/* Instructions Section */}
-                <View style={styles.instructionsContainer}>
-                    <Text style={styles.instructionsTitle}>
-                        How it works:
-                    </Text>
-                    <Text style={styles.instructionText}>
-                        1. Export your Jira sprint data as CSV or XLSX
-                    </Text>
-                    <Text style={styles.instructionText}>
-                        2. Tap the "Select File" button below
-                    </Text>
-                    <Text style={styles.instructionText}>
-                        3. The app will automatically calculate metrics for each team member
-                    </Text>
-                    <Text style={styles.instructionText}>
-                        4. Results are saved to the database for use in dashboards
-                    </Text>
-                </View>
-
-                {/* Required Columns Info */}
-                <View style={styles.requiredColumnsContainer}>
-                    <Text style={styles.requiredColumnsTitle}>
-                        Required CSV Columns:
-                    </Text>
-                    <Text style={styles.requiredColumnText}>
-                        • Status
-                    </Text>
-                    <Text style={styles.requiredColumnText}>
-                        • Resolution
-                    </Text>
-                    <Text style={styles.requiredColumnText}>
-                        • Issue key
-                    </Text>
-                    <Text style={styles.requiredColumnText}>
-                        • Assignee
-                    </Text>
-                    <Text style={styles.requiredColumnText}>
-                        • Σ Original Estimate
-                    </Text>
-                    <Text style={styles.requiredColumnText}>
-                        • Σ Time Spent
-                    </Text>
-                    <Text style={styles.requiredColumnText}>
-                        • Custom field (Story Points)
-                    </Text>
+                <View style={styles.iconContainer}>
+                    <Image
+                        source={require("../../../assets/cloud-upload.png")}
+                        style={styles.uploadImage}
+                        resizeMode="contain"
+                    />
                 </View>
 
                 {/* Upload Button */}
                 <View style={styles.uploadButtonContainer}>
                     <CustomButton
-                        title={CONSTANTS.CSV_UPLOAD_BUTTON}
-                        textStyle={commonStyles.labelStyle}
+                        title={csvUploaded ? "Replace  🔁" : "Select  📥"}
+                        textStyle={styles.buttonText}
                         style={styles.uploadButton}
-                        backgroundColor={colors.secondary}
-                        onPress={handleFileUpload}
+                        backgroundColor={colors.primary || '#2E4A7C'}
+                        onPress={handleUploadPress}
                         disabled={isProcessing}
                     />
                 </View>
+
+                {/* File Type Support Text */}
+                <Text style={styles.supportText}>
+                    File type only support CSV only
+                </Text>
+
+                {/* ✅ Example: show file name when uploaded */}
+                {csvUploaded && (
+                    <Text style={[styles.supportText, { fontWeight: '600', color: colors.textPrimary }]}>
+                        {uploadedFileName} is uploaded
+                    </Text>
+                )}
+
+                {/* ✅ Delete link */}
+                {csvUploaded && (
+                    <TouchableOpacity onPress={handleDeleteCsv}>
+                        <Text style={{ color: colors.danger || 'red', textAlign: 'center', marginTop: 5 }}>
+                            Delete
+                        </Text>
+                    </TouchableOpacity>
+                )}
 
                 {/* Processing Indicator */}
                 {isProcessing && (
                     <View style={styles.processingContainer}>
                         <ActivityIndicator size="large" color={colors.secondary} />
                         <Text style={styles.processingText}>
-                            {CONSTANTS.CSV_UPLOAD_PROCESSING}
+                            {CONSTANTS.CSV_UPLOAD_PROCESSING || 'Processing your file...'}
                         </Text>
                     </View>
                 )}
 
-                {/* Warnings Section (shown after successful upload) */}
+                {!isProcessing && !success && renderDescription()}
                 {success && renderWarnings()}
-            </ScrollView>
+            </View>
 
             {/* Success Overlay */}
             <CustomOverlay
                 visible={success}
                 onClose={handleCloseOverlay}
-                headerTitle={CONSTANTS.CSV_UPLOAD_SUCCESS_TITLE}
+                headerTitle={CONSTANTS.CSV_UPLOAD_SUCCESS_TITLE || 'Upload Successful'}
                 headerTitleStyle={screenStyles.successHeaderText}
-                button1Title={CONSTANTS.OVERLAY_OK_BUTTON}
+                button1Title={CONSTANTS.OVERLAY_OK_BUTTON || 'OK'}
                 button1OnPress={handleCloseOverlay}
             >
                 <Text style={styles.overlayBodyText}>
-                    {CONSTANTS.CSV_UPLOAD_SUCCESS_MESSAGE}
+                    {CONSTANTS.CSV_UPLOAD_SUCCESS_MESSAGE ||
+                        'Your CSV file has been processed successfully. Metrics have been calculated and saved.'}
                 </Text>
             </CustomOverlay>
 
@@ -197,124 +205,153 @@ export default function CsvUploadScreen() {
             <CustomOverlay
                 visible={!!error}
                 onClose={handleCloseOverlay}
-                headerTitle={CONSTANTS.CSV_UPLOAD_ERROR_TITLE}
+                headerTitle={CONSTANTS.CSV_UPLOAD_ERROR_TITLE || 'Upload Failed'}
                 headerTitleStyle={screenStyles.darkHeaderText}
-                button1Title={CONSTANTS.OVERLAY_OK_BUTTON}
+                button1Title={CONSTANTS.OVERLAY_OK_BUTTON || 'OK'}
                 button1OnPress={handleCloseOverlay}
             >
-                <Text style={styles.overlayBodyText}>
-                    {error}
-                </Text>
+                <Text style={styles.overlayBodyText}>{error}</Text>
             </CustomOverlay>
-        </View>
+        </DashboardLayout>
     );
 }
 
+
 // Component-specific styles
 const styles = {
-    scrollContainer: {
-        flexGrow: 1,
+    backButton: {
+        position: 'absolute',
+        left: 0,
+        top: 10,
+        padding: 10,
+        zIndex: 10,
+    },
+
+    titleText: {
+        fontSize: 26,
+        fontWeight: '700',
+        color: colors.textPrimary || '#1F2937',
+        textAlign: 'center',
+        marginBottom: 10,
+    },
+
+    contentContainer: {
+        flex: 1,
+        alignItems: 'center',
         paddingHorizontal: 20,
         paddingVertical: 20,
     },
 
-    headerContainer: {
-        marginTop: 20,
-        marginBottom: 30,
+    iconContainer: {
         alignItems: 'center',
-    },
-
-    headerTitle: {
-        fontSize: 28,
-        fontWeight: '700',
-        color: colors.textPrimary,
-        textAlign: 'center',
-        marginBottom: 10,
-    },
-
-    headerDescription: {
-        fontSize: 16,
-        color: colors.gray[600],
-        textAlign: 'center',
-        lineHeight: 22,
-        paddingHorizontal: 10,
-    },
-
-    instructionsContainer: {
-        backgroundColor: colors.surface,
-        borderRadius: 12,
-        padding: 20,
-        marginBottom: 20,
-    },
-
-    instructionsTitle: {
-        fontSize: 18,
-        fontWeight: '600',
-        color: colors.textPrimary,
-        marginBottom: 15,
-    },
-
-    instructionText: {
-        fontSize: 15,
-        color: colors.gray[700],
-        marginBottom: 10,
-        lineHeight: 20,
-    },
-
-    requiredColumnsContainer: {
-        backgroundColor: colors.info + '15', // 15% opacity
-        borderRadius: 12,
-        padding: 20,
-        marginBottom: 30,
-        borderWidth: 1,
-        borderColor: colors.info + '30', // 30% opacity
-    },
-
-    requiredColumnsTitle: {
-        fontSize: 16,
-        fontWeight: '600',
-        color: colors.info,
-        marginBottom: 12,
-    },
-
-    requiredColumnText: {
-        fontSize: 14,
-        color: colors.gray[700],
-        marginBottom: 6,
+        justifyContent: 'center',
+        marginTop: 40,
+        marginRight: 15,
+        marginBottom: 40,
     },
 
     uploadButtonContainer: {
-        alignItems: 'center',
-        marginBottom: 30,
+        width: '70%',
+        maxWidth: 280,
+        marginBottom: 20,
+        alignSelf: 'center',
+        marginLeft: 35,
     },
 
     uploadButton: {
-        borderRadius: 12,
-        width: '100%',
-        paddingVertical: 15,
+        borderRadius: 16,
+        paddingVertical: 16,
+        paddingHorizontal: 24,
         alignItems: 'center',
+        justifyContent: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 3,
+    },
+
+    buttonText: {
+        fontSize: 20,
+        fontWeight: '700',
+        color: '#FFFFFF',
+        letterSpacing: 0.5,
+    },
+
+    supportText: {
+        fontSize: 15,
+        color: colors.gray?.[500] || '#9CA3AF',
+        textAlign: 'center',
+        marginBottom: 30,
+        fontWeight: '400',
     },
 
     processingContainer: {
         alignItems: 'center',
-        marginTop: 20,
+        marginTop: 30,
         marginBottom: 20,
     },
 
     processingText: {
         fontSize: 16,
-        color: colors.secondary,
+        color: colors.secondary || '#4A6FA5',
         marginTop: 15,
         fontWeight: '500',
     },
 
+    descriptionContainer: {
+        width: '100%',
+        marginTop: 20,
+        paddingHorizontal: 10,
+    },
+
+    descriptionTitle: {
+        fontSize: 20,
+        fontWeight: '600',
+        color: colors.textPrimary || '#1F2937',
+        marginBottom: 12,
+        textAlign: 'left',
+    },
+
+    descriptionText: {
+        fontSize: 15,
+        color: colors.gray?.[700] || '#4B5563',
+        lineHeight: 22,
+        marginBottom: 20,
+        textAlign: 'left',
+    },
+
+    requiredFieldsContainer: {
+        backgroundColor: colors.info ? colors.info + '10' : '#E0E7FF',
+        borderRadius: 12,
+        padding: 16,
+        borderWidth: 1,
+        borderColor: colors.info ? colors.info + '30' : '#C7D2FE',
+    },
+
+    requiredFieldsTitle: {
+        fontSize: 16,
+        fontWeight: '600',
+        color: colors.info || '#4F46E5',
+        marginBottom: 10,
+    },
+
+    requiredField: {
+        fontSize: 14,
+        color: colors.gray?.[700] || '#4B5563',
+        marginBottom: 4,
+        paddingLeft: 5,
+    },
+
     warningContainer: {
-        backgroundColor: colors.warning + '15', // 15% opacity
+        backgroundColor: colors.warning ? colors.warning + '15' : '#FEF3C7',
         borderRadius: 12,
         padding: 20,
+        marginTop: 20,
         marginBottom: 20,
         borderWidth: 1,
-        borderColor: colors.warning + '30', // 30% opacity
+        borderColor: colors.warning ? colors.warning + '30' : '#FCD34D',
+        width: '100%',
     },
 
     warningSection: {
@@ -324,19 +361,19 @@ const styles = {
     warningTitle: {
         fontSize: 15,
         fontWeight: '600',
-        color: colors.warning,
+        color: colors.warning || '#F59E0B',
         marginBottom: 8,
     },
 
     warningText: {
         fontSize: 14,
-        color: colors.gray[700],
+        color: colors.gray?.[700] || '#4B5563',
         lineHeight: 20,
     },
 
     overlayBodyText: {
         fontSize: 16,
-        color: colors.gray[700],
+        color: colors.gray?.[700] || '#4B5563',
         textAlign: 'center',
         lineHeight: 22,
     },
