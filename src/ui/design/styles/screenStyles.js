@@ -430,4 +430,129 @@ export const screenStyles = StyleSheet.create({
         margin: spacing.xxl,
         paddingBottom: spacing.none,
     },
+
+    // CSV UPLOAD SCREEN SPECIFIC
+    csvUploadScrollContent: {
+        paddingBottom: 40,
+    },
+    csvUploadContentContainer: {
+        flex: 1,
+        alignItems: 'center',
+        paddingHorizontal: 20,
+        paddingVertical: 30,
+    },
+    csvUploadIconContainer: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 30,
+        marginRight: 10,
+    },
+    csvUploadUploadImage: {
+        width: 250,
+        height: 250,
+    },
+    csvUploadUploadButtonContainer: {
+        width: '70%',
+        maxWidth: 280,
+        marginBottom: 15,
+        marginLeft: 40,
+    },
+    csvUploadUploadButton: {
+        borderRadius: 16,
+        paddingVertical: 14,
+        paddingHorizontal: 24,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    csvUploadButtonText: {
+        fontSize: 18,
+        fontWeight: '700',
+        color: '#FFFFFF',
+    },
+    csvUploadSupportText: {
+        fontSize: 15,
+        color: colors.gray?.[500] || '#9CA3AF',
+        textAlign: 'center',
+        marginBottom: 10,
+    },
+    csvUploadDeleteLink: {
+        color: colors.danger || 'red',
+        textAlign: 'center',
+        marginTop: 5,
+    },
+    csvUploadProcessingContainer: {
+        alignItems: 'center',
+        marginTop: 25,
+    },
+    csvUploadProcessingText: {
+        fontSize: 16,
+        color: colors.secondary || '#4A6FA5',
+        marginTop: 10,
+        fontWeight: '500',
+    },
+    csvUploadDescriptionContainer: {
+        width: '100%',
+        marginTop: 30,
+        paddingHorizontal: 10,
+    },
+    csvUploadDescriptionTitle: {
+        fontSize: 20,
+        fontWeight: '600',
+        color: colors.textPrimary || '#1F2937',
+        marginBottom: 10,
+        textAlign: 'center',
+    },
+    csvUploadDescriptionText: {
+        fontSize: 15,
+        color: colors.gray?.[700] || '#4B5563',
+        textAlign: 'center',
+        marginBottom: 20,
+    },
+    csvUploadRequiredFieldsContainer: {
+        backgroundColor: colors.info ? colors.info + '10' : '#E0E7FF',
+        borderRadius: 12,
+        padding: 16,
+        borderWidth: 1,
+        borderColor: colors.info ? colors.info + '30' : '#C7D2FE',
+    },
+    csvUploadRequiredFieldsTitle: {
+        fontSize: 16,
+        fontWeight: '600',
+        color: colors.info || '#4F46E5',
+        marginBottom: 10,
+    },
+    csvUploadRequiredField: {
+        fontSize: 14,
+        color: colors.gray?.[700] || '#4B5563',
+        marginBottom: 4,
+    },
+    csvUploadWarningContainer: {
+        backgroundColor: colors.warning ? colors.warning + '15' : '#FEF3C7',
+        borderRadius: 12,
+        padding: 20,
+        marginTop: 20,
+        borderWidth: 1,
+        borderColor: colors.warning ? colors.warning + '30' : '#FCD34D',
+        width: '100%',
+    },
+    csvUploadWarningSection: {
+        marginBottom: 15,
+    },
+    csvUploadWarningTitle: {
+        fontSize: 15,
+        fontWeight: '600',
+        color: colors.warning || '#F59E0B',
+        marginBottom: 8,
+    },
+    csvUploadWarningText: {
+        fontSize: 14,
+        color: colors.gray?.[700] || '#4B5563',
+        lineHeight: 20,
+    },
+    csvUploadOverlayBodyText: {
+        fontSize: 16,
+        color: colors.gray?.[700] || '#4B5563',
+        textAlign: 'center',
+        lineHeight: 22,
+    },
 });

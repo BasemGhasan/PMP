@@ -381,7 +381,7 @@ export const CONSTANTS = {
     NO_EMAIL: 'No email',
 
     // CSV Upload Feature
-    CSV_UPLOAD_TITLE: "Upload Jira Report",
+    CSV_UPLOAD_TITLE: "Metrics Upload",
     CSV_UPLOAD_DESCRIPTION: "Upload a Jira CSV/XLSX file to calculate team performance metrics automatically.",
     CSV_UPLOAD_BUTTON: "Select File",
     CSV_UPLOAD_PROCESSING: "Processing file...",
@@ -415,4 +415,15 @@ export const CONSTANTS = {
     CSV_WARNING_MISSING_TICKETS: "Some completed tasks are missing time tracking data:",
     CSV_WARNING_INVALID_ROWS: "Some rows had invalid data and were skipped:",
     CSV_WARNING_NO_MATCHING_USERS: "No users in the CSV matched users in the system.",
+
+    // CSV Upload Screen UI Texts
+    CSV_UPLOAD_HEADER_TITLE: "Upload Your Jira Sprint Data",
+    CSV_UPLOAD_SUPPORT_TEXT: "File type supported: CSV only",
+    CSV_UPLOAD_BUTTON_REPLACE: "Replace 🔁",
+    CSV_UPLOAD_BUTTON_SELECT: "Select 📥",
+    CSV_UPLOAD_DELETE: "Delete",
+    CSV_UPLOAD_FILE_UPLOADED_SUFFIX: "uploaded successfully",
+    CSV_UPLOAD_REQUIRED_COLUMNS_TITLE: "Required CSV Columns:",
+    CSV_UPLOAD_UNMATCHED_USERS_TITLE: "Unmatched Users (not in system):",
+    CSV_UPLOAD_MAX_PREVIEW_ITEMS: 10,
 }

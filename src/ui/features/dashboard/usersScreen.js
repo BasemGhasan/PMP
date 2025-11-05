@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from "react";
 import { View } from 'react-native';
-import DashboardLayout from '../../components/layouts/DashboardLayout';
+import DashboardLayout from '../../components/layouts/dashboardLayout';
 import CustomInput from '../../components/forms/customInput';
 import CustomButton from '../../components/forms/customButton';
 import CustomCard from '../../components/primitives/customCard';
