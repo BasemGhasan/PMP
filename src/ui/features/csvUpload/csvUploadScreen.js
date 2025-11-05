@@ -5,20 +5,21 @@ import {
     Image,
     ActivityIndicator,
     TouchableOpacity,
+    KeyboardAvoidingView,
+    ScrollView,
+    Platform,
 } from 'react-native';
-import { Svg, Path, Circle } from 'react-native-svg';
-import { Ionicons } from '@expo/vector-icons';
+import { SafeAreaView } from "react-native-safe-area-context";
 
 // Components
-import DashboardLayout from '../../components/layouts/DashboardLayout';
-import CustomButton from '../../components/forms/customButton';
-import CustomOverlay from '../../components/primitives/customOverlay';
+import { StatusBar, CustomButton, CustomAppbar, CustomOverlay} from '../../components';
 
 // Design tokens
 import {
     colors,
     screenStyles,
     CONSTANTS,
+    commonPatterns
 } from '../../design';
 
 // Hook
@@ -117,102 +118,103 @@ export default function CsvUploadScreen({ navigation }) {
     );
 
     return (
-        <DashboardLayout
-            loading={isProcessing}
-            topContent={
-                <TouchableOpacity
-                    style={styles.backButton}
-                    onPress={() => navigation.goBack()}
+        <View style={commonPatterns.screenContainer}>
+            <SafeAreaView style={screenStyles.safeAreaTop} edges={['top']} />
+            <CustomAppbar
+                title={CONSTANTS.CSV_UPLOAD_TITLE}
+                backIcon={CONSTANTS.ICON_CHEVRON_BACK}
+            />
+            <KeyboardAvoidingView
+                style={screenStyles.keyboardAvoidingView}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            >
+                <ScrollView
+                    contentContainerStyle={screenStyles.editProfileScrollContainer}
+                    showsVerticalScrollIndicator={true}
+                    keyboardShouldPersistTaps="handled"
                 >
-                    <Ionicons name="arrow-back" size={24} color={colors.textPrimary || '#1F2937'} />
-                </TouchableOpacity>
-            }
-        >
-            <View style={styles.contentContainer}>
-                <Text style={styles.titleText}>Metrics Upload</Text>
+                    {/* ✅ Move everything inside ScrollView */}
+                    <View style={styles.contentContainer}>
+                        <View style={styles.iconContainer}>
+                            <Image
+                                source={require("../../../assets/cloud-upload.png")}
+                                style={styles.uploadImage}
+                                resizeMode="contain"
+                            />
+                        </View>
 
-                <View style={styles.iconContainer}>
-                    <Image
-                        source={require("../../../assets/cloud-upload.png")}
-                        style={styles.uploadImage}
-                        resizeMode="contain"
-                    />
-                </View>
+                        {/* Upload Button */}
+                        <View style={styles.uploadButtonContainer}>
+                            <CustomButton
+                                title={csvUploaded ? "Replace 🔁" : "Select 📥"}
+                                textStyle={styles.buttonText}
+                                style={styles.uploadButton}
+                                backgroundColor={colors.primary || '#2E4A7C'}
+                                onPress={handleUploadPress}
+                                disabled={isProcessing}
+                            />
+                        </View>
 
-                {/* Upload Button */}
-                <View style={styles.uploadButtonContainer}>
-                    <CustomButton
-                        title={csvUploaded ? "Replace  🔁" : "Select  📥"}
-                        textStyle={styles.buttonText}
-                        style={styles.uploadButton}
-                        backgroundColor={colors.primary || '#2E4A7C'}
-                        onPress={handleUploadPress}
-                        disabled={isProcessing}
-                    />
-                </View>
-
-                {/* File Type Support Text */}
-                <Text style={styles.supportText}>
-                    File type only support CSV only
-                </Text>
-
-                {/* ✅ Example: show file name when uploaded */}
-                {csvUploaded && (
-                    <Text style={[styles.supportText, { fontWeight: '600', color: colors.textPrimary }]}>
-                        {uploadedFileName} is uploaded
-                    </Text>
-                )}
-
-                {/* ✅ Delete link */}
-                {csvUploaded && (
-                    <TouchableOpacity onPress={handleDeleteCsv}>
-                        <Text style={{ color: colors.danger || 'red', textAlign: 'center', marginTop: 5 }}>
-                            Delete
+                        {/* File Type Support Text */}
+                        <Text style={styles.supportText}>
+                            File type only support CSV only
                         </Text>
-                    </TouchableOpacity>
-                )}
 
-                {/* Processing Indicator */}
-                {isProcessing && (
-                    <View style={styles.processingContainer}>
-                        <ActivityIndicator size="large" color={colors.secondary} />
-                        <Text style={styles.processingText}>
-                            {CONSTANTS.CSV_UPLOAD_PROCESSING || 'Processing your file...'}
-                        </Text>
+                        {/* Rest of your content... */}
+                        {csvUploaded && (
+                            <Text style={[styles.supportText, { fontWeight: '600', color: colors.textPrimary }]}>
+                                {uploadedFileName} is uploaded
+                            </Text>
+                        )}
+
+                        {csvUploaded && (
+                            <TouchableOpacity onPress={handleDeleteCsv}>
+                                <Text style={{ color: colors.danger || 'red', textAlign: 'center', marginTop: 5 }}>
+                                    Delete
+                                </Text>
+                            </TouchableOpacity>
+                        )}
+
+                        {isProcessing && (
+                            <View style={styles.processingContainer}>
+                                <ActivityIndicator size="large" color={colors.secondary} />
+                                <Text style={styles.processingText}>
+                                    {CONSTANTS.CSV_UPLOAD_PROCESSING || 'Processing your file...'}
+                                </Text>
+                            </View>
+                        )}
+
+                        {!isProcessing && !success && renderDescription()}
+                        {success && renderWarnings()}
                     </View>
-                )}
+                </ScrollView>
 
-                {!isProcessing && !success && renderDescription()}
-                {success && renderWarnings()}
-            </View>
+                {/* Overlays stay outside ScrollView */}
+                <CustomOverlay
+                    visible={success}
+                    onClose={handleCloseOverlay}
+                    headerTitle={CONSTANTS.CSV_UPLOAD_SUCCESS_TITLE || 'Upload Successful'}
+                    headerTitleStyle={screenStyles.successHeaderText}
+                    button1Title={CONSTANTS.OVERLAY_OK_BUTTON || 'OK'}
+                    button1OnPress={handleCloseOverlay}
+                >
+                    <Text style={styles.overlayBodyText}>
+                        {CONSTANTS.CSV_UPLOAD_SUCCESS_MESSAGE || 'Your CSV file has been processed successfully.'}
+                    </Text>
+                </CustomOverlay>
 
-            {/* Success Overlay */}
-            <CustomOverlay
-                visible={success}
-                onClose={handleCloseOverlay}
-                headerTitle={CONSTANTS.CSV_UPLOAD_SUCCESS_TITLE || 'Upload Successful'}
-                headerTitleStyle={screenStyles.successHeaderText}
-                button1Title={CONSTANTS.OVERLAY_OK_BUTTON || 'OK'}
-                button1OnPress={handleCloseOverlay}
-            >
-                <Text style={styles.overlayBodyText}>
-                    {CONSTANTS.CSV_UPLOAD_SUCCESS_MESSAGE ||
-                        'Your CSV file has been processed successfully. Metrics have been calculated and saved.'}
-                </Text>
-            </CustomOverlay>
-
-            {/* Error Overlay */}
-            <CustomOverlay
-                visible={!!error}
-                onClose={handleCloseOverlay}
-                headerTitle={CONSTANTS.CSV_UPLOAD_ERROR_TITLE || 'Upload Failed'}
-                headerTitleStyle={screenStyles.darkHeaderText}
-                button1Title={CONSTANTS.OVERLAY_OK_BUTTON || 'OK'}
-                button1OnPress={handleCloseOverlay}
-            >
-                <Text style={styles.overlayBodyText}>{error}</Text>
-            </CustomOverlay>
-        </DashboardLayout>
+                <CustomOverlay
+                    visible={!!error}
+                    onClose={handleCloseOverlay}
+                    headerTitle={CONSTANTS.CSV_UPLOAD_ERROR_TITLE || 'Upload Failed'}
+                    headerTitleStyle={screenStyles.darkHeaderText}
+                    button1Title={CONSTANTS.OVERLAY_OK_BUTTON || 'OK'}
+                    button1OnPress={handleCloseOverlay}
+                >
+                    <Text style={styles.overlayBodyText}>{error}</Text>
+                </CustomOverlay>
+            </KeyboardAvoidingView>
+        </View>
     );
 }
 
@@ -225,14 +227,6 @@ const styles = {
         top: 10,
         padding: 10,
         zIndex: 10,
-    },
-
-    titleText: {
-        fontSize: 26,
-        fontWeight: '700',
-        color: colors.textPrimary || '#1F2937',
-        textAlign: 'center',
-        marginBottom: 10,
     },
 
     contentContainer: {

@@ -381,7 +381,7 @@ export const CONSTANTS = {
     NO_EMAIL: 'No email',
 
     // CSV Upload Feature
-    CSV_UPLOAD_TITLE: "Upload Jira Report",
+    CSV_UPLOAD_TITLE: "Metrics Upload",
     CSV_UPLOAD_DESCRIPTION: "Upload a Jira CSV/XLSX file to calculate team performance metrics automatically.",
     CSV_UPLOAD_BUTTON: "Select File",
     CSV_UPLOAD_PROCESSING: "Processing file...",

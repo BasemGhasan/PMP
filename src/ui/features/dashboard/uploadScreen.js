@@ -1,5 +1,5 @@
 import React, { useCallback } from "react";
-import DashboardLayout from '../../components/layouts/DashboardLayout';
+import DashboardLayout from '../../components/layouts/dashboardLayout';
 import CustomCard from '../../components/primitives/customCard';
 import { CONSTANTS } from '../../design';
 import { useDispatch, useSelector } from 'react-redux';
