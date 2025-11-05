@@ -28,7 +28,10 @@ import useCsvUpload from '../../../hooks/useCsvUpload';
  * Cloud Upload Icon Component
  */
 
-export default function CsvUploadScreen({ navigation }) {
+export default function CsvUploadScreen({ navigation, route }) {
+    // State, refs, variables
+    const sprintId = route?.params?.sprintId || CONSTANTS.CSV_UPLOAD_PLACEHOLDER_SPRINT_ID;
+    
     const {
         isProcessing,
         error,
@@ -36,9 +39,8 @@ export default function CsvUploadScreen({ navigation }) {
         warnings,
         handleFileUpload,
         reset,
-    } = useCsvUpload();
+    } = useCsvUpload(sprintId);
 
-    // Track if a CSV has been uploaded (for UI updates)
     const [csvUploaded, setCsvUploaded] = useState(false);
     const [uploadedFileName, setUploadedFileName] = useState("");
 

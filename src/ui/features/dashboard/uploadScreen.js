@@ -15,6 +15,10 @@ export default function UploadScreen({ navigation }) {
         await dispatch(refreshUsersAction());
     }, [dispatch]);
 
+    const handleSprintPress = useCallback((sprintValue) => {
+        navigation.navigate(CONSTANTS.SCREEN_CSV_UPLOAD, { sprintId: sprintValue });
+    }, [navigation]);
+
     return (
         <DashboardLayout
             title={CONSTANTS.JIRA_METRICS_TITLE}
@@ -27,7 +31,7 @@ export default function UploadScreen({ navigation }) {
                     title={sprint.label}
                     subtitle={CONSTANTS.NO_EMAIL}
                     icon={CONSTANTS.ICON_PUSH_OUTLINE}
-                    onPress={() => navigation.navigate(CONSTANTS.SCREEN_CSV_UPLOAD)}
+                    onPress={() => handleSprintPress(sprint.value)}
                 />
             ))}
         </DashboardLayout>

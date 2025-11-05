@@ -10,9 +10,10 @@ import { getUsers } from '../network/usersService';
  * Custom hook for CSV upload and processing
  * Handles file selection, parsing, metric calculation, and Firestore write
  * 
+ * @param {string} sprintId - The sprint identifier to use as the document ID
  * @returns {object} Hook state and methods
  */
-export default function useCsvUpload() {
+export default function useCsvUpload(sprintId) {
     const [isProcessing, setIsProcessing] = useState(false);
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(false);
@@ -302,8 +303,8 @@ export default function useCsvUpload() {
                 missingTickets: processedData.missingTickets,
             };
 
-            // Use placeholder sprint ID (can be updated later when we know which sprint)
-            await createSprintReport(CONSTANTS.CSV_UPLOAD_PLACEHOLDER_SPRINT_ID, reportData);
+            // Use the sprint ID passed from the screen
+            await createSprintReport(sprintId, reportData);
 
             // Step 6: Set success state and warnings
             setSuccess(true);
