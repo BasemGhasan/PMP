@@ -380,6 +380,10 @@ export const CONSTANTS = {
     UNKNOWN_USER: 'Unknown User',
     NO_EMAIL: 'No email',
 
+    // Sprint Upload Status
+    SPRINT_STATUS_UPLOADED: 'Uploaded',
+    SPRINT_STATUS_NOT_UPLOADED: 'Not Uploaded',
+
     // CSV Upload Feature
     CSV_UPLOAD_TITLE: "Upload Jira Report",
     CSV_UPLOAD_DESCRIPTION: "Upload a Jira CSV/XLSX file to calculate team performance metrics automatically.",
