@@ -9,13 +9,16 @@ import {
     ScrollView,
     Platform,
 } from 'react-native';
+
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CustomButton, CustomAppbar, CustomOverlay } from "../../components";
 import { colors, screenStyles, CONSTANTS, commonPatterns, cloudUpload } from "../../design";
 import useCsvUpload from "../../../hooks/useCsvUpload";
 
-export default function CsvUploadScreen({ navigation }) {
-    const { isProcessing, error, success, warnings, handleFileUpload, reset } = useCsvUpload();
+export default function CsvUploadScreen({ route }) {
+
+    const sprintId = route?.params?.sprintId || CONSTANTS.CSV_UPLOAD_PLACEHOLDER_SPRINT_ID;
+    const { isProcessing, error, success, warnings, handleFileUpload, reset } = useCsvUpload(sprintId);
     const [csvUploaded, setCsvUploaded] = useState(false);
     const [uploadedFileName, setUploadedFileName] = useState("");
 
