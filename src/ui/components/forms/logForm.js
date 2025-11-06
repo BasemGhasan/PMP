@@ -11,6 +11,8 @@ import { calculateScoreAndPercentage } from '../../../utils/logCalculations';
 import { useSelector } from 'react-redux';
 import { selectLogs, selectAvailableMemberOptions, selectAvailableSprintOptions } from '../../../store/slices/logsSlice';
 import { useRefreshAnimation } from '../../../hooks/useRefreshAnimation';
+import { getSprintReport } from '../../../network/sprintReportsService';
+import { getUser } from '../../../network/usersService';
 import {
     screenStyles,
     commonPatterns,
@@ -42,20 +44,66 @@ const LogForm = ({
     // Custom functions
     const { rotate, triggerRefresh } = useRefreshAnimation();
     
-    const handleRefreshMetrics = React.useCallback(() => {
+    const handleRefreshMetrics = React.useCallback(async () => {
         const sprint = formik.values[CONSTANTS.FIELD_SPRINT];
-        const teamMember = formik.values[CONSTANTS.FIELD_TEAM_MEMBER];
+        const teamMemberDocId = formik.values[CONSTANTS.FIELD_TEAM_MEMBER];
         
-        if (!sprint || !teamMember) {
+        if (!sprint || !teamMemberDocId) {
             setMetricsRefreshError(CONSTANTS.METRICS_REFRESH_ERROR);
             return;
         }
         
         setMetricsRefreshError('');
         triggerRefresh();
-    }, [formik.values, triggerRefresh]);
-    
-    // Helper functions to filter options based on submitted logs
+        
+        try {
+            // Fetch the sprint report from Firebase
+            const sprintReport = await getSprintReport(sprint);
+            
+            // Check if sprint document exists
+            if (!sprintReport) {
+                setMetricsRefreshError(CONSTANTS.METRICS_NO_SPRINT_DATA_ERROR);
+                return;
+            }
+            
+            // Get the user document to retrieve the userId field
+            const userDoc = await getUser(teamMemberDocId);
+            
+            if (!userDoc || !userDoc.userId) {
+                setMetricsRefreshError('Unable to find user ID for selected team member.');
+                return;
+            }
+            
+            const userId = userDoc.userId;
+            
+            // Check if members object exists and has the user
+            if (!sprintReport.members || !sprintReport.members[userId]) {
+                setMetricsRefreshError(CONSTANTS.METRICS_NO_USER_DATA_ERROR);
+                return;
+            }
+            
+            // Get the user's metrics
+            const userMetrics = sprintReport.members[userId];
+            
+            // Autofill the form fields
+            formik.setFieldValue(
+                CONSTANTS.FIELD_METRICS_STORY_COMPLETION,
+                String(userMetrics.completionPercentage || 0)
+            );
+            formik.setFieldValue(
+                CONSTANTS.FIELD_METRICS_STORY_POINT_COMPLETION,
+                String(userMetrics.totalStoryPoints || 0)
+            );
+            formik.setFieldValue(
+                CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION,
+                String(userMetrics.differenceHours || 0)
+            );
+            
+        } catch (error) {
+            console.error('Error fetching sprint metrics:', error);
+            setMetricsRefreshError('Failed to fetch metrics. Please try again.');
+        }
+    }, [formik, triggerRefresh]);    // Helper functions to filter options based on submitted logs
     const getAvailableMemberOptions = React.useCallback((sprint, options) => {
         if (!sprint || !options || options.length === 0) {
             return options || [];

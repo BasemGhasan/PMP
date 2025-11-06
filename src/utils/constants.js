@@ -219,6 +219,8 @@ export const CONSTANTS = {
     METRICS_INPUT_PLACEHOLDER42: "Refresh to autofill the story point completion",
     METRICS_INPUT_PLACEHOLDER43: "Refresh to autofill the estimated vs actual time",
     METRICS_REFRESH_ERROR: "Please select both Sprint and Team Member before refreshing metrics.",
+    METRICS_NO_SPRINT_DATA_ERROR: "No uploaded metrics for this sprint, please contact an admin.",
+    METRICS_NO_USER_DATA_ERROR: "No metrics were found for this user in this sprint, please contact an admin.",
 
     // Submit Button
     SUBMIT_LOG_LABEL: "Submit Sprint Log",
