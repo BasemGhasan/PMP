@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ScrollView, View, TouchableOpacity, Animated } from 'react-native';
+import { ScrollView, View, TouchableOpacity, Animated, Text } from 'react-native';
 import CustomInput from './customInput';
 import CustomDropdown from './customDropdown';
 import Header from '../navigation/header';
@@ -34,12 +34,26 @@ const LogForm = ({
 }) => {
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
     const [isDeleting, setDeleting] = React.useState(false);
+    const [metricsRefreshError, setMetricsRefreshError] = React.useState('');
     
     // Get all logs from Redux for filtering
     const allLogs = useSelector(selectLogs);
     
     // Custom functions
     const { rotate, triggerRefresh } = useRefreshAnimation();
+    
+    const handleRefreshMetrics = React.useCallback(() => {
+        const sprint = formik.values[CONSTANTS.FIELD_SPRINT];
+        const teamMember = formik.values[CONSTANTS.FIELD_TEAM_MEMBER];
+        
+        if (!sprint || !teamMember) {
+            setMetricsRefreshError(CONSTANTS.METRICS_REFRESH_ERROR);
+            return;
+        }
+        
+        setMetricsRefreshError('');
+        triggerRefresh();
+    }, [formik.values, triggerRefresh]);
     
     // Helper functions to filter options based on submitted logs
     const getAvailableMemberOptions = React.useCallback((sprint, options) => {
@@ -486,7 +500,7 @@ const LogForm = ({
                     />
                     {!isEditMode && (
                         <TouchableOpacity
-                            onPress={triggerRefresh}
+                            onPress={handleRefreshMetrics}
                             style={screenStyles.refreshIconContainer}
                         >
                             <Animated.View style={{ transform: [{ rotate }] }}>
@@ -499,6 +513,9 @@ const LogForm = ({
                         </TouchableOpacity>
                     )}
                 </View>
+                {metricsRefreshError ? (
+                    <Text style={commonStyles.errorText}>{metricsRefreshError}</Text>
+                ) : null}
                 <CustomInput
                     label={CONSTANTS.METRICS_INPUT_TITLE41}
                     placeholder={isEditMode ? '' : CONSTANTS.METRICS_INPUT_PLACEHOLDER41}
@@ -508,6 +525,7 @@ const LogForm = ({
                     value={formik.values[CONSTANTS.FIELD_METRICS_STORY_COMPLETION]}
                     error={formik.errors[CONSTANTS.FIELD_METRICS_STORY_COMPLETION]}
                     touched={formik.touched[CONSTANTS.FIELD_METRICS_STORY_COMPLETION]}
+                    isRequired
                     disabled={true}
                 />
                 <CustomInput
@@ -519,6 +537,7 @@ const LogForm = ({
                     value={formik.values[CONSTANTS.FIELD_METRICS_STORY_POINT_COMPLETION]}
                     error={formik.errors[CONSTANTS.FIELD_METRICS_STORY_POINT_COMPLETION]}
                     touched={formik.touched[CONSTANTS.FIELD_METRICS_STORY_POINT_COMPLETION]}
+                    isRequired
                     disabled={true}
                 />
                 <CustomInput
@@ -530,6 +549,7 @@ const LogForm = ({
                     value={formik.values[CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
                     error={formik.errors[CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
                     touched={formik.touched[CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
+                    isRequired
                     disabled={true}
                 />
             </View>

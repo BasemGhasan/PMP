@@ -215,9 +215,10 @@ export const CONSTANTS = {
     METRICS_INPUT_TITLE41: "Story Completion",
     METRICS_INPUT_TITLE42: "Story Point Completion ",
     METRICS_INPUT_TITLE43: "Estimated VS Actual Time",
-    METRICS_INPUT_PLACEHOLDER41: "Enter the story completion",
-    METRICS_INPUT_PLACEHOLDER42: "Enter the story point completion",
-    METRICS_INPUT_PLACEHOLDER43: "Enter the estimated vs actual time",
+    METRICS_INPUT_PLACEHOLDER41: "Refresh to autofill the story completion",
+    METRICS_INPUT_PLACEHOLDER42: "Refresh to autofill the story point completion",
+    METRICS_INPUT_PLACEHOLDER43: "Refresh to autofill the estimated vs actual time",
+    METRICS_REFRESH_ERROR: "Please select both Sprint and Team Member before refreshing metrics.",
 
     // Submit Button
     SUBMIT_LOG_LABEL: "Submit Sprint Log",
