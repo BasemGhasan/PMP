@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ScrollView, View, TouchableOpacity, Animated, Text } from 'react-native';
+import { ScrollView, View, TouchableOpacity, Animated, Text, ActivityIndicator } from 'react-native';
 import CustomInput from './customInput';
 import CustomDropdown from './customDropdown';
 import Header from '../navigation/header';
@@ -19,7 +19,8 @@ import {
     CONSTANTS,
     commonStyles,
     layout,
-    colors
+    colors,
+    spacing
 } from '../../design';
 
 const LogForm = ({
@@ -34,16 +35,93 @@ const LogForm = ({
     submissionCount,
     user,
 }) => {
+    // State, refs, variables
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
     const [isDeleting, setDeleting] = React.useState(false);
     const [metricsRefreshError, setMetricsRefreshError] = React.useState('');
+    const [isRefreshingMetrics, setIsRefreshingMetrics] = React.useState(false);
     
-    // Get all logs from Redux for filtering
     const allLogs = useSelector(selectLogs);
+    const { rotate, triggerRefresh } = useRefreshAnimation();
+
+    const section1Values = [
+        formik.values[CONSTANTS.FIELD_COMPLIANCE_PR_CREATION],
+        formik.values[CONSTANTS.FIELD_COMPLIANCE_PR_NOTIFICATION],
+        formik.values[CONSTANTS.FIELD_COMPLIANCE_TICKET_CREATION],
+        formik.values[CONSTANTS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE],
+    ];
+
+    const section2Values = [
+        formik.values[CONSTANTS.FIELD_QUALITY_UNIT_TEST],
+        formik.values[CONSTANTS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS],
+    ];
+
+    const section3Values = [
+        formik.values[CONSTANTS.FIELD_ENGAGEMENT_PARTICIPATION],
+        formik.values[CONSTANTS.FIELD_ENGAGEMENT_COLLABORATION],
+    ];
+
+    const { score: section1Score, percentage: section1Percentage } = React.useMemo(() => {
+        return calculateScoreAndPercentage(
+            section1Values,
+            CONSTANTS.PROCESS_COMPLIANCE_OPTIONS,
+            5
+        );
+    }, [section1Values]);
+
+    const { score: section2Score, percentage: section2Percentage } = React.useMemo(() => {
+        return calculateScoreAndPercentage(
+            section2Values,
+            CONSTANTS.CODE_QUALITY_OPTIONS,
+            5
+        );
+    }, [section2Values]);
+
+    const { score: section3Score, percentage: section3Percentage } = React.useMemo(() => {
+        return calculateScoreAndPercentage(
+            section3Values,
+            CONSTANTS.ENGAGEMENT_OPTIONS,
+            5
+        );
+    }, [section3Values]);
+
+    const availableMemberOptions = useMemo(() => {
+        if (!showSprintInfo) return [];
+        
+        const sprint = formik.values[CONSTANTS.FIELD_SPRINT];
+        if (!sprint || !allMemberOptions || allMemberOptions.length === 0) {
+            return allMemberOptions || [];
+        }
+        
+        const sprintLogs = allLogs.filter(log => log.sprint === sprint);
+        const submittedUserIds = sprintLogs.map(log => log[CONSTANTS.FIELD_TEAM_MEMBER]);
+        return allMemberOptions.filter(option => !submittedUserIds.includes(option.value));
+    }, [
+        showSprintInfo,
+        formik.values[CONSTANTS.FIELD_SPRINT],
+        allMemberOptions,
+        allLogs,
+        submissionCount,
+    ]);
+
+    const filteredSprintOptions = useMemo(() => {
+        if (!showSprintInfo) return CONSTANTS.SPRINT_OPTIONS;
+        
+        const teamMember = formik.values[CONSTANTS.FIELD_TEAM_MEMBER];
+        if (!teamMember) {
+            return CONSTANTS.SPRINT_OPTIONS;
+        }
+        
+        const userLogs = allLogs.filter(log => log[CONSTANTS.FIELD_TEAM_MEMBER] === teamMember);
+        const submittedSprints = userLogs.map(log => log.sprint);
+        return CONSTANTS.SPRINT_OPTIONS.filter(sprint => !submittedSprints.includes(sprint.value));
+    }, [
+        showSprintInfo,
+        formik.values[CONSTANTS.FIELD_TEAM_MEMBER],
+        allLogs,
+    ]);
     
     // Custom functions
-    const { rotate, triggerRefresh } = useRefreshAnimation();
-    
     const handleRefreshMetrics = React.useCallback(async () => {
         const sprint = formik.values[CONSTANTS.FIELD_SPRINT];
         const teamMemberDocId = formik.values[CONSTANTS.FIELD_TEAM_MEMBER];
@@ -54,6 +132,7 @@ const LogForm = ({
         }
         
         setMetricsRefreshError('');
+        setIsRefreshingMetrics(true);
         triggerRefresh();
         
         try {
@@ -102,102 +181,10 @@ const LogForm = ({
         } catch (error) {
             console.error('Error fetching sprint metrics:', error);
             setMetricsRefreshError('Failed to fetch metrics. Please try again.');
+        } finally {
+            setIsRefreshingMetrics(false);
         }
-    }, [formik, triggerRefresh]);    // Helper functions to filter options based on submitted logs
-    const getAvailableMemberOptions = React.useCallback((sprint, options) => {
-        if (!sprint || !options || options.length === 0) {
-            return options || [];
-        }
-        
-        const sprintLogs = allLogs.filter(log => log.sprint === sprint);
-        const submittedUserIds = sprintLogs.map(log => log[CONSTANTS.FIELD_TEAM_MEMBER]);
-        return options.filter(option => !submittedUserIds.includes(option.value));
-    }, [allLogs]);
-    
-    const getAvailableSprintOptions = React.useCallback((uid) => {
-        if (!uid) {
-            return CONSTANTS.SPRINT_OPTIONS;
-        }
-        
-        const userLogs = allLogs.filter(log => log[CONSTANTS.FIELD_TEAM_MEMBER] === uid);
-        const submittedSprints = userLogs.map(log => log.sprint);
-        return CONSTANTS.SPRINT_OPTIONS.filter(sprint => !submittedSprints.includes(sprint.value));
-    }, [allLogs]);
-
-    const section1Values = [
-        formik.values[CONSTANTS.FIELD_COMPLIANCE_PR_CREATION],
-        formik.values[CONSTANTS.FIELD_COMPLIANCE_PR_NOTIFICATION],
-        formik.values[CONSTANTS.FIELD_COMPLIANCE_TICKET_CREATION],
-        formik.values[CONSTANTS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE],
-    ];
-
-    const { score: section1Score, percentage: section1Percentage } = React.useMemo(() => {
-        return calculateScoreAndPercentage(
-            section1Values,
-            CONSTANTS.PROCESS_COMPLIANCE_OPTIONS,
-            5
-        );
-    }, [section1Values]);
-
-    const section2Values = [
-        formik.values[CONSTANTS.FIELD_QUALITY_UNIT_TEST],
-        formik.values[CONSTANTS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS],
-    ];
-
-    const { score: section2Score, percentage: section2Percentage } = React.useMemo(() => {
-        return calculateScoreAndPercentage(
-            section2Values,
-            CONSTANTS.CODE_QUALITY_OPTIONS,
-            5
-        );
-    }, [section2Values]);
-
-    const section3Values = [
-        formik.values[CONSTANTS.FIELD_ENGAGEMENT_PARTICIPATION],
-        formik.values[CONSTANTS.FIELD_ENGAGEMENT_COLLABORATION],
-    ];
-
-    const { score: section3Score, percentage: section3Percentage } = React.useMemo(() => {
-        return calculateScoreAndPercentage(
-            section3Values,
-            CONSTANTS.ENGAGEMENT_OPTIONS,
-            5
-        );
-    }, [section3Values]);
-
-    // Compute available member options based on selected sprint
-    const availableMemberOptions = useMemo(() => {
-        if (!showSprintInfo) return [];
-        
-        const sprint = formik.values[CONSTANTS.FIELD_SPRINT];
-        if (!sprint || !allMemberOptions || allMemberOptions.length === 0) {
-            return allMemberOptions || [];
-        }
-        
-        return getAvailableMemberOptions(sprint, allMemberOptions);
-    }, [
-        showSprintInfo,
-        formik.values[CONSTANTS.FIELD_SPRINT],
-        allMemberOptions,
-        getAvailableMemberOptions,
-        submissionCount, // Re-compute when submission happens
-    ]);
-
-    // Compute available sprint options based on selected team member
-    const filteredSprintOptions = useMemo(() => {
-        if (!showSprintInfo) return CONSTANTS.SPRINT_OPTIONS;
-        
-        const teamMember = formik.values[CONSTANTS.FIELD_TEAM_MEMBER];
-        if (!teamMember) {
-            return CONSTANTS.SPRINT_OPTIONS;
-        }
-        
-        return getAvailableSprintOptions(teamMember);
-    }, [
-        showSprintInfo,
-        formik.values[CONSTANTS.FIELD_TEAM_MEMBER],
-        getAvailableSprintOptions,
-    ]);
+    }, [formik, triggerRefresh]);
 
     return (
         <ScrollView
@@ -547,18 +534,28 @@ const LogForm = ({
                         titleStyle={[commonStyles.labelStyle, commonStyles.logSectionHeader]}
                     />
                     {!isEditMode && (
-                        <TouchableOpacity
-                            onPress={handleRefreshMetrics}
-                            style={screenStyles.refreshIconContainer}
-                        >
-                            <Animated.View style={{ transform: [{ rotate }] }}>
-                                <Ionicons
-                                    name={CONSTANTS.ICON_REFRESH}
-                                    size={layout.icon.md}
+                        <View style={commonStyles.flexRow}>
+                            {isRefreshingMetrics && (
+                                <ActivityIndicator
+                                    size="small"
                                     color={colors.primary}
+                                    style={{ marginRight: spacing.xs }}
                                 />
-                            </Animated.View>
-                        </TouchableOpacity>
+                            )}
+                            <TouchableOpacity
+                                onPress={handleRefreshMetrics}
+                                style={screenStyles.refreshIconContainer}
+                                disabled={isRefreshingMetrics}
+                            >
+                                <Animated.View style={{ transform: [{ rotate }] }}>
+                                    <Ionicons
+                                        name={CONSTANTS.ICON_REFRESH}
+                                        size={layout.icon.md}
+                                        color={colors.primary}
+                                    />
+                                </Animated.View>
+                            </TouchableOpacity>
+                        </View>
                     )}
                 </View>
                 {metricsRefreshError ? (
