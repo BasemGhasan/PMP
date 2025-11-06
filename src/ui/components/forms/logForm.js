@@ -1,21 +1,26 @@
 import React, { useMemo } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, TouchableOpacity, Animated, Text, ActivityIndicator } from 'react-native';
 import CustomInput from './customInput';
 import CustomDropdown from './customDropdown';
 import Header from '../navigation/header';
 import CustomLink from '../primitives/customLink';
 import CustomOverlay from '../primitives/customOverlay';
 import CustomCard from '../primitives/customCard';
+import { Ionicons } from '@expo/vector-icons';
 import { calculateScoreAndPercentage } from '../../../utils/logCalculations';
 import { useSelector } from 'react-redux';
 import { selectLogs, selectAvailableMemberOptions, selectAvailableSprintOptions } from '../../../store/slices/logsSlice';
+import { useRefreshAnimation } from '../../../hooks/useRefreshAnimation';
+import { getSprintReport } from '../../../network/sprintReportsService';
+import { getUser } from '../../../network/usersService';
 import {
     screenStyles,
     commonPatterns,
     CONSTANTS,
     commonStyles,
     layout,
-    colors
+    colors,
+    spacing
 } from '../../design';
 
 const LogForm = ({
@@ -30,38 +35,30 @@ const LogForm = ({
     submissionCount,
     user,
 }) => {
+    // State, refs, variables
     const [isDeleteOverlayVisible, setDeleteOverlayVisible] = React.useState(false);
     const [isDeleting, setDeleting] = React.useState(false);
+    const [metricsRefreshError, setMetricsRefreshError] = React.useState('');
+    const [isRefreshingMetrics, setIsRefreshingMetrics] = React.useState(false);
     
-    // Get all logs from Redux for filtering
     const allLogs = useSelector(selectLogs);
-    
-    // Helper functions to filter options based on submitted logs
-    const getAvailableMemberOptions = React.useCallback((sprint, options) => {
-        if (!sprint || !options || options.length === 0) {
-            return options || [];
-        }
-        
-        const sprintLogs = allLogs.filter(log => log.sprint === sprint);
-        const submittedUserIds = sprintLogs.map(log => log[CONSTANTS.FIELD_TEAM_MEMBER]);
-        return options.filter(option => !submittedUserIds.includes(option.value));
-    }, [allLogs]);
-    
-    const getAvailableSprintOptions = React.useCallback((uid) => {
-        if (!uid) {
-            return CONSTANTS.SPRINT_OPTIONS;
-        }
-        
-        const userLogs = allLogs.filter(log => log[CONSTANTS.FIELD_TEAM_MEMBER] === uid);
-        const submittedSprints = userLogs.map(log => log.sprint);
-        return CONSTANTS.SPRINT_OPTIONS.filter(sprint => !submittedSprints.includes(sprint.value));
-    }, [allLogs]);
+    const { rotate, triggerRefresh } = useRefreshAnimation();
 
     const section1Values = [
         formik.values[CONSTANTS.FIELD_COMPLIANCE_PR_CREATION],
         formik.values[CONSTANTS.FIELD_COMPLIANCE_PR_NOTIFICATION],
         formik.values[CONSTANTS.FIELD_COMPLIANCE_TICKET_CREATION],
         formik.values[CONSTANTS.FIELD_COMPLIANCE_TICKET_DAY_END_UPDATE],
+    ];
+
+    const section2Values = [
+        formik.values[CONSTANTS.FIELD_QUALITY_UNIT_TEST],
+        formik.values[CONSTANTS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS],
+    ];
+
+    const section3Values = [
+        formik.values[CONSTANTS.FIELD_ENGAGEMENT_PARTICIPATION],
+        formik.values[CONSTANTS.FIELD_ENGAGEMENT_COLLABORATION],
     ];
 
     const { score: section1Score, percentage: section1Percentage } = React.useMemo(() => {
@@ -72,11 +69,6 @@ const LogForm = ({
         );
     }, [section1Values]);
 
-    const section2Values = [
-        formik.values[CONSTANTS.FIELD_QUALITY_UNIT_TEST],
-        formik.values[CONSTANTS.FIELD_QUALITY_FREE_FORM_CODE_SMELLS],
-    ];
-
     const { score: section2Score, percentage: section2Percentage } = React.useMemo(() => {
         return calculateScoreAndPercentage(
             section2Values,
@@ -84,11 +76,6 @@ const LogForm = ({
             5
         );
     }, [section2Values]);
-
-    const section3Values = [
-        formik.values[CONSTANTS.FIELD_ENGAGEMENT_PARTICIPATION],
-        formik.values[CONSTANTS.FIELD_ENGAGEMENT_COLLABORATION],
-    ];
 
     const { score: section3Score, percentage: section3Percentage } = React.useMemo(() => {
         return calculateScoreAndPercentage(
@@ -98,7 +85,6 @@ const LogForm = ({
         );
     }, [section3Values]);
 
-    // Compute available member options based on selected sprint
     const availableMemberOptions = useMemo(() => {
         if (!showSprintInfo) return [];
         
@@ -107,16 +93,17 @@ const LogForm = ({
             return allMemberOptions || [];
         }
         
-        return getAvailableMemberOptions(sprint, allMemberOptions);
+        const sprintLogs = allLogs.filter(log => log.sprint === sprint);
+        const submittedUserIds = sprintLogs.map(log => log[CONSTANTS.FIELD_TEAM_MEMBER]);
+        return allMemberOptions.filter(option => !submittedUserIds.includes(option.value));
     }, [
         showSprintInfo,
         formik.values[CONSTANTS.FIELD_SPRINT],
         allMemberOptions,
-        getAvailableMemberOptions,
-        submissionCount, // Re-compute when submission happens
+        allLogs,
+        submissionCount,
     ]);
 
-    // Compute available sprint options based on selected team member
     const filteredSprintOptions = useMemo(() => {
         if (!showSprintInfo) return CONSTANTS.SPRINT_OPTIONS;
         
@@ -125,12 +112,79 @@ const LogForm = ({
             return CONSTANTS.SPRINT_OPTIONS;
         }
         
-        return getAvailableSprintOptions(teamMember);
+        const userLogs = allLogs.filter(log => log[CONSTANTS.FIELD_TEAM_MEMBER] === teamMember);
+        const submittedSprints = userLogs.map(log => log.sprint);
+        return CONSTANTS.SPRINT_OPTIONS.filter(sprint => !submittedSprints.includes(sprint.value));
     }, [
         showSprintInfo,
         formik.values[CONSTANTS.FIELD_TEAM_MEMBER],
-        getAvailableSprintOptions,
+        allLogs,
     ]);
+    
+    // Custom functions
+    const handleRefreshMetrics = React.useCallback(async () => {
+        const sprint = formik.values[CONSTANTS.FIELD_SPRINT];
+        const teamMemberDocId = formik.values[CONSTANTS.FIELD_TEAM_MEMBER];
+        
+        if (!sprint || !teamMemberDocId) {
+            setMetricsRefreshError(CONSTANTS.METRICS_REFRESH_ERROR);
+            return;
+        }
+        
+        setMetricsRefreshError('');
+        setIsRefreshingMetrics(true);
+        triggerRefresh();
+        
+        try {
+            // Fetch the sprint report from Firebase
+            const sprintReport = await getSprintReport(sprint);
+            
+            // Check if sprint document exists
+            if (!sprintReport) {
+                setMetricsRefreshError(CONSTANTS.METRICS_NO_SPRINT_DATA_ERROR);
+                return;
+            }
+            
+            // Get the user document to retrieve the userId field
+            const userDoc = await getUser(teamMemberDocId);
+            
+            if (!userDoc || !userDoc.userId) {
+                setMetricsRefreshError('Unable to find user ID for selected team member.');
+                return;
+            }
+            
+            const userId = userDoc.userId;
+            
+            // Check if members object exists and has the user
+            if (!sprintReport.members || !sprintReport.members[userId]) {
+                setMetricsRefreshError(CONSTANTS.METRICS_NO_USER_DATA_ERROR);
+                return;
+            }
+            
+            // Get the user's metrics
+            const userMetrics = sprintReport.members[userId];
+            
+            // Autofill the form fields
+            formik.setFieldValue(
+                CONSTANTS.FIELD_METRICS_STORY_COMPLETION,
+                String(userMetrics.completionPercentage || 0)
+            );
+            formik.setFieldValue(
+                CONSTANTS.FIELD_METRICS_STORY_POINT_COMPLETION,
+                String(userMetrics.totalStoryPoints || 0)
+            );
+            formik.setFieldValue(
+                CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION,
+                String(userMetrics.differenceHours || 0)
+            );
+            
+        } catch (error) {
+            console.error('Error fetching sprint metrics:', error);
+            setMetricsRefreshError('Failed to fetch metrics. Please try again.');
+        } finally {
+            setIsRefreshingMetrics(false);
+        }
+    }, [formik, triggerRefresh]);
 
     return (
         <ScrollView
@@ -473,11 +527,40 @@ const LogForm = ({
             </View>
             {/* Section 4: Team Performance Metrics */}
             <View style={commonStyles.card}>
-                <Header
-                    style={commonPatterns.transparentSection}
-                    title={CONSTANTS.SECTION4}
-                    titleStyle={[commonStyles.labelStyle, commonStyles.logSectionHeader]}
-                />
+                <View style={commonStyles.flexRowSpaceBetween}>
+                    <Header
+                        style={commonPatterns.transparentSection}
+                        title={CONSTANTS.SECTION4}
+                        titleStyle={[commonStyles.labelStyle, commonStyles.logSectionHeader]}
+                    />
+                    {!isEditMode && (
+                        <View style={commonStyles.flexRow}>
+                            {isRefreshingMetrics && (
+                                <ActivityIndicator
+                                    size="small"
+                                    color={colors.primary}
+                                    style={{ marginRight: spacing.xs }}
+                                />
+                            )}
+                            <TouchableOpacity
+                                onPress={handleRefreshMetrics}
+                                style={screenStyles.refreshIconContainer}
+                                disabled={isRefreshingMetrics}
+                            >
+                                <Animated.View style={{ transform: [{ rotate }] }}>
+                                    <Ionicons
+                                        name={CONSTANTS.ICON_REFRESH}
+                                        size={layout.icon.md}
+                                        color={colors.primary}
+                                    />
+                                </Animated.View>
+                            </TouchableOpacity>
+                        </View>
+                    )}
+                </View>
+                {metricsRefreshError ? (
+                    <Text style={commonStyles.errorText}>{metricsRefreshError}</Text>
+                ) : null}
                 <CustomInput
                     label={CONSTANTS.METRICS_INPUT_TITLE41}
                     placeholder={isEditMode ? '' : CONSTANTS.METRICS_INPUT_PLACEHOLDER41}
@@ -487,7 +570,8 @@ const LogForm = ({
                     value={formik.values[CONSTANTS.FIELD_METRICS_STORY_COMPLETION]}
                     error={formik.errors[CONSTANTS.FIELD_METRICS_STORY_COMPLETION]}
                     touched={formik.touched[CONSTANTS.FIELD_METRICS_STORY_COMPLETION]}
-                    disabled={readOnly}
+                    isRequired
+                    disabled={true}
                 />
                 <CustomInput
                     label={CONSTANTS.METRICS_INPUT_TITLE42}
@@ -498,7 +582,8 @@ const LogForm = ({
                     value={formik.values[CONSTANTS.FIELD_METRICS_STORY_POINT_COMPLETION]}
                     error={formik.errors[CONSTANTS.FIELD_METRICS_STORY_POINT_COMPLETION]}
                     touched={formik.touched[CONSTANTS.FIELD_METRICS_STORY_POINT_COMPLETION]}
-                    disabled={readOnly}
+                    isRequired
+                    disabled={true}
                 />
                 <CustomInput
                     label={CONSTANTS.METRICS_INPUT_TITLE43}
@@ -509,7 +594,8 @@ const LogForm = ({
                     value={formik.values[CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
                     error={formik.errors[CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
                     touched={formik.touched[CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
-                    disabled={readOnly}
+                    isRequired
+                    disabled={true}
                 />
             </View>
             {isEditMode && !readOnly && (

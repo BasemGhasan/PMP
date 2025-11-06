@@ -582,5 +582,10 @@ export const screenStyles = StyleSheet.create({
     },
     csvDeleteButtonsContainer:{
         flexDirection: 'column'
-    }
+    },
+    refreshIconContainer: {
+        padding: spacing.xs,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
 });
