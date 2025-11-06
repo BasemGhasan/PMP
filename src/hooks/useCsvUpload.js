@@ -18,6 +18,7 @@ export default function useCsvUpload(sprintId) {
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(false);
     const [warnings, setWarnings] = useState({ missingTickets: [], invalidRows: [], unmatchedUsers: [] });
+    const [fileName, setFileName] = useState("");
 
     /**
      * Parse a numeric string (removes commas, whitespace) and return integer
@@ -27,23 +28,23 @@ export default function useCsvUpload(sprintId) {
         if (!value || value === '' || value === null || value === undefined) {
             return null;
         }
-        
+
         // Remove commas and whitespace
         const cleaned = String(value).replace(/,/g, '').trim();
-        
+
         // Parse to number
         const parsed = parseInt(cleaned, 10);
-        
+
         // Validate: must be finite, non-negative number
         if (isNaN(parsed) || !isFinite(parsed) || parsed < 0) {
             return null;
         }
-        
+
         // Check for suspiciously large values (> 1 year in seconds = 31,536,000)
         if (parsed > 31536000) {
             return null;
         }
-        
+
         return parsed;
     };
 
@@ -55,14 +56,14 @@ export default function useCsvUpload(sprintId) {
     const isRowComplete = (row) => {
         const status = row[CONSTANTS.CSV_COL_STATUS];
         const resolution = row[CONSTANTS.CSV_COL_RESOLUTION];
-        
+
         // Check if status is Done or Closed
-        const isValidStatus = status === CONSTANTS.CSV_STATUS_DONE || 
-                             status === CONSTANTS.CSV_STATUS_CLOSED;
-        
+        const isValidStatus = status === CONSTANTS.CSV_STATUS_DONE ||
+            status === CONSTANTS.CSV_STATUS_CLOSED;
+
         // Check if resolution is not empty
         const hasResolution = resolution && String(resolution).trim() !== '';
-        
+
         // Both conditions must be true
         return isValidStatus && hasResolution;
     };
@@ -84,7 +85,7 @@ export default function useCsvUpload(sprintId) {
 
         const headers = parsedData.meta.fields || [];
         const missingColumns = requiredColumns.filter(col => !headers.includes(col));
-        
+
         if (missingColumns.length > 0) {
             throw new Error(`${CONSTANTS.CSV_UPLOAD_ERROR_MISSING_COLUMNS}${missingColumns.join(', ')}`);
         }
@@ -92,7 +93,7 @@ export default function useCsvUpload(sprintId) {
         // Get all app users to match against CSV assignees
         const allUsers = await getUsers();
         const userIdMap = new Map(); // Map userId (from Jira) to user document
-        
+
         allUsers.forEach(user => {
             if (user.userId) {
                 userIdMap.set(user.userId.toLowerCase().trim(), user);
@@ -126,13 +127,13 @@ export default function useCsvUpload(sprintId) {
             const storyPointsStr = row[CONSTANTS.CSV_COL_STORY_POINTS];
 
             // Normalize assignee (use "(unassigned)" for empty assignees)
-            const normalizedAssignee = assignee && String(assignee).trim() !== '' 
+            const normalizedAssignee = assignee && String(assignee).trim() !== ''
                 ? String(assignee).trim().toLowerCase()
                 : "(unassigned)";
 
             // Check if this assignee matches any user in the system
             const matchedUser = userIdMap.get(normalizedAssignee);
-            
+
             if (!matchedUser && normalizedAssignee !== "(unassigned)") {
                 // Track unmatched users for warning
                 unmatchedUsers.add(assignee || "(unassigned)");
@@ -185,10 +186,10 @@ export default function useCsvUpload(sprintId) {
         // Compute derived metrics (hours and differences) for each member
         Object.keys(members).forEach(assigneeId => {
             const member = members[assigneeId];
-            
+
             // Calculate difference (estimate - actual)
             member.differenceSeconds = member.totalEstimateSeconds - member.totalSpentSeconds;
-            
+
             // Convert to hours (rounded to 2 decimals)
             member.totalEstimateHours = parseFloat((member.totalEstimateSeconds / 3600).toFixed(2));
             member.totalSpentHours = parseFloat((member.totalSpentSeconds / 3600).toFixed(2));
@@ -262,29 +263,32 @@ export default function useCsvUpload(sprintId) {
                 return;
             }
 
-            // Get the first selected file
             const file = result.assets[0];
-            
+
             if (!file || !file.uri) {
                 throw new Error(CONSTANTS.CSV_UPLOAD_ERROR_INVALID_FILE);
             }
 
+            // Set filename in state
+            setFileName(file.name || file.uri.split('/').pop());
+
             // Validate file type (CSV or XLSX)
-            const fileName = file.name.toLowerCase();
-            if (!fileName.endsWith('.csv') && !fileName.endsWith('.xlsx')) {
+            const lowerFileName = (file.name || "").toLowerCase();
+            if (!lowerFileName.endsWith('.csv') && !lowerFileName.endsWith('.xlsx')) {
                 throw new Error(CONSTANTS.CSV_UPLOAD_ERROR_INVALID_FILE);
             }
 
+
             // Step 2: Read file content
             const fileContent = await readFileContent(file.uri);
-            
+
             if (!fileContent || fileContent.trim() === '') {
                 throw new Error(CONSTANTS.CSV_UPLOAD_ERROR_NO_DATA);
             }
 
             // Step 3: Parse CSV
             const parsedData = await parseCsvContent(fileContent);
-            
+
             if (!parsedData.data || parsedData.data.length === 0) {
                 throw new Error(CONSTANTS.CSV_UPLOAD_ERROR_NO_DATA);
             }
@@ -314,6 +318,9 @@ export default function useCsvUpload(sprintId) {
                 unmatchedUsers: processedData.unmatchedUsers,
             });
 
+            // ✅ Return file info so UI can display correct name
+            return { name: file.name || file.uri.split('/').pop() };
+
         } catch (err) {
             // Handle cancellation gracefully
             if (err.message && err.message.includes('User cancelled')) {
@@ -330,13 +337,17 @@ export default function useCsvUpload(sprintId) {
     };
 
     /**
-     * Reset hook state
-     */
-    const reset = () => {
+ * Reset hook state
+ * @param {boolean} fullReset - if true, clears everything (including warnings)
+ */
+    const reset = (fullReset = false) => {
         setIsProcessing(false);
         setError(null);
         setSuccess(false);
-        setWarnings({ missingTickets: [], invalidRows: [], unmatchedUsers: [] });
+
+        if (fullReset) {
+            setWarnings({ missingTickets: [], invalidRows: [], unmatchedUsers: [] });
+        }
     };
 
     return {
@@ -346,5 +357,8 @@ export default function useCsvUpload(sprintId) {
         warnings,
         handleFileUpload,
         reset,
+        fileName,
     };
+
+
 }

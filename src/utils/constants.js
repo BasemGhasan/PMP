@@ -422,7 +422,7 @@ export const CONSTANTS = {
 
     // CSV Upload Screen UI Texts
     CSV_UPLOAD_HEADER_TITLE: "Upload Your Jira Sprint Data",
-    CSV_UPLOAD_SUPPORT_TEXT: "File type supported: CSV only",
+    CSV_UPLOAD_SUPPORT_TEXT: "File type supported: CSV & XLSX only",
     CSV_UPLOAD_BUTTON_REPLACE: "Replace 🔁",
     CSV_UPLOAD_BUTTON_SELECT: "Select 📥",
     CSV_UPLOAD_DELETE: "Delete",
