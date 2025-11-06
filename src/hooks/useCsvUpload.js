@@ -112,13 +112,6 @@ export default function useCsvUpload(sprintId) {
                 return;
             }
 
-            // Check if row meets completion criteria
-            if (!isRowComplete(row)) {
-                // Row doesn't meet completion criteria, ignore completely
-                return;
-            }
-
-            // Row is eligible (Done/Closed with Resolution)
             const issueKey = row[CONSTANTS.CSV_COL_ISSUE_KEY];
             const assignee = row[CONSTANTS.CSV_COL_ASSIGNEE];
             const originalEstimateStr = row[CONSTANTS.CSV_COL_ORIGINAL_ESTIMATE];
@@ -143,6 +136,34 @@ export default function useCsvUpload(sprintId) {
                 return;
             }
 
+            // Initialize member object if first time seeing this assignee
+            if (!members[normalizedAssignee]) {
+                members[normalizedAssignee] = {
+                    totalEstimateSeconds: 0,
+                    totalSpentSeconds: 0,
+                    differenceSeconds: 0,
+                    totalStoryPoints: 0,
+                    completedStoryCount: 0,
+                    totalStoryCount: 0,
+                    completionPercentage: 0,
+                    totalEstimateHours: 0,
+                    totalSpentHours: 0,
+                    differenceHours: 0,
+                };
+            }
+
+            // Count this story as assigned to the user (regardless of status)
+            members[normalizedAssignee].totalStoryCount += 1;
+
+            // Check if row meets completion criteria
+            const isCompleted = isRowComplete(row);
+            
+            if (!isCompleted) {
+                // Row doesn't meet completion criteria, skip time tracking
+                return;
+            }
+
+            // Row is completed (Done/Closed with Resolution)
             // Parse numeric values
             const originalEstimate = parseNumericValue(originalEstimateStr);
             const timeSpent = parseNumericValue(timeSpentStr);
@@ -156,23 +177,6 @@ export default function useCsvUpload(sprintId) {
                 }
                 // Skip this row from numeric calculations
                 return;
-            }
-
-            // Check for invalid/outlier values (already validated in parseNumericValue)
-            // If we got here, values are valid
-
-            // Initialize member object if first time seeing this assignee
-            if (!members[normalizedAssignee]) {
-                members[normalizedAssignee] = {
-                    totalEstimateSeconds: 0,
-                    totalSpentSeconds: 0,
-                    differenceSeconds: 0,
-                    totalStoryPoints: 0,
-                    completedStoryCount: 0,
-                    totalEstimateHours: 0,
-                    totalSpentHours: 0,
-                    differenceHours: 0,
-                };
             }
 
             // Accumulate values for this assignee
@@ -193,6 +197,11 @@ export default function useCsvUpload(sprintId) {
             member.totalEstimateHours = parseFloat((member.totalEstimateSeconds / 3600).toFixed(2));
             member.totalSpentHours = parseFloat((member.totalSpentSeconds / 3600).toFixed(2));
             member.differenceHours = parseFloat((member.differenceSeconds / 3600).toFixed(2));
+            
+            // Calculate completion percentage (rounded to 2 decimals)
+            member.completionPercentage = member.totalStoryCount > 0 
+                ? parseFloat(((member.completedStoryCount / member.totalStoryCount) * 100).toFixed(2))
+                : 0;
         });
 
         // Return processed data

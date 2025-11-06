@@ -214,7 +214,7 @@ export const CONSTANTS = {
     SECTION4: "4.0 Team Performance Metrics",
     METRICS_INPUT_TITLE41: "Story Completion",
     METRICS_INPUT_TITLE42: "Story Point Completion ",
-    METRICS_INPUT_TITLE43: "Estimated VS Actual time",
+    METRICS_INPUT_TITLE43: "Estimated VS Actual Time",
     METRICS_INPUT_PLACEHOLDER41: "Enter the story completion",
     METRICS_INPUT_PLACEHOLDER42: "Enter the story point completion",
     METRICS_INPUT_PLACEHOLDER43: "Enter the estimated vs actual time",
