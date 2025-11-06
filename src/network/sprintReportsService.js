@@ -1,4 +1,4 @@
-import { doc, setDoc, collection, getDoc, query, where, getDocs, orderBy, limit } from "firebase/firestore";
+import { doc, setDoc, collection, getDoc, query, where, getDocs, orderBy, limit, deleteDoc } from "firebase/firestore";
 import { db } from "../../firebaseConfig";
 import { CONSTANTS } from "../utils/constants";
 
@@ -83,6 +83,22 @@ export const getAllSprintReports = async (maxResults = 50) => {
 };
 
 /**
+ * Delete a sprint report by ID
+ * @param {string} reportId - The document ID or sprint ID to delete
+ * @returns {Promise<void>}
+ */
+export const deleteSprintReport = async (reportId) => {
+    try {
+        const reportDocRef = doc(db, CONSTANTS.COLLECTION_SPRINT_REPORTS, reportId);
+        await deleteDoc(reportDocRef);
+        console.log("Sprint report deleted successfully");
+    } catch (error) {
+        console.error("Error deleting sprint report:", error);
+        throw error;
+    }
+};
+
+/**
  * Get sprint reports for a specific sprint ID
  * @param {string} sprintId - The sprint identifier to search for
  * @returns {Promise<Array>} Array of matching sprint report documents
@@ -107,4 +123,6 @@ export const getSprintReportsBySprintId = async (sprintId) => {
         console.error("Error fetching sprint reports by sprint ID:", error);
         throw error;
     }
+
+    
 };

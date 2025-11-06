@@ -1,11 +1,11 @@
 import { StyleSheet } from 'react-native';
 import { backgroundColors, colors } from '../theme/colors';
-import { 
-    spacing, 
-    layout, 
-    typography, 
-    shadows, 
-    borders 
+import {
+    spacing,
+    layout,
+    typography,
+    shadows,
+    borders
 } from '../theme/sizing';
 
 // COMMON REUSABLE PATTERNS
@@ -77,7 +77,7 @@ const commonPatterns = {
         paddingHorizontal: spacing.xxl,
         paddingTop: spacing.header,
     },
-    linkedLabelContainer:{
+    linkedLabelContainer: {
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
@@ -306,9 +306,9 @@ export const screenStyles = StyleSheet.create({
         flexDirection: 'column',
         alignItems: 'center',
         marginTop: 'auto',
-        padding: spacing.xl, 
+        padding: spacing.xl,
         gap: spacing.md,
-        backgroundColor: colors.secondary,       
+        backgroundColor: colors.secondary,
     },
     CreateUserBtns: {
         borderRadius: layout.borderRadius.lg,
@@ -326,7 +326,7 @@ export const screenStyles = StyleSheet.create({
         marginTop: spacing.sm,
         marginLeft: spacing.lg_pct,
     },
-    
+
     // LOGS SCREEN SPECIFIC
     logsTopNavi: {
         borderRadius: layout.borderRadius.none,
@@ -334,7 +334,7 @@ export const screenStyles = StyleSheet.create({
         borderWidth: borders.width.base,
         borderColor: colors.gray[700],
     },
-    logsSprintInfo:{
+    logsSprintInfo: {
         margin: spacing.xl,
     },
     logsDropdowns: {
@@ -454,7 +454,7 @@ export const screenStyles = StyleSheet.create({
     csvUploadUploadButtonContainer: {
         width: '70%',
         maxWidth: 280,
-        marginBottom: 15,
+        marginBottom: 30,
         marginLeft: 40,
     },
     csvUploadUploadButton: {
@@ -473,7 +473,7 @@ export const screenStyles = StyleSheet.create({
         fontSize: 15,
         color: colors.gray?.[500] || '#9CA3AF',
         textAlign: 'center',
-        marginBottom: 10,
+        marginBottom: 20,
     },
     csvUploadDeleteLink: {
         color: colors.danger || 'red',
@@ -554,5 +554,33 @@ export const screenStyles = StyleSheet.create({
         color: colors.gray?.[700] || '#4B5563',
         textAlign: 'center',
         lineHeight: 22,
+        marginBottom: 15,
     },
+    csvUploadFileInfoContainer: {
+        marginTop: 12,
+        marginBottom: 20,
+        marginHorizontal: 10,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    csvUploadFileName: {
+        fontSize: 14,
+        color: colors.textSecondary || '#6B7280',
+        fontWeight: '600',
+        marginBottom: 8,
+    },
+    csvDeleteContainer: {
+       flexDirection: 'row', 
+       alignItems: 'center', 
+       marginTop: 18, 
+       marginLeft: 30
+    },
+    csvDeleteStyle: {
+        flexDirection: 'row', 
+        alignItems: 'center', 
+        marginRight: 45,
+    },
+    csvDeleteButtonsContainer:{
+        flexDirection: 'column'
+    }
 });
