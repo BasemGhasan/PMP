@@ -1,14 +1,16 @@
 import React, { useMemo } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, TouchableOpacity, Animated } from 'react-native';
 import CustomInput from './customInput';
 import CustomDropdown from './customDropdown';
 import Header from '../navigation/header';
 import CustomLink from '../primitives/customLink';
 import CustomOverlay from '../primitives/customOverlay';
 import CustomCard from '../primitives/customCard';
+import { Ionicons } from '@expo/vector-icons';
 import { calculateScoreAndPercentage } from '../../../utils/logCalculations';
 import { useSelector } from 'react-redux';
 import { selectLogs, selectAvailableMemberOptions, selectAvailableSprintOptions } from '../../../store/slices/logsSlice';
+import { useRefreshAnimation } from '../../../hooks/useRefreshAnimation';
 import {
     screenStyles,
     commonPatterns,
@@ -35,6 +37,9 @@ const LogForm = ({
     
     // Get all logs from Redux for filtering
     const allLogs = useSelector(selectLogs);
+    
+    // Custom functions
+    const { rotate, triggerRefresh } = useRefreshAnimation();
     
     // Helper functions to filter options based on submitted logs
     const getAvailableMemberOptions = React.useCallback((sprint, options) => {
@@ -473,11 +478,27 @@ const LogForm = ({
             </View>
             {/* Section 4: Team Performance Metrics */}
             <View style={commonStyles.card}>
-                <Header
-                    style={commonPatterns.transparentSection}
-                    title={CONSTANTS.SECTION4}
-                    titleStyle={[commonStyles.labelStyle, commonStyles.logSectionHeader]}
-                />
+                <View style={commonStyles.flexRowSpaceBetween}>
+                    <Header
+                        style={commonPatterns.transparentSection}
+                        title={CONSTANTS.SECTION4}
+                        titleStyle={[commonStyles.labelStyle, commonStyles.logSectionHeader]}
+                    />
+                    {!isEditMode && (
+                        <TouchableOpacity
+                            onPress={triggerRefresh}
+                            style={screenStyles.refreshIconContainer}
+                        >
+                            <Animated.View style={{ transform: [{ rotate }] }}>
+                                <Ionicons
+                                    name={CONSTANTS.ICON_REFRESH}
+                                    size={layout.icon.md}
+                                    color={colors.primary}
+                                />
+                            </Animated.View>
+                        </TouchableOpacity>
+                    )}
+                </View>
                 <CustomInput
                     label={CONSTANTS.METRICS_INPUT_TITLE41}
                     placeholder={isEditMode ? '' : CONSTANTS.METRICS_INPUT_PLACEHOLDER41}
@@ -487,7 +508,7 @@ const LogForm = ({
                     value={formik.values[CONSTANTS.FIELD_METRICS_STORY_COMPLETION]}
                     error={formik.errors[CONSTANTS.FIELD_METRICS_STORY_COMPLETION]}
                     touched={formik.touched[CONSTANTS.FIELD_METRICS_STORY_COMPLETION]}
-                    disabled={readOnly}
+                    disabled={true}
                 />
                 <CustomInput
                     label={CONSTANTS.METRICS_INPUT_TITLE42}
@@ -498,7 +519,7 @@ const LogForm = ({
                     value={formik.values[CONSTANTS.FIELD_METRICS_STORY_POINT_COMPLETION]}
                     error={formik.errors[CONSTANTS.FIELD_METRICS_STORY_POINT_COMPLETION]}
                     touched={formik.touched[CONSTANTS.FIELD_METRICS_STORY_POINT_COMPLETION]}
-                    disabled={readOnly}
+                    disabled={true}
                 />
                 <CustomInput
                     label={CONSTANTS.METRICS_INPUT_TITLE43}
@@ -509,7 +530,7 @@ const LogForm = ({
                     value={formik.values[CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
                     error={formik.errors[CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
                     touched={formik.touched[CONSTANTS.FIELD_METRICS_DEV_PRACTICE_COMPLETION]}
-                    disabled={readOnly}
+                    disabled={true}
                 />
             </View>
             {isEditMode && !readOnly && (

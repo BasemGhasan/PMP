@@ -555,4 +555,9 @@ export const screenStyles = StyleSheet.create({
         textAlign: 'center',
         lineHeight: 22,
     },
+    refreshIconContainer: {
+        padding: spacing.xs,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
 });
