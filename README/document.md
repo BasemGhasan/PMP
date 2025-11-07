@@ -18,6 +18,7 @@ This application follows a component-based architecture with clear separation of
 - *Visualization:* React Native Chart Kit
 - *Local Storage:* AsyncStorage for session persistence
 - *Email Service:* MailJet for sending emails
+- *File Processing:* Expo Document Picker, Expo File System, PapaParse for CSV/XLSX parsing
 
 <br>
 
@@ -27,7 +28,7 @@ This application follows a component-based architecture with clear separation of
 
 ## Application Modules
 
-The PMP application is organized into five core modules, each providing specific functionality for project management and performance tracking:
+The PMP application is organized into six core modules, each providing specific functionality for project management and performance tracking:
 
 ### 🔐 Authentication Module
 *Location:* `src/ui/features/authentication/`
@@ -141,7 +142,7 @@ Intelligent performance analysis powered by Google Gemini API with caching and i
 ### 📊 Dashboard Module
 *Location:* `src/ui/features/dashboard/`
 
-Multi-functional dashboard system providing three core interfaces: performance analytics with AI insights, sprint log management, and user administration - all with role-based access control.
+Multi-functional dashboard system providing four core interfaces: performance analytics with AI insights, sprint log management, user administration, and CSV-based metrics upload - all with role-based access control.
 
 <br>
 
@@ -151,17 +152,77 @@ Multi-functional dashboard system providing three core interfaces: performance a
 
 **Key Features:**
 - **Access Dashboard (Role-Based)** - Permission-controlled access with different views for admins, team managers, and team members
-- **Switch View** - Toggle between dashboard perspectives (charts, logs, users)
+- **Switch View** - Toggle between dashboard perspectives (charts, logs, users, upload)
 
 **Screen Components:**
 - `chartsScreen.js` - Performance analytics with three chart types, AI insights, and role-based user selection
 - `logsScreen.js` - Sprint log hub that adapts by role — history-only for members, submit/history toggle for admins
 - `usersScreen.js` - User directory with search, role-based filtering, and management navigation
+- `uploadScreen.js` - Sprint selection interface with upload status tracking and CSV upload navigation
 
 **Chart System Components:**
 - `chartsContainer.js` - Container with form validation, member selection, and state management
 - `lineChart.js` - Reusable chart component using react-native-chart-kit with custom styling
 - `chartsForm.js` - Chart display with AI insights, refresh functionality, and performance statistics
+
+---
+
+### 📤 CSV Upload Module
+*Location:* `src/ui/features/csvUpload/`
+
+Automated metrics calculation system that processes Jira CSV/XLSX exports to compute team performance metrics with intelligent validation and error handling.
+
+<br>
+
+**Key Features:**
+- **File Upload** - Support for CSV and XLSX file formats from Jira exports
+- **Automated Metric Calculation** - Computes story completion, story points, and time tracking metrics per team member
+- **Data Validation** - Multi-layer validation with user matching, completion criteria, and data quality checks
+- **Auto-fill Integration** - Automatically populates Section 4 metrics in sprint log forms via refresh button
+- **Upload Status Tracking** - Visual indicators showing which sprints have uploaded data
+
+**Components:**
+- `csvUploadScreen.js` - Main upload interface with file selection, processing feedback, and validation warnings
+
+**Business Logic:**
+- `useCsvUpload.js` - Custom hook handling file parsing, metric calculation, and Firestore operations
+- `useSprintUploadStatus.js` - Tracks which sprints have uploaded data for status display
+
+**Service Layer:**
+- `sprintReportsService.js` - Firestore operations for sprint report CRUD operations
+
+**Metric Calculations:**
+The system processes each CSV row and computes per-member metrics:
+- **Story Completion Percentage** - (Completed stories / Total assigned stories) × 100
+- **Total Story Points** - Sum of story points from completed tasks
+- **Time Tracking** - Estimated vs actual time with difference calculation in hours
+
+**Completion Criteria:**
+A task counts as "completed" only if:
+- Status is "Done" OR "Closed" AND
+- Resolution field is not empty
+
+**Required CSV Columns:**
+- Status
+- Resolution
+- Issue key
+- Assignee
+- Σ Original Estimate
+- Σ Time Spent
+- Custom field (Story Points)
+
+**Validation & Error Handling:**
+- Missing columns detection with specific error messaging
+- Unmatched users warning (CSV assignees not in system)
+- Missing time data tracking for completed tasks
+- Invalid data row detection and logging
+
+**Integration with Sprint Logs:**
+Section 4 of the log form includes a refresh button that:
+1. Validates sprint and team member selection
+2. Fetches corresponding sprint report from Firestore
+3. Retrieves user's userId to match CSV assignee data
+4. Auto-fills the three metrics fields with calculated values
 
 ---
 
@@ -224,9 +285,12 @@ The application uses Redux Toolkit for global state management with a modular sl
 - **useAuthForm.js** - Handles authentication form logic and validation
 - **useChartData.js** - Processes chart data with filtering and aggregation logic
 - **useChartInsights.js** - Manages AI-generated insights for performance charts
+- **useCsvUpload.js** - Manages CSV file upload, parsing, metric calculation, and Firestore write operations
 - **useMemberOptions.js** - Provides role-based user filtering with automatic permission checks
 - **useProfilePictureManager.js** - Encapsulates image upload/deletion with callback pattern for decoupled success handling
+- **useRefreshAnimation.js** - Provides reusable rotation animation for refresh buttons across components
 - **useSprintAggregation.js** - Aggregates sprint data from logs with memoization for performance
+- **useSprintUploadStatus.js** - Fetches and manages sprint report upload status for UI indicators
 - **useUserDetails.js** - Manages user data fetching with profile pictures and loading states
 
 ---
@@ -245,7 +309,10 @@ Navigation is managed by React Navigation with authentication-based routing:
 loginScreen.js, forgotPasswordScreen.js
 
 - **Dashboard (src/ui/features/dashboard/):** 
-chartsScreen.js, logsScreen.js, usersScreen.js
+chartsScreen.js, logsScreen.js, usersScreen.js, uploadScreen.js
+
+- **CSV Upload (src/ui/features/csvUpload/):** 
+csvUploadScreen.js
 
 - **Sprint Log (src/ui/features/sprintLog/):** 
 editLogsScreen.js, logsHistoryScreen.js, submitLogsScreen.js
@@ -294,8 +361,23 @@ smart_pmp/
 └── src/
     ├── assets/                     # Images, logos, and static resources
     ├── hooks/                      # Custom React hooks for state management
+    │   ├── useAuthForm.js          # Authentication form logic
+    │   ├── useChartData.js         # Chart data processing
+    │   ├── useChartInsights.js     # AI insights management
+    │   ├── useCsvUpload.js         # CSV upload and metric calculation
+    │   ├── useMemberOptions.js     # Role-based user filtering
+    │   ├── useProfilePictureManager.js  # Image upload/deletion
+    │   ├── useRefreshAnimation.js  # Reusable rotation animation
+    │   ├── useSprintAggregation.js # Sprint data aggregation
+    │   ├── useSprintUploadStatus.js # Sprint upload status tracking
+    │   └── useUserDetails.js       # User data fetching
     ├── network/                    # API services and backend communication
+    │   ├── authService.js          # Authentication utilities
+    │   ├── logsService.js          # Sprint log operations
+    │   ├── sprintReportsService.js # Sprint report CRUD operations
+    │   ├── usersService.js         # User management operations
     │   └── aiService/              # AI integration services (Gemini)
+    │       └── gemini.js           # AI service integration
     ├── store/                      # Redux store configuration and slices
     │   ├── store.js                # Redux store setup
     │   └── slices/                 # Redux state slices
@@ -306,6 +388,7 @@ smart_pmp/
     │   ├── components/             # Reusable UI components (atomic to organism level)
     │   │   ├── charts/             # Chart-specific components
     │   │   ├── forms/              # Form-related components
+    │   │   ├── layouts/            # Layout components (DashboardLayout)
     │   │   ├── navigation/         # Navigation components
     │   │   └── primitives/         # Basic UI building blocks
     │   ├── design/                 # Design system and styling
@@ -313,12 +396,27 @@ smart_pmp/
     │   │   ├── theme/              # Color schemes and sizing tokens
     │   │   └── assets.js           # Centralized asset imports
     │   ├── features/               # Feature-based screen organization
-    │   │   ├── authentication/    # Login and password recovery
+    │   │   ├── authentication/     # Login and password recovery
+    │   │   ├── csvUpload/          # CSV upload screen
     │   │   ├── dashboard/          # Main dashboard screens
     │   │   ├── sprintLog/          # Sprint logging functionality
     │   │   └── userManagement/     # User CRUD operations
+    │   ├── navigation/             # Navigation configuration
+    │   │   ├── authStack.js        # Authentication stack navigator
+    │   │   ├── mainStack.js        # Main app stack navigator
+    │   │   └── bottomNavi.js       # Bottom tab navigator
     │   └── main.js                 # Onboarding screen
-    └── utils/                      # General utility functions and constants
+    ├── utils/                      # General utility functions and constants
+    │   ├── constants.js            # App constants and configuration
+    │   ├── localStorage.js         # AsyncStorage utilities
+    │   ├── logCalculations.js      # Performance scoring algorithms
+    │   └── navigation.js           # Navigation utilities
+    └── validations/                # Centralized validation schemas
+        ├── authSchemas.js          # Authentication validations
+        ├── chartSchemas.js         # Chart filter validations
+        ├── logSchemas.js           # Sprint log validations
+        ├── userSchemas.js          # User management validations
+        └── index.js                # Central exports
 ```
 
 &nbsp;
@@ -335,6 +433,7 @@ The server architecture is built around Firebase services with custom abstractio
 - **usersService.js** - User CRUD operations with role validation and profile management
 - **logsService.js** - Sprint log management with automated scoring and performance tracking
 - **authService.js** - Authentication utilities, session management, and role-based access control
+- **sprintReportsService.js** - Sprint report CRUD operations for CSV upload data with Firestore integration
 
 #### Business Logic Layer (src/utils/)
 - **logCalculations.js** - Performance scoring algorithms and analytics calculations
@@ -376,6 +475,131 @@ User Action → Component Handler → Validation → Service Layer → Firebase 
 
 ---
 
+## Firestore Database Structure
+
+The application uses Firebase Firestore with three main collections:
+
+### 1. users Collection
+**Purpose:** User profile information and authentication details
+
+**Structure:**
+```javascript
+users/{userId}
+{
+  id: string,                    // Auto-generated document ID
+  email: string,                 // User's email (unique)
+  fullName: string,              // Display name
+  userId: string,                // Jira user ID (matches CSV assignee)
+  role: string,                  // "admin" | "manager" | "team member"
+  team: string,                  // "teamA" | "teamB" | "teamC"
+  profilePicture?: string,       // Optional: Firebase Storage URL
+  createdAt?: string,            // ISO timestamp
+  passwordReset?: {              // Optional: Password reset data
+    code: string,                // 6-digit verification code
+    expiresAt: string,           // ISO timestamp
+    email: string
+  }
+}
+```
+
+**Indexes:** `email`, `userId`, `role`
+
+---
+
+### 2. logs Collection
+**Purpose:** Sprint review logs with performance evaluations
+
+**Structure:**
+```javascript
+logs/{logId}
+{
+  sprint: string,                              // Sprint ID (e.g., "24Q4.1")
+  teamMember: string,                          // User document ID
+  createdAt: string,                           // ISO timestamp
+  submittedBy: string,                         // Submitter document ID
+  submitterRole: string,                       // Submitter role
+  teamId: string,                              // Team identifier
+  
+  // Section 1: Process Compliance (4 fields + optional notes)
+  compliance_prCreation: string,
+  compliance_prNotification: string,
+  compliance_ticketCreation: string,
+  compliance_ticketDayEndUpdate: string,
+  
+  // Section 2: Code Quality (2 fields + optional notes)
+  quality_unitTest: string,
+  quality_freeFormCodeSmells: string,
+  
+  // Section 3: Team Engagement (2 fields + optional notes)
+  engagement_participation: string,
+  engagement_collaboration: string,
+  
+  // Section 4: Team Performance Metrics (auto-filled from CSV)
+  metrics_storyCompletion: string,             // Completion % (e.g., "75.5")
+  metrics_storyPointCompletion: string,        // Story points (e.g., "34")
+  metrics_devPracticeCompletion: string        // Time diff in hours (e.g., "-2.5")
+}
+```
+
+**Indexes:** Composite (`teamMember`, `sprint`), Single (`sprint`, `createdAt`)
+
+---
+
+### 3. sprintReports Collection
+**Purpose:** Calculated metrics from CSV uploads for auto-filling sprint logs
+
+**Structure:**
+```javascript
+sprintReports/{sprintId}
+{
+  sprintId: string,                            // Sprint ID (document ID)
+  uploadedAt: string,                          // ISO timestamp
+  
+  members: {
+    [userId: string]: {                        // Keyed by Jira userId (lowercase)
+      completedStoryCount: number,             // Completed stories
+      totalStoryCount: number,                 // Total assigned stories
+      completionPercentage: number,            // (completed/total) * 100
+      totalStoryPoints: number,                // Sum of story points
+      totalEstimateSeconds: number,            // Time estimate (seconds)
+      totalSpentSeconds: number,               // Actual time (seconds)
+      differenceSeconds: number,               // Estimate - Actual
+      totalEstimateHours: number,              // Hours (2 decimals)
+      totalSpentHours: number,                 // Hours (2 decimals)
+      differenceHours: number                  // Hours (2 decimals)
+    }
+  },
+  
+  missingTickets: string[]                     // Issue keys with missing data (Estimated/actual time)
+}
+```
+
+**Example:**
+```javascript
+sprintReports/24Q4.1
+{
+  sprintId: "24Q4.1",
+  uploadedAt: "2025-11-07T10:30:00.000Z",
+  members: {
+    "user01": {
+      completedStoryCount: 8,
+      totalStoryCount: 10,
+      completionPercentage: 80.00,
+      totalStoryPoints: 34,
+      totalEstimateHours: 40.00,
+      totalSpentHours: 42.00,
+      differenceHours: -2.00
+      // ... other fields
+    }
+  },
+  missingTickets: ["PROJ-123"]
+}
+```
+
+**Indexes:** `sprintId`, `uploadedAt`
+
+---
+
 ## Server-Side Security
 
 *Data Validation:* Multi-layer validation ensuring data integrity
@@ -390,6 +614,10 @@ User Action → Component Handler → Validation → Service Layer → Firebase 
 ```
 src/
 ├── network/                        # Data layer - API services and backend communication
+│   ├── authService.js              # Authentication utilities
+│   ├── logsService.js              # Sprint log operations
+│   ├── sprintReportsService.js     # Sprint report CRUD operations
+│   ├── usersService.js             # User management operations
 │   └── aiService/                  # AI service integration (Gemini API)
 └── utils/                          # Business logic and utility functions
     ├── logCalculations.js          # Performance scoring algorithms
