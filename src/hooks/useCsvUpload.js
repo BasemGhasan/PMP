@@ -150,6 +150,7 @@ export default function useCsvUpload(sprintId) {
                     totalEstimateHours: 0,
                     totalSpentHours: 0,
                     differenceHours: 0,
+                    incompleteStoryIds: [], // Track incomplete story Issue keys
                 };
             }
 
@@ -160,7 +161,12 @@ export default function useCsvUpload(sprintId) {
             const isCompleted = isRowComplete(row);
             
             if (!isCompleted) {
-                // Row doesn't meet completion criteria, skip time tracking
+                // Row doesn't meet completion criteria
+                // Track incomplete story Issue key
+                if (issueKey && String(issueKey).trim() !== '') {
+                    members[normalizedAssignee].incompleteStoryIds.push(String(issueKey).trim());
+                }
+                // Skip time tracking for incomplete stories
                 return;
             }
 

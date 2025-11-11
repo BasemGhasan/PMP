@@ -44,7 +44,7 @@ export default function ChartsScreen({
     } = useChartData(selectedValue, activeButton, isTeamMember, user?.id);
 
     // Use custom hook for sprint report data (bar chart)
-    const { storyCompletionData, sprintsWithMissingData, fullSprintData: storyCompletionSprintData } = useSprintReportData(selectedValue, activeButton, isTeamMember, user?.id);
+    const { storyCompletionData, sprintsWithMissingData, fullSprintData: storyCompletionSprintData, incompleteStoryIds } = useSprintReportData(selectedValue, activeButton, isTeamMember, user?.id);
 
     // Use custom hook for story point data (line chart)
     const { storyPointData, sprintsWithMissingData: sprintsWithMissingStoryPointData, fullSprintData: storyPointSprintData } = useStoryPointData(selectedValue, activeButton, isTeamMember, user?.id);
@@ -145,6 +145,7 @@ export default function ChartsScreen({
                     isInsightLoading={isStoryCompletionInsightLoading}
                     onRefreshInsight={() => handleRefreshInsight(CONSTANTS.STORY_COMPLETION_CHART)}
                     chartType="bar"
+                    incompleteStoryIds={incompleteStoryIds}
                 />
                 <ChartsForm
                     label={CONSTANTS.STORY_POINT_COMPLETION_CHART}
@@ -154,7 +155,6 @@ export default function ChartsScreen({
                     aiInsight={storyPointInsight}
                     isInsightLoading={isStoryPointInsightLoading}
                     onRefreshInsight={() => handleRefreshInsight(CONSTANTS.STORY_POINT_COMPLETION_CHART)}
-                    chartType="line"
                 />
             </ScrollView>
         </View>

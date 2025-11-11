@@ -18,6 +18,7 @@ export default function useSprintReportData(selectedValue, activeButton, isTeamM
     });
     const [sprintsWithMissingData, setSprintsWithMissingData] = useState([]);
     const [fullSprintData, setFullSprintData] = useState([]);
+    const [incompleteStoryIds, setIncompleteStoryIds] = useState([]);
 
     useEffect(() => {
         const fetchAndProcessReports = async () => {
@@ -30,6 +31,7 @@ export default function useSprintReportData(selectedValue, activeButton, isTeamM
                 });
                 setSprintsWithMissingData([]);
                 setFullSprintData([]);
+                setIncompleteStoryIds([]);
                 return;
             }
 
@@ -44,6 +46,7 @@ export default function useSprintReportData(selectedValue, activeButton, isTeamM
                     });
                     setSprintsWithMissingData([]);
                     setFullSprintData([]);
+                    setIncompleteStoryIds([]);
                     return;
                 }
 
@@ -66,6 +69,7 @@ export default function useSprintReportData(selectedValue, activeButton, isTeamM
 
                 // Process sprint reports
                 const sprintData = {};
+                const allIncompleteIds = []; // Collect all incomplete story IDs
                 
                 allReports.forEach(report => {
                     const sprintId = report.sprintId;
@@ -88,6 +92,11 @@ export default function useSprintReportData(selectedValue, activeButton, isTeamM
                                 totalCompletion += memberData.completionPercentage || 0;
                                 memberCount++;
                                 submittedMembers.add(memberUserId);
+                                
+                                // Collect incomplete story IDs for this team member
+                                if (memberData.incompleteStoryIds && Array.isArray(memberData.incompleteStoryIds)) {
+                                    allIncompleteIds.push(...memberData.incompleteStoryIds);
+                                }
                             }
                         });
 
@@ -105,6 +114,11 @@ export default function useSprintReportData(selectedValue, activeButton, isTeamM
                             sprintData[sprintId] = {
                                 completionPercentage: memberData.completionPercentage || 0,
                             };
+                            
+                            // Collect incomplete story IDs for this individual user
+                            if (memberData.incompleteStoryIds && Array.isArray(memberData.incompleteStoryIds)) {
+                                allIncompleteIds.push(...memberData.incompleteStoryIds);
+                            }
                         }
                     }
                 });
@@ -175,6 +189,7 @@ export default function useSprintReportData(selectedValue, activeButton, isTeamM
                 });
                 setSprintsWithMissingData(missingDataSprints);
                 setFullSprintData(formattedSprintData);
+                setIncompleteStoryIds(allIncompleteIds); // Set the collected incomplete IDs
             } catch (error) {
                 console.error('Error fetching sprint report data:', error);
                 setStoryCompletionData({
@@ -183,11 +198,12 @@ export default function useSprintReportData(selectedValue, activeButton, isTeamM
                 });
                 setSprintsWithMissingData([]);
                 setFullSprintData([]);
+                setIncompleteStoryIds([]);
             }
         };
 
         fetchAndProcessReports();
     }, [selectedValue, userId, isTeamMember, activeButton]);
 
-    return { storyCompletionData, sprintsWithMissingData, fullSprintData };
+    return { storyCompletionData, sprintsWithMissingData, fullSprintData, incompleteStoryIds };
 }

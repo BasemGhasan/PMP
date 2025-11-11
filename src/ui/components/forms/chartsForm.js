@@ -13,7 +13,7 @@ import {
     componentStyles,
 } from '../../design';
 
-const ChartsForm = ({ label, data, activeButton, sprintsWithMissingLogs = [], aiInsight, isInsightLoading, onRefreshInsight, chartType = 'line' }) => {
+const ChartsForm = ({ label, data, activeButton, sprintsWithMissingLogs = [], aiInsight, isInsightLoading, onRefreshInsight, chartType = 'line', incompleteStoryIds = [] }) => {
     const { datasets, labels } = data;
     const { rotate, triggerRefresh } = useRefreshAnimation(onRefreshInsight);
     let topPerformer = '';
@@ -83,6 +83,17 @@ const ChartsForm = ({ label, data, activeButton, sprintsWithMissingLogs = [], ai
                             </Text>
                         ))}
                         . This data inconsistency might effect the insights accuracy
+                    </Text>
+                )}
+                {incompleteStoryIds.length > 0 && (
+                    <Text style={componentStyles.warningText}>
+                        * Incomplete story/stories:{' '}
+                        {incompleteStoryIds.map((storyId, index) => (
+                            <Text key={storyId}>
+                                <Text style={{ fontWeight: 'bold' }}>{storyId}</Text>
+                                {index < incompleteStoryIds.length - 1 ? ', ' : ''}
+                            </Text>
+                        ))}
                     </Text>
                 )}
             </View>

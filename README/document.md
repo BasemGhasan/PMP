@@ -196,6 +196,7 @@ The system processes each CSV row and computes per-member metrics:
 - **Story Completion Percentage** - (Completed stories / Total assigned stories) × 100
 - **Total Story Points** - Sum of story points from completed tasks
 - **Time Tracking** - Estimated vs actual time with difference calculation in hours
+- **Incomplete Story Tracking** - Captures Issue keys of all incomplete stories per team member
 
 **Completion Criteria:**
 A task counts as "completed" only if:
@@ -566,7 +567,8 @@ sprintReports/{sprintId}
       differenceSeconds: number,               // Estimate - Actual
       totalEstimateHours: number,              // Hours (2 decimals)
       totalSpentHours: number,                 // Hours (2 decimals)
-      differenceHours: number                  // Hours (2 decimals)
+      differenceHours: number,                 // Hours (2 decimals)
+      incompleteStoryIds: string[]             // Issue keys of incomplete stories
     }
   },
   
@@ -588,7 +590,8 @@ sprintReports/24Q4.1
       totalStoryPoints: 34,
       totalEstimateHours: 40.00,
       totalSpentHours: 42.00,
-      differenceHours: -2.00
+      differenceHours: -2.00,
+      incompleteStoryIds: ["PROJ-124", "PROJ-125"]
       // ... other fields
     }
   },
