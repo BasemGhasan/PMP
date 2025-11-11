@@ -25,6 +25,7 @@ const chartMetricMapping = {
     "Overall Quality": { key: 'quality_score', name: 'Code Quality' },
     "Overall Engagement": { key: 'engagement_score', name: 'Engagement' },
     "Story Completion %": { key: 'story_completion_percentage', name: 'Story Completion' },
+    "Story Point Completion": { key: 'story_point_completion', name: 'Story Point Completion' },
 };
 
 /**
@@ -59,6 +60,11 @@ const geminiApiClient = {
             if (chartType === "Story Completion %") {
                 if (sprint.story_completion_percentage == null) {
                     throw new Error(`Validation Error: Sprint object is missing required field 'story_completion_percentage'.`);
+                }
+            } else if (chartType === "Story Point Completion") {
+                // For story point completion chart, only validate story_point_completion
+                if (sprint.story_point_completion == null) {
+                    throw new Error(`Validation Error: Sprint object is missing required field 'story_point_completion'.`);
                 }
             } else {
                 // For other charts, validate the three standard scores

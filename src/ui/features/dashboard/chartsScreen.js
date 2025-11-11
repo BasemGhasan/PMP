@@ -14,6 +14,7 @@ import { selectUser } from '../../../store/slices/authSlice';
 import useChartData from "../../../hooks/useChartData";
 import useChartInsights from "../../../hooks/useChartInsights";
 import useSprintReportData from "../../../hooks/useSprintReportData";
+import useStoryPointData from "../../../hooks/useStoryPointData";
 import {
     colors,
     screenStyles,
@@ -45,18 +46,23 @@ export default function ChartsScreen({
     // Use custom hook for sprint report data (bar chart)
     const { storyCompletionData, sprintsWithMissingData, fullSprintData: storyCompletionSprintData } = useSprintReportData(selectedValue, activeButton, isTeamMember, user?.id);
 
+    // Use custom hook for story point data (line chart)
+    const { storyPointData, sprintsWithMissingData: sprintsWithMissingStoryPointData, fullSprintData: storyPointSprintData } = useStoryPointData(selectedValue, activeButton, isTeamMember, user?.id);
+
     // Use custom hook for AI insights
     const {
         complianceInsight,
         qualityInsight,
         engagementInsight,
         storyCompletionInsight,
+        storyPointInsight,
         isComplianceInsightLoading,
         isQualityInsightLoading,
         isEngagementInsightLoading,
         isStoryCompletionInsightLoading,
+        isStoryPointInsightLoading,
         handleRefreshInsight,
-    } = useChartInsights(fullSprintData, selectedValue, storyCompletionSprintData);
+    } = useChartInsights(fullSprintData, selectedValue, storyCompletionSprintData, storyPointSprintData);
 
     return (
         <View style={commonPatterns.screenContainer}>
@@ -139,6 +145,16 @@ export default function ChartsScreen({
                     isInsightLoading={isStoryCompletionInsightLoading}
                     onRefreshInsight={() => handleRefreshInsight(CONSTANTS.STORY_COMPLETION_CHART)}
                     chartType="bar"
+                />
+                <ChartsForm
+                    label={CONSTANTS.STORY_POINT_COMPLETION_CHART}
+                    data={storyPointData}
+                    activeButton={activeButton}
+                    sprintsWithMissingLogs={sprintsWithMissingStoryPointData}
+                    aiInsight={storyPointInsight}
+                    isInsightLoading={isStoryPointInsightLoading}
+                    onRefreshInsight={() => handleRefreshInsight(CONSTANTS.STORY_POINT_COMPLETION_CHART)}
+                    chartType="line"
                 />
             </ScrollView>
         </View>
