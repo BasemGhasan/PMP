@@ -1,15 +1,22 @@
-import React from "react";
+import React, { useCallback, useState } from "react";
 import {
     View,
     ActivityIndicator,
     FlatList,
-    Text
+    Text,
+    RefreshControl
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import CustomCard from '../../components/primitives/customCard';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectUser } from '../../../store/slices/authSlice';
-import { selectLogsLoading, selectLogsLoadingMore, selectLogsHasMore, loadMoreLogs as loadMoreLogsAction } from '../../../store/slices/logsSlice';
+import {
+    selectLogsLoading,
+    selectLogsLoadingMore,
+    selectLogsHasMore,
+    loadMoreLogs,
+    refreshLogs // Import refreshLogs
+} from '../../../store/slices/logsSlice';
 import useSprintAggregation from "../../../hooks/useSprintAggregation";
 import {
     colors,
@@ -26,10 +33,22 @@ export default function LogsHistoryScreen() {
     const loadingMore = useSelector(selectLogsLoadingMore);
     const hasMore = useSelector(selectLogsHasMore);
     const sprints = useSprintAggregation();
-    
-    const loadMoreLogs = () => {
-        dispatch(loadMoreLogsAction(user));
+    const [refreshing, setRefreshing] = useState(false);
+
+    const loadMoreLogsHandler = () => {
+        if (hasMore && !loadingMore) {
+            dispatch(loadMoreLogs(user));
+        }
     };
+
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        try {
+            await dispatch(refreshLogs(user)); //  Use refreshLogs, not fetchLogs/loadMoreLogs
+        } finally {
+            setRefreshing(false);
+        }
+    }, [dispatch, user]);
 
     const formatDate = (date) => {
         const options = { year: 'numeric', month: 'short', day: 'numeric' };
@@ -48,7 +67,7 @@ export default function LogsHistoryScreen() {
         );
     };
 
-    if (loading) {
+    if (loading && !refreshing) {
         return (
             <View style={commonStyles.loadingContainer}>
                 <ActivityIndicator size="large" color={colors.primary} />
@@ -57,33 +76,43 @@ export default function LogsHistoryScreen() {
     }
 
     return (
-            <FlatList
-                data={sprints}
-                keyExtractor={(item) => item.sprintNumber.toString()}
-                renderItem={({ item }) => (
-                    <CustomCard
-                        style={screenStyles.LogsList}
-                        title={CONSTANTS.SPRINT_CARD_TITLE.replace('%s', item.sprintNumber)}
-                        subtitle={CONSTANTS.SPRINT_CARD_SUBTITLE.replace('%s', formatDate(item.latestDate))}
-                        icon="chevron-forward"
-                        onPress={() => navigation.navigate(CONSTANTS.SCREEN_EDIT_LOG, { sprintNumber: item.sprintNumber })}
-                    />
-                )}
-                contentContainerStyle={screenStyles.LogsHistoryContainer}
-                // Infinite scroll optimizations
-                onEndReached={hasMore ? loadMoreLogs : null}
-                onEndReachedThreshold={0.1}
-                ListFooterComponent={renderFooter}
-                // Performance optimizations
-                initialNumToRender={20}
-                maxToRenderPerBatch={10}
-                windowSize={8}
-                removeClippedSubviews={true}
-                getItemLayout={(data, index) => ({
-                    length: 80, // Approximate height of CustomCard
-                    offset: 80 * index,
-                    index,
-                })}
-            />
+        <FlatList
+            data={sprints}
+            keyExtractor={(item) => item.sprintNumber.toString()}
+            renderItem={({ item }) => (
+                <CustomCard
+                    style={screenStyles.LogsList}
+                    title={CONSTANTS.SPRINT_CARD_TITLE.replace('%s', item.sprintNumber)}
+                    subtitle={CONSTANTS.SPRINT_CARD_SUBTITLE.replace('%s', formatDate(item.latestDate))}
+                    icon="chevron-forward"
+                    onPress={() =>
+                        navigation.navigate(CONSTANTS.SCREEN_EDIT_LOG, {
+                            sprintNumber: item.sprintNumber,
+                        })
+                    }
+                />
+            )}
+            contentContainerStyle={screenStyles.LogsHistoryContainer}
+            onEndReached={loadMoreLogsHandler}
+            onEndReachedThreshold={0.1}
+            ListFooterComponent={renderFooter}
+            refreshControl={
+                <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
+                    colors={[colors.primary]}
+                    tintColor={colors.primary}
+                />
+            }
+            initialNumToRender={20}
+            maxToRenderPerBatch={10}
+            windowSize={8}
+            removeClippedSubviews
+            getItemLayout={(data, index) => ({
+                length: 80,
+                offset: 80 * index,
+                index,
+            })}
+        />
     );
 }
