@@ -24,6 +24,7 @@ const chartMetricMapping = {
     "Overall Compliance": { key: 'compliance_score', name: 'Process Compliance' },
     "Overall Quality": { key: 'quality_score', name: 'Code Quality' },
     "Overall Engagement": { key: 'engagement_score', name: 'Engagement' },
+    "Story Completion %": { key: 'story_completion_percentage', name: 'Story Completion' },
 };
 
 /**
@@ -47,9 +48,23 @@ const geminiApiClient = {
         if (!Array.isArray(sprintData) || sprintData.length === 0) {
             throw new Error("Validation Error: 'sprintData' must be a non-empty array.");
         }
+        
+        // Validate required fields based on chart type
         for (const sprint of sprintData) {
-            if (sprint.sprint_number == null || sprint.compliance_score == null || sprint.quality_score == null || sprint.engagement_score == null) {
-                throw new Error(`Validation Error: Sprint object is missing required fields (sprint_number, compliance_score, quality_score, engagement_score).`);
+            if (sprint.sprint_number == null) {
+                throw new Error(`Validation Error: Sprint object is missing required field 'sprint_number'.`);
+            }
+            
+            // For story completion chart, only validate story_completion_percentage
+            if (chartType === "Story Completion %") {
+                if (sprint.story_completion_percentage == null) {
+                    throw new Error(`Validation Error: Sprint object is missing required field 'story_completion_percentage'.`);
+                }
+            } else {
+                // For other charts, validate the three standard scores
+                if (sprint.compliance_score == null || sprint.quality_score == null || sprint.engagement_score == null) {
+                    throw new Error(`Validation Error: Sprint object is missing required fields (compliance_score, quality_score, engagement_score).`);
+                }
             }
         }
 
@@ -139,6 +154,12 @@ ${isTeamData ? "5. For team data, factor in submission counts '(X/Y members subm
 
             if (!response.ok) {
                 const errorMessage = responseData?.error?.message || `API call failed with status: ${response.status}`;
+                console.error(`API Error Details:`, {
+                    status: response.status,
+                    statusText: response.statusText,
+                    errorMessage: errorMessage,
+                    fullError: responseData?.error
+                });
                 throw new Error(errorMessage);
             }
 

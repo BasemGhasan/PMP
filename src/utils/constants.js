@@ -242,6 +242,7 @@ export const CONSTANTS = {
     ENGAGEMENT_CHART: "Overall Engagement",
     QUALITY_CHART: "Overall Quality",
     COMPLIANCE_CHART: "Overall Compliance",
+    STORY_COMPLETION_CHART: "Story Completion %",
 
     // Dropdown Options
     USER_OPTIONS: [

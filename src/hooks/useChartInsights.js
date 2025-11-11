@@ -8,15 +8,18 @@ import { CONSTANTS } from '../ui/design';
  * Custom hook to manage AI insights for chart data
  * @param {Array} fullSprintData - The complete sprint data array
  * @param {string} selectedValue - Selected team member or team ID
+ * @param {Array} storyCompletionSprintData - The story completion sprint data array for bar chart
  * @returns {object} Insight states and handlers
  */
-export default function useChartInsights(fullSprintData, selectedValue) {
+export default function useChartInsights(fullSprintData, selectedValue, storyCompletionSprintData = []) {
     const [complianceInsight, setComplianceInsight] = useState('');
     const [qualityInsight, setQualityInsight] = useState('');
     const [engagementInsight, setEngagementInsight] = useState('');
+    const [storyCompletionInsight, setStoryCompletionInsight] = useState('');
     const [isComplianceInsightLoading, setIsComplianceInsightLoading] = useState(false);
     const [isQualityInsightLoading, setIsQualityInsightLoading] = useState(false);
     const [isEngagementInsightLoading, setIsEngagementInsightLoading] = useState(false);
+    const [isStoryCompletionInsightLoading, setIsStoryCompletionInsightLoading] = useState(false);
     
     // Use ref to track if insights have been loaded for current data
     const loadedDataHashRef = useRef(null);
@@ -65,23 +68,31 @@ export default function useChartInsights(fullSprintData, selectedValue) {
         const chartConfig = {
             [CONSTANTS.COMPLIANCE_CHART]: {
                 insightSetter: setComplianceInsight,
-                loadingSetter: setIsComplianceInsightLoading
+                loadingSetter: setIsComplianceInsightLoading,
+                data: fullSprintData
             },
             [CONSTANTS.QUALITY_CHART]: {
                 insightSetter: setQualityInsight,
-                loadingSetter: setIsQualityInsightLoading
+                loadingSetter: setIsQualityInsightLoading,
+                data: fullSprintData
             },
             [CONSTANTS.ENGAGEMENT_CHART]: {
                 insightSetter: setEngagementInsight,
-                loadingSetter: setIsEngagementInsightLoading
+                loadingSetter: setIsEngagementInsightLoading,
+                data: fullSprintData
+            },
+            [CONSTANTS.STORY_COMPLETION_CHART]: {
+                insightSetter: setStoryCompletionInsight,
+                loadingSetter: setIsStoryCompletionInsightLoading,
+                data: storyCompletionSprintData
             }
         };
 
         const config = chartConfig[chartLabel];
-        if (fullSprintData && config) {
-            fetchAndCacheInsight(chartLabel, fullSprintData, config.insightSetter, config.loadingSetter, true);
+        if (config && config.data) {
+            fetchAndCacheInsight(chartLabel, config.data, config.insightSetter, config.loadingSetter, true);
         }
-    }, [fullSprintData]); // Only depend on fullSprintData
+    }, [fullSprintData, storyCompletionSprintData]); // Depend on both data sources
 
     // Auto-fetch insights when data changes
     useEffect(() => {
@@ -116,13 +127,40 @@ export default function useChartInsights(fullSprintData, selectedValue) {
         }
     }, [fullSprintData, selectedValue]); // Remove fetchAndCacheInsight from dependencies
 
+    // Auto-fetch story completion insights when data changes
+    useEffect(() => {
+        if (!Array.isArray(storyCompletionSprintData) || storyCompletionSprintData.length === 0) {
+            setStoryCompletionInsight('');
+            return;
+        }
+
+        // Create a hash of the data to detect actual changes
+        const dataHash = hash(storyCompletionSprintData);
+        
+        // Use a separate cache key to avoid conflicts with other charts
+        const cacheKey = `story_completion_${dataHash}`;
+        
+        const fetchStoryCompletionInsight = async () => {
+            await fetchAndCacheInsight(
+                CONSTANTS.STORY_COMPLETION_CHART, 
+                storyCompletionSprintData, 
+                setStoryCompletionInsight, 
+                setIsStoryCompletionInsightLoading
+            );
+        };
+        
+        fetchStoryCompletionInsight();
+    }, [storyCompletionSprintData, selectedValue]);
+
     return {
         complianceInsight,
         qualityInsight,
         engagementInsight,
+        storyCompletionInsight,
         isComplianceInsightLoading,
         isQualityInsightLoading,
         isEngagementInsightLoading,
+        isStoryCompletionInsightLoading,
         handleRefreshInsight,
     };
 }

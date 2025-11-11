@@ -13,6 +13,7 @@ import { useSelector } from 'react-redux';
 import { selectUser } from '../../../store/slices/authSlice';
 import useChartData from "../../../hooks/useChartData";
 import useChartInsights from "../../../hooks/useChartInsights";
+import useSprintReportData from "../../../hooks/useSprintReportData";
 import {
     colors,
     screenStyles,
@@ -41,16 +42,21 @@ export default function ChartsScreen({
         sprintsWithMissingLogs,
     } = useChartData(selectedValue, activeButton, isTeamMember, user?.id);
 
+    // Use custom hook for sprint report data (bar chart)
+    const { storyCompletionData, sprintsWithMissingData, fullSprintData: storyCompletionSprintData } = useSprintReportData(selectedValue, activeButton, isTeamMember, user?.id);
+
     // Use custom hook for AI insights
     const {
         complianceInsight,
         qualityInsight,
         engagementInsight,
+        storyCompletionInsight,
         isComplianceInsightLoading,
         isQualityInsightLoading,
         isEngagementInsightLoading,
+        isStoryCompletionInsightLoading,
         handleRefreshInsight,
-    } = useChartInsights(fullSprintData, selectedValue);
+    } = useChartInsights(fullSprintData, selectedValue, storyCompletionSprintData);
 
     return (
         <View style={commonPatterns.screenContainer}>
@@ -123,6 +129,16 @@ export default function ChartsScreen({
                     aiInsight={engagementInsight}
                     isInsightLoading={isEngagementInsightLoading}
                     onRefreshInsight={() => handleRefreshInsight(CONSTANTS.ENGAGEMENT_CHART)}
+                />
+                <ChartsForm
+                    label={CONSTANTS.STORY_COMPLETION_CHART}
+                    data={storyCompletionData}
+                    activeButton={activeButton}
+                    sprintsWithMissingLogs={sprintsWithMissingData}
+                    aiInsight={storyCompletionInsight}
+                    isInsightLoading={isStoryCompletionInsightLoading}
+                    onRefreshInsight={() => handleRefreshInsight(CONSTANTS.STORY_COMPLETION_CHART)}
+                    chartType="bar"
                 />
             </ScrollView>
         </View>

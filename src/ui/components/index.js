@@ -10,4 +10,5 @@ export { default as SafeScreen } from './primitives/safeScreen';
 export { default as LogForm } from './forms/logForm';
 export { default as ChartsForm } from './forms/chartsForm';
 export { default as LineChart } from './charts/lineChart';
+export { default as BarChart } from './charts/barChart';
 export { default as DashboardLayout } from './layouts/dashboardLayout';

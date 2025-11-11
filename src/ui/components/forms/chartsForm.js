@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import Header from '../navigation/header';
 import LineChart from '../charts/lineChart';
+import BarChart from '../charts/barChart';
 import CustomCard from '../primitives/customCard';
 import { useRefreshAnimation } from '../../../hooks/useRefreshAnimation';
 import {
@@ -12,7 +13,7 @@ import {
     componentStyles,
 } from '../../design';
 
-const ChartsForm = ({ label, data, activeButton, sprintsWithMissingLogs = [], aiInsight, isInsightLoading, onRefreshInsight }) => {
+const ChartsForm = ({ label, data, activeButton, sprintsWithMissingLogs = [], aiInsight, isInsightLoading, onRefreshInsight, chartType = 'line' }) => {
     const { datasets, labels } = data;
     const { rotate, triggerRefresh } = useRefreshAnimation(onRefreshInsight);
     let topPerformer = '';
@@ -39,7 +40,11 @@ const ChartsForm = ({ label, data, activeButton, sprintsWithMissingLogs = [], ai
             />
             <View style={screenStyles.placeholdingChartContainer}>
                 {data.labels.length > 0 ? (
-                    <LineChart data={data} />
+                    chartType === 'bar' ? (
+                        <BarChart data={data} />
+                    ) : (
+                        <LineChart data={data} />
+                    )
                 ) : (
                     <Text>{CONSTANTS.NO_CHARTS_DATA_AVAILABLE}</Text>
                 )}
