@@ -9,17 +9,21 @@ import { CONSTANTS } from '../ui/design';
  * @param {Array} fullSprintData - The complete sprint data array
  * @param {string} selectedValue - Selected team member or team ID
  * @param {Array} storyCompletionSprintData - The story completion sprint data array for bar chart
+ * @param {Array} storyPointSprintData - The story point completion sprint data array for line chart
  * @returns {object} Insight states and handlers
  */
-export default function useChartInsights(fullSprintData, selectedValue, storyCompletionSprintData = []) {
+export default function useChartInsights(fullSprintData, selectedValue, storyCompletionSprintData = [], storyPointSprintData = []) {
     const [complianceInsight, setComplianceInsight] = useState('');
     const [qualityInsight, setQualityInsight] = useState('');
     const [engagementInsight, setEngagementInsight] = useState('');
     const [storyCompletionInsight, setStoryCompletionInsight] = useState('');
+    const [storyPointInsight, setStoryPointInsight] = useState('');
+        
     const [isComplianceInsightLoading, setIsComplianceInsightLoading] = useState(false);
     const [isQualityInsightLoading, setIsQualityInsightLoading] = useState(false);
     const [isEngagementInsightLoading, setIsEngagementInsightLoading] = useState(false);
     const [isStoryCompletionInsightLoading, setIsStoryCompletionInsightLoading] = useState(false);
+    const [isStoryPointInsightLoading, setIsStoryPointInsightLoading] = useState(false);
     
     // Use ref to track if insights have been loaded for current data
     const loadedDataHashRef = useRef(null);
@@ -85,6 +89,11 @@ export default function useChartInsights(fullSprintData, selectedValue, storyCom
                 insightSetter: setStoryCompletionInsight,
                 loadingSetter: setIsStoryCompletionInsightLoading,
                 data: storyCompletionSprintData
+            },
+            [CONSTANTS.STORY_POINT_COMPLETION_CHART]: {
+                insightSetter: setStoryPointInsight,
+                loadingSetter: setIsStoryPointInsightLoading,
+                data: storyPointSprintData
             }
         };
 
@@ -92,7 +101,7 @@ export default function useChartInsights(fullSprintData, selectedValue, storyCom
         if (config && config.data) {
             fetchAndCacheInsight(chartLabel, config.data, config.insightSetter, config.loadingSetter, true);
         }
-    }, [fullSprintData, storyCompletionSprintData]); // Depend on both data sources
+    }, [fullSprintData, storyCompletionSprintData, storyPointSprintData]); // Depend on all data sources
 
     // Auto-fetch insights when data changes
     useEffect(() => {
@@ -152,15 +161,36 @@ export default function useChartInsights(fullSprintData, selectedValue, storyCom
         fetchStoryCompletionInsight();
     }, [storyCompletionSprintData, selectedValue]);
 
+    // Auto-fetch story point insights when data changes
+    useEffect(() => {
+        if (!Array.isArray(storyPointSprintData) || storyPointSprintData.length === 0) {
+            setStoryPointInsight('');
+            return;
+        }
+
+        const fetchStoryPointInsight = async () => {
+            await fetchAndCacheInsight(
+                CONSTANTS.STORY_POINT_COMPLETION_CHART, 
+                storyPointSprintData, 
+                setStoryPointInsight, 
+                setIsStoryPointInsightLoading
+            );
+        };
+        
+        fetchStoryPointInsight();
+    }, [storyPointSprintData, selectedValue]);
+
     return {
         complianceInsight,
         qualityInsight,
         engagementInsight,
         storyCompletionInsight,
+        storyPointInsight,
         isComplianceInsightLoading,
         isQualityInsightLoading,
         isEngagementInsightLoading,
         isStoryCompletionInsightLoading,
+        isStoryPointInsightLoading,
         handleRefreshInsight,
     };
 }
