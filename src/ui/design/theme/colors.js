@@ -53,6 +53,8 @@ export const colors = {
 
     // Chart Colors
     chartColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
+    positive: '#28A745', // Green for positive values
+    negative: '#DC3545', // Red for negative values
 };
 
 // Export individual color groups

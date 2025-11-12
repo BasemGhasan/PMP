@@ -160,7 +160,11 @@ export const getUsersByRole = async (role) => {
 
 export const getUsersInTeam = async (team) => {
     const usersCollection = collection(db, "users");
-    const q = query(usersCollection, where("team", "==", team));
+    const q = query(
+        usersCollection, 
+        where("team", "==", team),
+        where("role", "==", "team member")
+    );
     const usersSnapshot = await getDocs(q);
     const usersList = usersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     return usersList;

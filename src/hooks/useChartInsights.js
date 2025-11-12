@@ -12,18 +12,20 @@ import { CONSTANTS } from '../ui/design';
  * @param {Array} storyPointSprintData - The story point completion sprint data array for line chart
  * @returns {object} Insight states and handlers
  */
-export default function useChartInsights(fullSprintData, selectedValue, storyCompletionSprintData = [], storyPointSprintData = []) {
+export default function useChartInsights(fullSprintData, selectedValue, storyCompletionSprintData = [], storyPointSprintData = [], deviationData = []) {
     const [complianceInsight, setComplianceInsight] = useState('');
     const [qualityInsight, setQualityInsight] = useState('');
     const [engagementInsight, setEngagementInsight] = useState('');
     const [storyCompletionInsight, setStoryCompletionInsight] = useState('');
     const [storyPointInsight, setStoryPointInsight] = useState('');
+    const [deviationInsight, setDeviationInsight] = useState('');
         
     const [isComplianceInsightLoading, setIsComplianceInsightLoading] = useState(false);
     const [isQualityInsightLoading, setIsQualityInsightLoading] = useState(false);
     const [isEngagementInsightLoading, setIsEngagementInsightLoading] = useState(false);
     const [isStoryCompletionInsightLoading, setIsStoryCompletionInsightLoading] = useState(false);
     const [isStoryPointInsightLoading, setIsStoryPointInsightLoading] = useState(false);
+    const [isDeviationInsightLoading, setIsDeviationInsightLoading] = useState(false);
     
     // Use ref to track if insights have been loaded for current data
     const loadedDataHashRef = useRef(null);
@@ -94,6 +96,11 @@ export default function useChartInsights(fullSprintData, selectedValue, storyCom
                 insightSetter: setStoryPointInsight,
                 loadingSetter: setIsStoryPointInsightLoading,
                 data: storyPointSprintData
+            },
+            [CONSTANTS.DEVIATION_CHART]: {
+                insightSetter: setDeviationInsight,
+                loadingSetter: setIsDeviationInsightLoading,
+                data: deviationData
             }
         };
 
@@ -101,7 +108,7 @@ export default function useChartInsights(fullSprintData, selectedValue, storyCom
         if (config && config.data) {
             fetchAndCacheInsight(chartLabel, config.data, config.insightSetter, config.loadingSetter, true);
         }
-    }, [fullSprintData, storyCompletionSprintData, storyPointSprintData]); // Depend on all data sources
+    }, [fullSprintData, storyCompletionSprintData, storyPointSprintData, deviationData]); // Depend on all data sources
 
     // Auto-fetch insights when data changes
     useEffect(() => {
@@ -180,17 +187,38 @@ export default function useChartInsights(fullSprintData, selectedValue, storyCom
         fetchStoryPointInsight();
     }, [storyPointSprintData, selectedValue]);
 
+    // Auto-fetch deviation insights when data changes
+    useEffect(() => {
+        if (!Array.isArray(deviationData) || deviationData.length === 0) {
+            setDeviationInsight('');
+            return;
+        }
+
+        const fetchDeviationInsight = async () => {
+            await fetchAndCacheInsight(
+                CONSTANTS.DEVIATION_CHART,
+                deviationData,
+                setDeviationInsight,
+                setIsDeviationInsightLoading
+            );
+        };
+
+        fetchDeviationInsight();
+    }, [deviationData, selectedValue]);
+
     return {
         complianceInsight,
         qualityInsight,
         engagementInsight,
         storyCompletionInsight,
         storyPointInsight,
+        deviationInsight,
         isComplianceInsightLoading,
         isQualityInsightLoading,
         isEngagementInsightLoading,
         isStoryCompletionInsightLoading,
         isStoryPointInsightLoading,
+        isDeviationInsightLoading,
         handleRefreshInsight,
     };
 }

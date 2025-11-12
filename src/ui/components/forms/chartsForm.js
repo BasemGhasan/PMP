@@ -3,6 +3,7 @@ import { View, Text, ActivityIndicator } from 'react-native';
 import Header from '../navigation/header';
 import LineChart from '../charts/lineChart';
 import BarChart from '../charts/barChart';
+import DeviationChart from '../charts/deviationChart';
 import CustomCard from '../primitives/customCard';
 import { useRefreshAnimation } from '../../../hooks/useRefreshAnimation';
 import {
@@ -14,23 +15,38 @@ import {
 } from '../../design';
 
 const ChartsForm = ({ label, data, activeButton, sprintsWithMissingLogs = [], aiInsight, isInsightLoading, onRefreshInsight, chartType = 'line', incompleteStoryIds = [] }) => {
-    const { datasets, labels } = data;
+    const { datasets, labels, data: deviationChartData, labels: deviationChartLabels } = data;
+    
     const { rotate, triggerRefresh } = useRefreshAnimation(onRefreshInsight);
     let topPerformer = '';
     let averageScore = '';
     const isTeamView = activeButton === CONSTANTS.BUTTON_STATE_TEAM;
 
-    if (datasets && datasets.length > 0 && datasets[0].data && datasets[0].data.length > 0) {
-        const scores = datasets[0].data;
+    // Determine which data to use based on chart type
+    const chartData = chartType === 'deviation' ? (deviationChartData || []) : (datasets?.[0]?.data || []);
+    const chartLabels = chartType === 'deviation' ? (deviationChartLabels || []) : (labels || []);
+
+    if (chartData.length > 0) {
+        const scores = chartData;
         const totalScore = scores.reduce((acc, score) => acc + score, 0);
         averageScore = (totalScore / scores.length).toFixed(2);
 
         const maxScoreValue = Math.max(...scores);
         const maxScoreIndex = scores.indexOf(maxScoreValue);
-        if (labels && labels.length > maxScoreIndex) {
-            topPerformer = `${labels[maxScoreIndex]}: ${maxScoreValue}`;
+        if (chartLabels.length > maxScoreIndex) {
+            topPerformer = `${chartLabels[maxScoreIndex]}: ${maxScoreValue.toFixed(2)}`;
         }
     }
+
+    const renderChart = () => {
+        if (chartType === 'bar') {
+            return <BarChart data={data} />;
+        }
+        if (chartType === 'deviation') {
+            return <DeviationChart data={deviationChartData} labels={deviationChartLabels} />;
+        }
+        return <LineChart data={data} />;
+    };
 
     return (
         <View style={screenStyles.chartContainer}>
@@ -39,12 +55,8 @@ const ChartsForm = ({ label, data, activeButton, sprintsWithMissingLogs = [], ai
                 style={screenStyles.ChartHeader}
             />
             <View style={screenStyles.placeholdingChartContainer}>
-                {data.labels.length > 0 ? (
-                    chartType === 'bar' ? (
-                        <BarChart data={data} />
-                    ) : (
-                        <LineChart data={data} />
-                    )
+                {chartLabels.length > 0 ? (
+                    renderChart()
                 ) : (
                     <Text>{CONSTANTS.NO_CHARTS_DATA_AVAILABLE}</Text>
                 )}
@@ -64,15 +76,17 @@ const ChartsForm = ({ label, data, activeButton, sprintsWithMissingLogs = [], ai
                         subtitle={averageScore}
                     />
                 </View>
-                <CustomCard
-                    style={screenStyles.insightCard}
-                    title={CONSTANTS.AI_INSIGHT}
-                    titleStyle={commonStyles.subtitle}
-                    subtitle={data.labels.length === 0 ? CONSTANTS.NO_INSIGHTS_DATA_AVAILABLE : (isInsightLoading ? <ActivityIndicator color={colors.primary} /> : aiInsight)}
-                    icon={CONSTANTS.ICON_REFRESH}
-                    iconStyle={{ transform: [{ rotate }] }}
-                    onPress={triggerRefresh}
-                />
+                {onRefreshInsight && (
+                    <CustomCard
+                        style={screenStyles.insightCard}
+                        title={CONSTANTS.AI_INSIGHT}
+                        titleStyle={commonStyles.subtitle}
+                        subtitle={chartLabels.length === 0 ? CONSTANTS.NO_INSIGHTS_DATA_AVAILABLE : (isInsightLoading ? <ActivityIndicator color={colors.primary} /> : aiInsight)}
+                        icon={CONSTANTS.ICON_REFRESH}
+                        iconStyle={{ transform: [{ rotate }] }}
+                        onPress={triggerRefresh}
+                    />
+                )}
                 {sprintsWithMissingLogs.length > 0 && (
                     <Text style={componentStyles.warningText}>
                         * Missing logs for sprint/s{' '}

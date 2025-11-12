@@ -126,3 +126,28 @@ export const getSprintReportsBySprintId = async (sprintId) => {
 
     
 };
+
+export const getFilteredSprintReportsForChart = async (userId, activeButton, isTeamMember, teamMembers = []) => {
+    try {
+        const reportsCollection = collection(db, CONSTANTS.COLLECTION_SPRINT_REPORTS);
+        let q;
+
+        if (activeButton === CONSTANTS.BUTTON_STATE_TEAM && !isTeamMember) {
+            const memberIds = teamMembers.map(member => member.id);
+            q = query(reportsCollection, where('teamMemberId', 'in', memberIds));
+        } else {
+            q = query(reportsCollection, where('teamMemberId', '==', userId));
+        }
+
+        const querySnapshot = await getDocs(q);
+        const reports = querySnapshot.docs.map(doc => doc.data());
+
+        return {
+            reports,
+            teamMembersCount: teamMembers.length,
+        };
+    } catch (error) {
+        console.error("Error fetching filtered sprint reports for chart:", error);
+        throw error;
+    }
+};

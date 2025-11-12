@@ -26,6 +26,7 @@ const chartMetricMapping = {
     "Overall Engagement": { key: 'engagement_score', name: 'Engagement' },
     "Story Completion %": { key: 'story_completion_percentage', name: 'Story Completion' },
     "Story Point Completion": { key: 'story_point_completion', name: 'Story Point Completion' },
+    "Deviation (Estimated vs Actual)": { key: 'deviation_hours', name: 'Time Deviation' },
 };
 
 /**
@@ -66,6 +67,11 @@ const geminiApiClient = {
                 if (sprint.story_point_completion == null) {
                     throw new Error(`Validation Error: Sprint object is missing required field 'story_point_completion'.`);
                 }
+            } else if (chartType === "Deviation (Estimated vs Actual)") {
+                // For deviation chart, only validate deviation_hours
+                if (sprint.deviation_hours == null) {
+                    throw new Error(`Validation Error: Sprint object is missing required field 'deviation_hours'.`);
+                }
             } else {
                 // For other charts, validate the three standard scores
                 if (sprint.compliance_score == null || sprint.quality_score == null || sprint.engagement_score == null) {
@@ -94,6 +100,14 @@ You are an expert project management analyst. Your task is to analyze the follow
 4. Comment on whether this change is normal, positive, or concerning. Provide a short recommendation if applicable.  
 ${isTeamData ? "5. For team data, factor in submission counts '(X/Y members submitted)'. A high or low score with missing submissions should be highlighted as less reliable." : ""}
 6. Keep the insight short (2–3 sentences max). Avoid repeating the raw data. Focus on analysis.
+${chartType === "Deviation (Estimated vs Actual)" ? `
+**Important: Understanding Time Deviation Values:**
+- POSITIVE values (e.g., +5) mean tasks were OVER-ESTIMATED by that many hours (completed faster than estimated).
+- NEGATIVE values (e.g., -5) mean tasks were UNDER-ESTIMATED by that many hours (took longer than estimated).
+- Zero or near-zero values indicate accurate estimation.
+- Consistent negative deviations suggest chronic under-estimation and potential overwork.
+- Consistent positive deviations suggest over-estimation and potential capacity for more work.
+` : ""}
 
 **Data for ${metric.name}:**
 - ${dataPoints}

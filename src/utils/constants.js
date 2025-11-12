@@ -244,6 +244,7 @@ export const CONSTANTS = {
     COMPLIANCE_CHART: "Overall Compliance",
     STORY_COMPLETION_CHART: "Story Completion %",
     STORY_POINT_COMPLETION_CHART: "Story Point Completion",
+    DEVIATION_CHART: "Deviation (Estimated vs Actual)",
 
     // Dropdown Options
     USER_OPTIONS: [
